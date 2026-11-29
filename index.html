@@ -289,7 +289,7 @@ function go(){walk(document.body);new MutationObserver(function(ms){ms.forEach(f
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();})();
 </script>
 <style>
-/* ===== V181: «Автор және сайт» беті мен «Дизайн үлгісі» беті ===== */
+/* ===== V181: «Сайт туралы» беті мен «Дизайн үлгісі» беті ===== */
 .ab-wrap{max-width:860px}
 .ab-who{display:flex;gap:22px;align-items:center;padding:22px;border:1px solid var(--line);border-radius:var(--ds-r-card,12px);background:var(--surface);margin:0 0 28px}
 .ab-ph{flex:none;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:var(--pa-soft,#e6f2f0);color:var(--pa);font:700 30px/1 var(--f-sans,inherit);overflow:hidden}
@@ -319,22 +319,22 @@ a.btn,a.btn:hover{text-decoration:none!important}
 .sg-row input,.sg-row select{min-height:44px;padding:0 12px;border:1px solid var(--line2);border-radius:var(--ds-r-ctl,8px);background:var(--surface);color:var(--ink);font:inherit}
 .sg-ic div{display:grid;place-items:center;height:54px;border:1px solid var(--line);border-radius:var(--ds-r-ctl,8px);font-size:22px;color:var(--ink)}
 </style>
-<script>/* ===== V181: «Автор және сайт» (#about) және «Дизайн үлгісі» (#style) беттері ===== */
+<script>/* ===== V181: «Сайт туралы» (#about) және «Дизайн үлгісі» (#style) беттері ===== */
 (function(){if(typeof PAGES==="undefined")return;
 var FORM="https://docs.google.com/forms/d/e/1FAIpQLScVq45pWZ3y6Bqnei0GzQh9sJPkVVzdJ4TQHjbfVKMyrE5fEQ/viewform";
 function head(c,t,l){return typeof pageHead==="function"?pageHead(c,t,l):"<h1>"+t+"</h1>";}
 PAGES.about=function(main){main.className="main wide";
- main.innerHTML=head("Сайт туралы","Автор және сайт","chembilim — химияны қазақ тілінде түсінікті етіп оқытуға арналған ашық оқу құралы.")+
+ main.innerHTML=head("Сайт туралы","Сайт туралы","chembilim — химияны қазақ тілінде түсінікті етіп оқытуға арналған ашық оқу құралы.")+
  '<div class="ab-wrap">'+
- '<section class="ab-who"><div class="ab-ph" aria-hidden="true">УБ</div><div><h2>Уазханов Бексұлтан</h2><p>Сайттың авторы мен әзірлеушісі. Абай университетінің магистранты: аналитикалық химияны оқыту әдістемесін зерттеймін.</p></div></section>'+
+ ''+
  '<section class="ab-sec"><h2>Сайт неге жасалды</h2>'+
- '<p>Қазақ тілінде химияны көрнекі түрде, қадаммен түсіндіретін материал аз. Сондықтан әр ұғымды мәтінмен ғана емес, көзбен көрінетін дәлелмен көрсетуді мақсат еттім: атом радиусы кестеде шеңбер болып өседі, титрлеу кезінде индикатор түсі өзгереді, реакция 3D-де қадаммен жүреді.</p>'+
+ '<p>Қазақ тілінде химияны көрнекі түрде, қадаммен түсіндіретін материал аз. Сондықтан мұнда әр ұғым мәтінмен ғана емес, көзбен көрінетін дәлелмен көрсетіледі: атом радиусы кестеде шеңбер болып өседі, титрлеу кезінде индикатор түсі өзгереді, реакция 3D-де қадаммен жүреді.</p>'+
  '<p>Мектеп оқушысы химияның негізін, ал университет студенті силлабус бойынша құрылған сабақтарды табады. Сайт интернетсіз де ашылады, сондықтан оны сыныптағы интерактивті тақтада да қолдануға болады.</p></section>'+
  '<section class="ab-sec"><h2>Оқыту қағидалары</h2><ul class="ab-list">'+
  '<li><b>Көрнекі дәлел</b><span>Әр ұғымның жанында сурет, сызба, 3D модель немесе тәжірибе бар.</span></li>'+
  '<li><b>Белсенді қайталау</b><span>«Бүгінгі қайталау» ұмытыла бастаған тақырыптарды бірінші сұрайды.</span></li>'+
  '<li><b>Шешу жолы</b><span>Есептеу құралдары жауапты ғана емес, есептің шешу жолын қадаммен көрсетеді.</span></li>'+
- '<li><b>Қатемен жұмыс</b><span>Зертханалық қателерді талдау арқылы сыни ойлауды дамыту — магистрлік зерттеуімнің тақырыбы.</span></li>'+
+ '<li><b>Қатемен жұмыс</b><span>Зертханалық қателерді талдау арқылы сыни ойлау дамиды.</span></li>'+
  '</ul></section>'+
  '<section class="ab-sec"><h2>Не бар</h2><ul class="ab-list">'+
  '<li><b><a href="#chem">Химия бөлімдері</a></b><span>Жалпы, бейорганикалық, органикалық және аналитикалық химия.</span></li>'+
@@ -343,7 +343,7 @@ PAGES.about=function(main){main.className="main wide";
  '<li><b><a href="#labs">Зертхана</a></b><span>Виртуалды тәжірибелер мен құралдар.</span></li>'+
  '<li><b><a href="#videos">Бейне-сабақтар</a></b><span>Қазақстан өнеркәсібі мен химия процестері туралы қысқа бейнелер.</span></li>'+
  '</ul></section>'+
- '<section class="ab-sec"><h2>Мәтін, сурет және лицензиялар</h2><p>Сабақтардың мәтіні мен сызбалары сайт үшін өз сөзіммен жазылып, қайта салынды. Оқулықтар тек жанама дереккөз ретінде пайдаланылды. Белгішелер — <a href="https://lucide.dev" target="_blank" rel="noopener">Lucide</a> жиыны (ISC лицензиясы).</p></section>'+
+ '<section class="ab-sec"><h2>Мәтін, сурет және лицензиялар</h2><p>Сабақтардың мәтіні мен сызбалары сайт үшін арнайы жазылып, қайта салынды. Оқулықтар тек жанама дереккөз ретінде пайдаланылды. Белгішелер — <a href="https://lucide.dev" target="_blank" rel="noopener">Lucide</a> жиыны (ISC лицензиясы).</p></section>'+
  '<section class="ab-sec"><h2>Пікір қалдыру</h2><p>Қате тапсаңыз немесе ұсынысыңыз болса, қысқа сауалнамаға жазыңыз. Әр пікір сайтты жақсартуға көмектеседі.</p><p><a class="btn pri" href="'+FORM+'" target="_blank" rel="noopener">Пікір қалдыру</a> <a class="btn" href="#style">Дизайн үлгісі</a></p></section>'+
  '</div>';};
 PAGES.style=function(main){main.className="main wide";
