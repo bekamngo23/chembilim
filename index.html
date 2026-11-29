@@ -5645,6 +5645,64 @@ html.x3-mopen{overflow:hidden}
 :root:is([data-sty="mnd"],[data-sty="cur"]) .top :is(.btn,#srchBtn,#n24-set,.menu):not(#_){background:#262626!important;border-color:#525252!important;color:#fff!important}
 :root:is([data-sty="mnd"],[data-sty="cur"]) .top :is(.btn,#srchBtn,#n24-set,.menu) *{color:#fff!important}
 :root:is([data-sty="mnd"],[data-sty="cur"],[data-sty="sat"],[data-sty="lav"]) #bgc{display:none!important}
+/* ===== V176: ғалымдар стильдері бүкіл сайтқа — бет тақырыбы, қойындылар, мәтін, «Сұрақ қою» ===== */
+:root:is([data-sty="mnd"],[data-sty="cur"],[data-sty="sat"],[data-sty="lav"]) .mh{position:relative}
+/* IBM: сұр тақырып жолағы, асты сызылған қойындылар */
+:root[data-sty="mnd"] .mh:not(#_){background:#F4F4F4;box-shadow:0 0 0 100vmax #F4F4F4;clip-path:inset(0 -100vmax);padding:28px 0 26px!important;margin-bottom:28px!important;border-bottom:1px solid #E0E0E0!important}
+:root[data-sty="mnd"] .mh h1{font-size:clamp(32px,3.6vw,46px)!important;font-weight:300!important}
+:root[data-sty="mnd"] .mh .crumb{color:#0F62FE!important;font-weight:400!important}
+:root[data-sty="mnd"] :is(.x-tabs2,.pr-sub,.l3-seg,.l3-tabs){display:flex;gap:0!important;padding:0!important;background:none!important;border:0!important;border-bottom:1px solid #E0E0E0!important;border-radius:0!important}
+:root[data-sty="mnd"] :is(.x-tabs2 a,.pr-sub a,.l3-seg button,.l3-tabs button):not(#_){background:none!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;color:#525252!important;box-shadow:none!important;padding:10px 16px!important;min-height:44px}
+:root[data-sty="mnd"] :is(.x-tabs2 a,.pr-sub a,.l3-seg button,.l3-tabs button):is(.on,[aria-current]):not(#_){border-bottom-color:#0F62FE!important;color:#161616!important;font-weight:600}
+:root[data-sty="mnd"] .cs-grid,:root[data-sty="mnd"] .cs-grid:not(#_){gap:2px!important}
+:root[data-sty="mnd"] h2{font-size:clamp(22px,2vw,28px)!important;font-weight:400!important}
+:root[data-sty="mnd"] .ai-fab:not(#_){background:#0F62FE!important;color:#fff!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+/* NVIDIA: қара тақырып «тарауы», жасыл бұрыш, жасыл астыңғы сызық */
+:root[data-sty="cur"] .mh:not(#_){background:#000;box-shadow:0 0 0 100vmax #000;clip-path:inset(0 -100vmax);padding:34px 0 30px!important;margin-bottom:30px!important;border:0!important}
+:root[data-sty="cur"] .mh::before{content:"";position:absolute;left:0;top:0;width:14px;height:14px;background:#76B900}
+:root[data-sty="cur"] .mh :is(h1,.lead,.lead b){color:#fff!important}
+:root[data-sty="cur"] .mh .lead{color:rgba(255,255,255,.72)!important}
+:root[data-sty="cur"] .mh .crumb{color:#76B900!important;text-transform:uppercase;letter-spacing:.08em;font-size:12px!important}
+:root[data-sty="cur"] .mh h1{font-size:clamp(32px,3.8vw,48px)!important;font-weight:700!important}
+:root[data-sty="cur"] :is(.backbar){position:relative;z-index:2}
+:root[data-sty="cur"] :is(.x-tabs2,.pr-sub,.l3-seg,.l3-tabs){display:flex;gap:0!important;padding:0!important;background:none!important;border:0!important;border-bottom:1px solid #CCCCCC!important;border-radius:0!important}
+:root[data-sty="cur"] :is(.x-tabs2 a,.pr-sub a,.l3-seg button,.l3-tabs button):not(#_){background:none!important;border:0!important;border-bottom:3px solid transparent!important;border-radius:0!important;color:#4D4D4D!important;box-shadow:none!important;font-weight:700;min-height:44px;padding:10px 16px!important}
+:root[data-sty="cur"] :is(.x-tabs2 a,.pr-sub a,.l3-seg button,.l3-tabs button):is(.on,[aria-current]):not(#_){border-bottom-color:#76B900!important;color:#000!important}
+:root[data-sty="cur"] h2{font-weight:700!important;padding-left:14px;border-left:4px solid #76B900}
+:root[data-sty="cur"] .ai-fab:not(#_){background:#76B900!important;color:#000!important;border:0!important;border-radius:2px!important;box-shadow:none!important;font-weight:700}
+/* Oura: үлкен серифті тақырып, жұмсақ пилюля қойындылар */
+:root[data-sty="sat"] .mh:not(#_){border:0!important;padding:18px 0 10px!important;margin-bottom:26px!important}
+:root[data-sty="sat"] .mh h1{font-family:var(--sci-s)!important;font-weight:400!important;font-size:clamp(36px,4.6vw,60px)!important;letter-spacing:-.025em!important;line-height:1.05!important}
+:root[data-sty="sat"] .mh .crumb{color:#AF751B!important;text-transform:uppercase;letter-spacing:.12em;font-size:12px!important}
+:root[data-sty="sat"] .mh .lead{font-size:18px!important;color:#4A4741!important}
+:root[data-sty="sat"] :is(.x-tabs2,.pr-sub,.l3-seg,.l3-tabs){display:inline-flex;gap:4px!important;padding:4px!important;background:#ECE2D2!important;border:0!important;border-radius:999px!important}
+:root[data-sty="sat"] :is(.x-tabs2 a,.pr-sub a,.l3-seg button,.l3-tabs button):not(#_){background:transparent!important;border:0!important;border-radius:999px!important;color:#4A4741!important;box-shadow:none!important}
+:root[data-sty="sat"] :is(.x-tabs2 a,.pr-sub a,.l3-seg button,.l3-tabs button):is(.on,[aria-current]):not(#_){background:#39221E!important;color:#fff!important}
+:root[data-sty="sat"] h2{font-family:var(--sci-s)!important;font-weight:400!important;font-size:clamp(24px,2.4vw,32px)!important}
+:root[data-sty="sat"] .ai-fab:not(#_){background:#39221E!important;color:#fff!important;border:0!important;border-radius:999px!important;box-shadow:0 8px 24px rgba(57,34,30,.25)!important}
+/* Wired: ортадағы журнал тақырыбы, қос сызық, бас әріппен қойындылар */
+:root[data-sty="lav"] .mh:not(#_){text-align:center;border:0!important;border-top:4px solid #000!important;border-bottom:1px solid #000!important;padding:22px 0 20px!important;margin-bottom:28px!important}
+:root[data-sty="lav"] .mh h1{font-size:clamp(36px,4.6vw,62px)!important;line-height:1.02!important;letter-spacing:-.03em!important}
+:root[data-sty="lav"] .mh .lead{margin:8px auto 0!important;font-family:var(--sci-s);font-style:italic;color:#333!important}
+:root[data-sty="lav"] .mh .crumb{text-transform:uppercase;letter-spacing:.16em;font-size:11.5px!important;font-weight:700!important;color:#000!important}
+:root[data-sty="lav"] :is(.x-tabs2,.pr-sub,.l3-seg,.l3-tabs){display:flex;justify-content:center;gap:0!important;padding:0!important;background:none!important;border:0!important;border-bottom:1px solid #000!important;border-radius:0!important}
+:root[data-sty="lav"] :is(.x-tabs2 a,.pr-sub a,.l3-seg button,.l3-tabs button):not(#_){background:none!important;border:0!important;border-radius:0!important;color:#000!important;box-shadow:none!important;text-transform:uppercase;letter-spacing:.1em;font-size:12px;font-weight:700;padding:10px 16px!important;min-height:44px}
+:root[data-sty="lav"] :is(.x-tabs2 a,.pr-sub a,.l3-seg button,.l3-tabs button):is(.on,[aria-current]):not(#_){background:#000!important;color:#fff!important}
+:root[data-sty="lav"] h2{border-top:1px solid #000;padding-top:10px}
+:root[data-sty="lav"] :is(.rd-t,.prose,.x-sec) p{font-family:var(--sci-s);font-size:17.5px;line-height:1.7}
+:root[data-sty="lav"] :is(.rd-t,.prose) > p:first-of-type::first-letter{float:left;font:700 3.4em/0.85 var(--sci-s);padding:4px 8px 0 0}
+:root[data-sty="lav"] .ai-fab:not(#_){background:#000!important;color:#fff!important;border:0!important;border-radius:0!important;box-shadow:none!important;text-transform:uppercase;letter-spacing:.08em;font-size:12.5px}
+/* барлығы: таңдалған мәтін түсі */
+:root[data-sty="mnd"] ::selection{background:#D0E2FF}
+:root[data-sty="cur"] ::selection{background:#DDF5B0}
+:root[data-sty="sat"] ::selection{background:#EED9B0}
+:root[data-sty="lav"] ::selection{background:#000;color:#fff}
+
+:root[data-sty="cur"] .mh .rd-def:not(#_){background:#1A1A1A!important;border:1px solid #5E5E5E!important;border-left:4px solid #76B900!important;color:#fff!important}
+:root[data-sty="cur"] .mh .rd-def *{color:#fff!important}
+:root[data-sty="mnd"] .mh .rd-def:not(#_){background:#fff!important;border-left:3px solid #0F62FE!important;border-radius:0!important}
+:root[data-sty="lav"] .mh .rd-def:not(#_){background:#fff!important;border:0!important;border-top:1px solid #000!important;border-bottom:1px solid #000!important;border-radius:0!important;max-width:720px;margin-left:auto!important;margin-right:auto!important}
+:root[data-sty="sat"] .mh .rd-def:not(#_){background:#fff!important;border:0!important;border-radius:20px!important}
 </style>
 <div id="root"></div><script>window.__CHB_INLINE=1;</script><script>"use strict";var EPH={Co:"img/585df96d250702.jpg",Fe:"img/996f0b7f4e36e8.jpg",Au:"img/e18be33499ec95.jpg",Cu:"img/920ad767b91ae9.jpg",Ag:"img/c90946b1b41194.jpg",S:"img/f61a6eb35a916e.jpg",Ni:"img/c7c3ef40a9e37d.jpg",Pb:"img/38aa82036c15c1.jpg",Zn:"img/64321505b0362d.jpg",Hg:"img/c3a8b5297d44e4.jpg",Na:"img/3151d9d7d8b6f8.jpg",Ca:"img/63a7dbe45953c5.jpg",Si:"img/92671863723fa6.jpg",Mg:"img/ca891453c85956.jpg",I:"img/2baa24b8176aed.jpg",K:"img/0f1e6e71ba36dd.jpg",P:"img/a4dd9e13818910.jpg",Br:"img/3e04a76ea3af07.jpg",Al:"img/aba6a4edf7f2b0.jpg",C:"img/817885e1235154.jpg"};</script><script>"use strict";
 var PHOTO={"Кюри": "img/f947edd3264f26.jpg", "Мор": "img/88896d0fce08d1.jpg", "Лавуазье": "img/1c92faf3ca59d0.jpg", "Бунзен": "img/dd34d31e204932.jpg", "Менделеев": "img/360fce1e80ab1d.jpg", "Прегль": "img/a904e815979a1b.jpg", "Оствальд": "img/08a0a1675c266a.jpg", "Кирхгоф": "img/7e65b754233f7e.jpg", "Бойль": "img/647e23534ac0a4.jpg", "Фрезениус": "img/79c8500524ed57.jpg", "Берцелиус": "img/c6e51b2d8cc98a.jpg", "Цвет": "img/5fa24c610d913d.jpg", "Мартин": "img/d1fd48cae2c08d.jpg", "Сәтбаев": "img/2ff9146c0a3ef6.jpg", "Гейровский": "img/d055c6c7412c1d.jpg"};
