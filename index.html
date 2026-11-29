@@ -5268,6 +5268,43 @@ html.x3-mopen{overflow:hidden}
 .rng{width:100%}
 .stat .l{margin-top:6px}
 
+/* ===== V177: Кристалл дизайн-жүйесі — бір өлшем, бір бұрыш, бір батырма (талдау бойынша біркелкілік) ===== */
+:root[data-sty="ref"]{--ds-r-sm:4px;--ds-r-ctl:8px;--ds-r-card:12px;--ds-r-pill:999px;--ds-h-btn:44px;--ds-h-chip:36px;
+ --ds-sh-1:0 1px 2px rgba(23,33,43,.06);--ds-sh-2:0 6px 20px rgba(23,33,43,.10);--ds-sh-3:0 16px 40px rgba(23,33,43,.18);--ds-e:cubic-bezier(.2,.8,.2,1);--ds-t:.2s}
+/* Батырма: бір түрі, екі нұсқа (негізгі / қосымша), 44 px */
+:root[data-sty="ref"]:not([data-sk]) #main :is(.btn,.acc-test):not(.pill):not(.chip){min-height:var(--ds-h-btn)!important;border-radius:var(--ds-r-ctl)!important;padding:0 18px;font-size:15px!important;font-weight:600!important;line-height:1.2;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background-color var(--ds-t),border-color var(--ds-t),transform .12s var(--ds-e)}
+:root[data-sty="ref"]:not([data-sk]) #main :is(.btn,.acc-test):not(.pri):not(.pill):not(.chip){background:var(--surface)!important;border:1px solid var(--line2)!important;color:var(--ink)!important}
+:root[data-sty="ref"]:not([data-sk]) #main :is(.btn,.acc-test):not(.pri):not(.pill):not(.chip):hover{border-color:var(--pa)!important;color:var(--pa)!important}
+:root[data-sty="ref"]:not([data-sk]) #main .btn.pri{background:var(--pa)!important;border:1px solid var(--pa)!important;color:var(--on-pa,#fff)!important}
+:root[data-sty="ref"]:not([data-sk]) #main .btn.pri:hover{filter:brightness(.93)}
+:root[data-sty="ref"]:not([data-sk]) #main :is(.btn,.acc-test,.chip,.pill):active{transform:translateY(1px)}
+:root[data-sty="ref"]:not([data-sk]) #main .btn.l3-ib{padding:0 12px;min-width:var(--ds-h-btn)}
+/* Таңдау чипі мен сүзгі таблеткасы: бір түрі, 36 px, толық дөңгелек */
+:root[data-sty="ref"]:not([data-sk]) #main :is(.pill,.chip,.lx-nav button){min-height:var(--ds-h-chip)!important;height:auto;border-radius:var(--ds-r-pill)!important;padding:0 14px;font-size:13.5px!important;font-weight:600!important;border:1px solid var(--line2)!important;background:var(--surface)!important;color:var(--ink)!important;transition:background-color var(--ds-t),border-color var(--ds-t),color var(--ds-t)}
+:root[data-sty="ref"]:not([data-sk]) #main :is(.pill,.chip,.lx-nav button):hover{border-color:var(--pa)!important}
+:root[data-sty="ref"]:not([data-sk]) #main :is(.pill,.chip,.lx-nav button):is(.on,[aria-pressed="true"],[aria-selected="true"],[aria-current]){background:var(--pa)!important;border-color:var(--pa)!important;color:var(--on-pa,#fff)!important}
+:root[data-sty="ref"]:not([data-sk]) #main .pills .pill:not(.on):not([aria-pressed="true"]){background:var(--surface)!important}
+/* Сегменттелген таңдау (зертхана): бір контейнер, бір бұрыш */
+:root[data-sty="ref"]:not([data-sk]) #main :is(.l3-seg,.l3-tabs){border-radius:var(--ds-r-ctl)!important;overflow:hidden}
+:root[data-sty="ref"]:not([data-sk]) #main .l3-tabs button{border-radius:var(--ds-r-ctl)!important;min-height:var(--ds-h-chip)!important}
+:root[data-sty="ref"]:not([data-sk]) #main :is(.l3-seg,.l3-tabs) button:is(.on,[aria-current]){background:var(--pa)!important;border-color:var(--pa)!important;color:var(--on-pa,#fff)!important}
+/* Қойындылар: асты сызылған, 44 px — бүкіл сайтта бірдей */
+:root[data-sty="ref"]:not([data-sk]) #main :is(.tabs .tab,.labg .tab,.el-stabs button){min-height:var(--ds-h-btn)!important;border-radius:0!important;font-size:15px!important;font-weight:600!important}
+/* Карточкалар: бір бұрыш (12 px), бір жиек, жүзу көлеңкесі тек үстінен өткенде */
+:root[data-sty="ref"]:not([data-sk]) #main :is(.cs-c,.x3g-c,.card,.rv-card,.hm-side,.hm-c,.x-card,.l3-card,.cq-c,.nf-vc,.tool,.ds-link,.n23-path ol a,.kzi-cta,.alch-cta,.tr-ic,.gm-bin,.l3-chip,.cwz,.n25-fd){border-radius:var(--ds-r-card)!important}
+:root[data-sty="ref"]:not([data-sk]) #main :is(.cs-c,.x3g-c,.card,.hm-c,.x-card,.cq-c,.nf-vc,.ds-link){box-shadow:none!important;transition:border-color var(--ds-t),box-shadow var(--ds-t) var(--ds-e)}
+:root[data-sty="ref"]:not([data-sk]) #main :is(.cs-c,.x3g-c,.card,.hm-c,.x-card,.cq-c,.nf-vc,.ds-link):hover{box-shadow:var(--ds-sh-2)!important}
+/* Сол жақтағы қалың түсті жолақ (ИИ-ге тән белгі) — жіңішке жиекке ауысады */
+:root[data-sty="ref"]:not([data-sk]) #main :is(.rv-card,.tr-ic){border-left-width:1px!important;border-left-color:var(--line)!important}
+:root[data-sty="ref"]:not([data-sk]) #main .rv-card h2::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--pa);margin-right:10px;vertical-align:middle;transform:translateY(-2px)}
+/* Санат түсі: карточка басындағы 5 px жолақ орнына 3 px */
+:root[data-sty="ref"]:not([data-sk]) #main :is(.cs-c,.x3g-c){border-top-width:3px!important}
+/* Мәтін: оқу абзацтарының жол аралығы бірдей */
+:root[data-sty="ref"]:not([data-sk]) #main :is(.rd-t,.prose,.x-sec,.gl-prose) p{line-height:1.65}
+:root[data-sty="ref"]:not([data-sk]) #main .lead{line-height:1.6}
+/* Өрістер: батырмамен бір биіктік және бір бұрыш */
+:root[data-sty="ref"]:not([data-sk]) #main :is(input[type="text"],input[type="search"],input[type="number"],select){min-height:var(--ds-h-btn);border-radius:var(--ds-r-ctl)!important}
+@media (prefers-reduced-motion:reduce){:root[data-sty="ref"] #main *{transition-duration:.01ms!important}}
 /* ===== V171: «Алма» стилі — Apple HIG-тен шабыт (Кристалл орналасуы, жаңа сыртқы түр) ===== */
 .sty-sw-apl{background:linear-gradient(180deg,rgba(255,255,255,.95) 0 34%,#F2F2F7 34%);box-shadow:inset 0 0 0 1px rgba(60,60,67,.18),inset 6px -6px 0 -2px #0071E3;border-radius:8px!important}
 :root[data-sty="ref"][data-sk="apl"]{--apl-f:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",system-ui,"Segoe UI",Roboto,Arial,sans-serif;
