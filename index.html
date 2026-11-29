@@ -5357,6 +5357,50 @@ html.x3-mopen{overflow:hidden}
 :root[data-sty="ref"][data-sk="apl"][data-theme="dark"] .x-tabs2 a.on{background:#636366!important}
 @media (prefers-color-scheme:dark){:root[data-sty="ref"][data-sk="apl"]:not([data-theme="light"]) .x-tabs2 a.on{background:#636366!important}}
 @media (max-width:600px){:root[data-sty="ref"][data-sk="apl"] .x-tabs2{display:flex;flex-wrap:wrap}}
+/* V172: «Алма» — сегменттер, топталған тізім, ауыстырғыштар, парақтар, жиналатын тақырып */
+:root[data-sty="ref"][data-sk="apl"] :is(.pr-sub,.l3-seg){display:inline-flex;gap:2px;padding:3px;border:0!important;border-radius:12px!important;background:var(--apl-fill)!important;overflow:visible}
+:root[data-sty="ref"][data-sk="apl"] .l3-tabs{gap:2px;padding:3px;border-radius:12px;background:var(--apl-fill);display:inline-flex}
+:root[data-sty="ref"][data-sk="apl"] :is(.pr-sub a,.l3-seg button,.l3-tabs button){border:0!important;border-radius:9px!important;background:transparent!important;color:var(--ink)!important;font-weight:600;transition:background-color .25s var(--apl-e)}
+:root[data-sty="ref"][data-sk="apl"] :is(.pr-sub a,.l3-seg button,.l3-tabs button):hover{background:var(--apl-fill)!important}
+:root[data-sty="ref"][data-sk="apl"] :is(.pr-sub a,.l3-seg button,.l3-tabs button):is(.on,[aria-current]){background:var(--surface)!important;color:var(--ink)!important;box-shadow:0 1px 3px rgba(0,0,0,.12),0 3px 8px rgba(0,0,0,.06)!important}
+:root[data-sty="ref"][data-sk="apl"][data-theme="dark"] :is(.pr-sub a,.l3-seg button,.l3-tabs button):is(.on,[aria-current]){background:#636366!important}
+@media (prefers-color-scheme:dark){:root[data-sty="ref"][data-sk="apl"]:not([data-theme="light"]) :is(.pr-sub a,.l3-seg button,.l3-tabs button):is(.on,[aria-current]){background:#636366!important}}
+/* inset grouped тізім */
+:root[data-sty="ref"][data-sk="apl"] .cq-list{border:0!important;border-radius:14px!important;background:var(--surface)!important;box-shadow:var(--apl-sh)}
+:root[data-sty="ref"][data-sk="apl"] .cq-list li{position:relative;border:0!important}
+:root[data-sty="ref"][data-sk="apl"] .cq-list li+li::before{content:"";position:absolute;top:0;left:16px;right:0;height:1px;background:var(--line);transform:scaleY(.6)}
+:root[data-sty="ref"][data-sk="apl"] .cq-list a{min-height:44px;padding:12px 16px;transition:background-color .15s}
+:root[data-sty="ref"][data-sk="apl"] .cq-list a:hover{background:var(--apl-fill)!important}
+:root[data-sty="ref"][data-sk="apl"] .cq-list a:active{background:var(--apl-fill2)!important}
+:root[data-sty="ref"][data-sk="apl"] .cq-go{font-size:0!important;color:transparent}
+:root[data-sty="ref"][data-sk="apl"] .cq-go::after{content:"";display:inline-block;width:9px;height:9px;border-right:2.2px solid #C4C4C7;border-bottom:2.2px solid #C4C4C7;transform:rotate(-45deg);border-radius:1px}
+/* iOS ауыстырғыштары: Оқу режимі мен Дыбыс */
+:root[data-sty="ref"][data-sk="apl"] :is(#rdBtn,#sndBtn){position:relative;padding-right:70px!important}
+:root[data-sty="ref"][data-sk="apl"] :is(#rdBtn,#sndBtn)::before{content:"";position:absolute;right:12px;top:50%;width:46px;height:28px;margin-top:-14px;border-radius:14px;background:var(--apl-fill2);transition:background-color .25s var(--apl-e)}
+:root[data-sty="ref"][data-sk="apl"] :is(#rdBtn,#sndBtn)::after{content:"";position:absolute;right:32px;top:50%;width:24px;height:24px;margin-top:-12px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2),0 0 0 .5px rgba(0,0,0,.04);transition:transform .3s var(--apl-e)}
+:root[data-sty="ref"][data-sk="apl"] :is(#rdBtn[aria-pressed="true"],#sndBtn[aria-label^="Дыбыс қосулы"])::before{background:#34C759}
+:root[data-sty="ref"][data-sk="apl"] :is(#rdBtn[aria-pressed="true"],#sndBtn[aria-label^="Дыбыс қосулы"])::after{transform:translateX(18px)}
+/* парақ (sheet): телефонда баптаулар мен қош келдіңіз терезесі астынан шығады */
+@media (max-width:700px){
+ :root[data-sty="ref"][data-sk="apl"] #n24-pan{position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;width:auto!important;max-width:none!important;max-height:80vh;overflow-y:auto;border-radius:14px 14px 0 0!important;padding:26px 16px calc(16px + env(safe-area-inset-bottom,0px))!important;z-index:90;box-shadow:0 -10px 40px rgba(0,0,0,.18)!important;animation:aplSheet .4s var(--apl-e)}
+ :root[data-sty="ref"][data-sk="apl"] #n24-pan::before{content:"";position:absolute;top:8px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:var(--line2)}
+ :root[data-sty="ref"][data-sk="apl"] .ob-ov{align-items:flex-end!important}
+ :root[data-sty="ref"][data-sk="apl"] .ob-card{position:relative;width:100%!important;max-width:none!important;margin:0!important;border-radius:14px 14px 0 0!important;padding-top:28px!important;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))!important;animation:aplSheet .45s var(--apl-e)}
+ :root[data-sty="ref"][data-sk="apl"] .ob-card::before{content:"";position:absolute;top:8px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:var(--line2)}}
+@keyframes aplSheet{from{transform:translateY(100%)}to{transform:none}}
+/* жиналатын үлкен тақырып */
+.apl-ct{display:none}
+:root[data-sty="ref"][data-sk="apl"] .apl-ct{display:flex;align-items:center;justify-content:center;position:fixed;top:0;left:var(--sbx,232px);right:0;height:52px;padding:0 120px;z-index:50;font:600 17px/1.2 var(--apl-f);letter-spacing:-.01em;color:var(--ink);background:var(--surface);border-bottom:1px solid var(--line);opacity:0;transform:translateY(-100%);pointer-events:none;transition:opacity .25s var(--apl-e),transform .3s var(--apl-e)}
+:root[data-sty="ref"][data-sk="apl"] .apl-ct span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){:root[data-sty="ref"][data-sk="apl"] .apl-ct{background:var(--apl-mat);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}}
+:root[data-sty="ref"][data-sk="apl"].apl-tt .apl-ct{opacity:1;transform:none}
+@media (max-width:1099px){:root[data-sty="ref"][data-sk="apl"] .apl-ct{left:0;top:var(--th,54px);height:40px;padding:0 64px;font-size:15px}}
+:root[data-sty="ref"][data-sk="apl"].scr-down .apl-ct{top:0}
+@media (prefers-reduced-motion:reduce){:root[data-sty="ref"][data-sk="apl"] .apl-ct,:root[data-sty="ref"][data-sk="apl"] :is(#n24-pan,.ob-card){transition:opacity .01ms!important;animation:none!important}}
+@media (max-width:700px){:root[data-sty="ref"][data-sk="apl"]:has(#n24-pan:not([hidden])) :is(.mnav,.ai-fab){visibility:hidden}
+ :root[data-sty="ref"][data-sk="apl"] .ob-ov{padding:0!important}}
+:root[data-sty="ref"][data-sk="apl"] .mnav :is(a,button){background:transparent!important;color:var(--ink3)!important}
+:root[data-sty="ref"][data-sk="apl"] .mnav :is(a,button):is(.on,[aria-current],[aria-expanded="true"]){color:var(--pa)!important}
 </style>
 <div id="root"></div><script>window.__CHB_INLINE=1;</script><script>"use strict";var EPH={Co:"img/585df96d250702.jpg",Fe:"img/996f0b7f4e36e8.jpg",Au:"img/e18be33499ec95.jpg",Cu:"img/920ad767b91ae9.jpg",Ag:"img/c90946b1b41194.jpg",S:"img/f61a6eb35a916e.jpg",Ni:"img/c7c3ef40a9e37d.jpg",Pb:"img/38aa82036c15c1.jpg",Zn:"img/64321505b0362d.jpg",Hg:"img/c3a8b5297d44e4.jpg",Na:"img/3151d9d7d8b6f8.jpg",Ca:"img/63a7dbe45953c5.jpg",Si:"img/92671863723fa6.jpg",Mg:"img/ca891453c85956.jpg",I:"img/2baa24b8176aed.jpg",K:"img/0f1e6e71ba36dd.jpg",P:"img/a4dd9e13818910.jpg",Br:"img/3e04a76ea3af07.jpg",Al:"img/aba6a4edf7f2b0.jpg",C:"img/817885e1235154.jpg"};</script><script>"use strict";
 var PHOTO={"Кюри": "img/f947edd3264f26.jpg", "Мор": "img/88896d0fce08d1.jpg", "Лавуазье": "img/1c92faf3ca59d0.jpg", "Бунзен": "img/dd34d31e204932.jpg", "Менделеев": "img/360fce1e80ab1d.jpg", "Прегль": "img/a904e815979a1b.jpg", "Оствальд": "img/08a0a1675c266a.jpg", "Кирхгоф": "img/7e65b754233f7e.jpg", "Бойль": "img/647e23534ac0a4.jpg", "Фрезениус": "img/79c8500524ed57.jpg", "Берцелиус": "img/c6e51b2d8cc98a.jpg", "Цвет": "img/5fa24c610d913d.jpg", "Мартин": "img/d1fd48cae2c08d.jpg", "Сәтбаев": "img/2ff9146c0a3ef6.jpg", "Гейровский": "img/d055c6c7412c1d.jpg"};
@@ -5568,5 +5612,16 @@ function wrap(){var old=(typeof PAGES!=="undefined"&&PAGES.videos)||(window.NF&&
  try{if(/^#videos/.test(location.hash||"")&&typeof route==="function"){if(typeof curKey!=="undefined")curKey=null;route();}}catch(e){}}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(wrap,0);});else setTimeout(wrap,0);
 })();
+</script>
+<script>/* ===== V172: «Алма» — үлкен тақырып айналдырғанда жоғарғы жолаққа жиналады ===== */
+(function(){var D=document.documentElement,ct=null,io=null,cur=null,mt=0;
+function on(){return D.getAttribute("data-sk")==="apl";}
+function bar(){if(ct)return ct;ct=document.createElement("div");ct.className="apl-ct";ct.setAttribute("aria-hidden","true");ct.innerHTML="<span></span>";document.body.appendChild(ct);return ct;}
+function watch(){var h=document.querySelector("#main .mh h1")||document.querySelector("#main h1");if(h===cur)return;cur=h;if(io)io.disconnect();D.classList.remove("apl-tt");if(!h||!("IntersectionObserver" in window))return;
+ bar().firstChild.textContent=h.textContent.trim();var top=matchMedia("(max-width:1099px)").matches?100:56;
+ io=new IntersectionObserver(function(es){var e=es[0];D.classList.toggle("apl-tt",on()&&!e.isIntersecting&&e.boundingClientRect.top<top);},{rootMargin:"-"+top+"px 0px 0px 0px"});io.observe(h);}
+function go(){var m=document.getElementById("main");if(!m){setTimeout(go,400);return;}new MutationObserver(function(){clearTimeout(mt);mt=setTimeout(watch,150);}).observe(m,{childList:true,subtree:true});watch();
+ new MutationObserver(function(){if(!on())D.classList.remove("apl-tt");else{cur=null;watch();}}).observe(D,{attributes:true,attributeFilter:["data-sk"]});}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();})();
 </script>
 </body></html>
