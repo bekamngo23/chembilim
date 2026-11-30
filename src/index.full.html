@@ -6096,4 +6096,72 @@ PAGES.style=function(main){main.className="main wide";
 var h=(location.hash||"").replace(/^#/,"").split("/")[0];if((h==="about"||h==="style")&&typeof route==="function"){try{route(location.hash.slice(1));}catch(e){}}
 })();
 </script>
+<style>
+/* ===== V183: Зертхана → «PhET симуляциялары» (қазақша, Колорадо университеті) ===== */
+.ph-grp{margin:0 0 30px}
+.ph-grp>h2{font-size:20px;margin:0 0 12px}
+.ph-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.ph-c{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--ds-r-card,12px);background:var(--surface);overflow:hidden}
+.ph-th{position:relative;aspect-ratio:16/9;background:var(--note,#eef2f4);display:grid;place-items:center;color:var(--ink3);font-weight:700;font-size:28px;overflow:hidden}
+.ph-th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph-b{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.ph-b h3{margin:0;font-size:17px}
+.ph-b p{margin:0;color:var(--ink2);font-size:14.5px;line-height:1.5}
+.ph-b ol{margin:0;padding-left:20px;color:var(--ink);font-size:14px;line-height:1.5}
+.ph-b ol li{margin:0 0 4px}
+.ph-k{font-size:12.5px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:.04em;margin-top:2px}
+.ph-a{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.ph-pl{scroll-margin-top:72px;margin:0 0 28px;border:1px solid var(--line);border-radius:var(--ds-r-card,12px);background:var(--surface);overflow:hidden}
+.ph-pl[hidden]{display:none}
+.ph-plh{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.ph-plh b{flex:1;font-size:16px}
+.ph-fr{position:relative;aspect-ratio:834/504;max-height:78vh;width:100%;background:#000}
+.ph-fr iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ph-src{font-size:13px;color:var(--ink3);line-height:1.5;margin:6px 0 0}
+.ph-off{padding:12px 16px;border-radius:var(--ds-r-ctl,8px);background:var(--note);color:var(--ink2);margin:0 0 18px;font-size:14px}
+</style>
+<script>/* ===== V183: Зертхана → «PhET симуляциялары» ===== */
+(function(){if(typeof PAGES==="undefined")return;
+var U=function(s){return "https://phet.colorado.edu/sims/html/"+s+"/latest/"+s+"_kk.html";},IMG=function(s){return "https://phet.colorado.edu/sims/html/"+s+"/latest/"+s+"-600.png";};
+var G=[
+ ["Ерітінділер және аналитика","#ac","Аналитикалық химия",[
+  ["concentration","Концентрация","Ерітіндіге зат қосып, су құйып немесе буландырып, концентрацияның қалай өзгеретінін бақыла.",["Ерітіндіге су қос: концентрация қалай өзгереді?","Суды буландыр: ерітінді қаныққанда не пайда болады?"]],
+  ["molarity","Молярлық концентрация","Еріген зат мөлшері мен ерітінді көлемін өзгертіп, моль/л мәнін ал.",["Зат мөлшерін тұрақты ұстап, көлемді 2 есе арттыр: молярлық қалай өзгереді?","0,5 л көлемде 1,0 моль/л ерітінді алу үшін неше моль зат керек?"]],
+  ["beers-law-lab","Бэр заңы зертханасы","Ерітінді арқылы жарық өткізіп, сіңіру мен концентрацияның байланысын өлше.",["Кювета енін 2 есе арттыр: сіңіру қалай өзгереді?","Концентрация мен сіңіру арасында қандай тәуелділік бар?"]],
+  ["ph-scale","pH шкаласы","Тұрмыстағы ерітінділердің pH мәнін өлше, су қосқанда pH-тың өзгерісін бақыла.",["Лимон шырынына су қос: pH қалай өзгереді?","Қай ерітінділер қышқыл, қайсысы негіз?"]],
+  ["acid-base-solutions","Қышқыл-негіз ерітінділері","Күшті және әлсіз қышқылдар мен негіздердің ерітіндідегі иондарын салыстыр.",["Бірдей концентрацияда күшті және әлсіз қышқылдың pH мәнін салыстыр.","Қай ерітінді электр тогын жақсы өткізеді? Неге?"]]]],
+ ["Химиялық реакциялар","#gen","Жалпы химия",[
+  ["balancing-chemical-equations","Химиялық теңдеулерді теңестіру","Коэффициенттерді өзгертіп, теңдеудің екі жағындағы атомдарды теңестір.",["2H₂ + O₂ → 2H₂O теңдеуін теңестір.","Ойын режимінде 1-деңгейді өт."]],
+  ["reactants-products-and-leftovers","Реагенттер, өнімдер және қалдықтар","Реакцияға кіретін заттардың мөлшерін өзгертіп, артық қалатын затты тап.",["H₂ мен O₂ реакциясында қай зат артық қалады?","Шектеуші реагент деген не?"]]]],
+ ["Атом және молекула","#gen","Жалпы химия",[
+  ["build-an-atom","Атом құрылысы","Протон, нейтрон және электрондардан атом құрастырып, оның зарядын, массасын және элементін анықта.",["Көміртек атомын құрастыр: 6 протон, 6 нейтрон, 6 электрон.","Бір электронды алып таста: заряд қандай болады?"]],
+  ["isotopes-and-atomic-mass","Изотоптар және атомдық масса","Изотоптардың табиғаттағы үлесін өзгертіп, орташа атомдық массаны есепте.",["Көміртек-12 мен көміртек-13 немен ерекшеленеді?","Хлордың атомдық массасы неге бүтін сан емес?"]],
+  ["build-a-molecule","Молекула құрастыру","Атомдарды біріктіріп, нақты молекулалар құрастыр.",["H₂O, CO₂ және NH₃ молекулаларын құрастыр.","Қай молекулалар бір ғана элементтен тұрады?"]],
+  ["molecule-shapes","Молекула пішіндері","Байланыстар мен бөлінбеген электрон жұптарын қосып, молекуланың кеңістіктегі пішінін көр.",["CH₄ молекуласының пішіні мен байланыс бұрышын тап.","Бөлінбеген жұп қосқанда бұрыш қалай өзгереді?"]],
+  ["molecule-polarity","Молекулалардың полярлығы","Электртерістілікті өзгертіп, байланыс пен молекуланың полярлығын бақыла.",["Электртерістілік айырмасын арттыр: диполь қалай өзгереді?","CO₂ молекуласы неге полярсыз?"]]]],
+ ["Заттың күйі және газдар","#gen","Жалпы химия",[
+  ["states-of-matter","Заттың агрегаттық күйлері","Затты қыздырып немесе салқындатып, бөлшектердің қозғалысын қатты, сұйық және газ күйінде салыстыр.",["Суды қыздыр: бөлшектердің қозғалысы қалай өзгереді?","Қысымды арттырғанда зат күйі қалай өзгереді?"]],
+  ["gas-properties","Газдың қасиеттері","Газдың көлемін, температурасын және бөлшек санын өзгертіп, қысымды бақыла.",["Көлем тұрақты: температураны арттырсаң қысым қалай өзгереді?","Температура тұрақты: көлемді азайтсаң қысым қалай өзгереді?"]]]]];
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function head(){return typeof pageHead==="function"?pageHead("Лаборатория","PhET симуляциялары","Колорадо университетінің ғылыми тексерілген интерактивті симуляциялары, қазақ тілінде. Симуляцияны таңдап, тапсырмаларды орында."):"<h1>PhET симуляциялары</h1>";}
+function tabs(){return '<div class="tabs labt"><div class="labgs" role="navigation" aria-label="Зертхана бөлімдері"><a class="labgc" href="#labs/bench">Тәжірибе жасау</a><a class="labgc" href="#labs/mol">Үйрену</a><a class="labgc" href="#labs/tasks">Тапсырмалар</a><a class="labgc on" href="#phet" aria-current="true">PhET симуляциялары</a></div></div>';}
+PAGES.phet=function(main){main.className="main wide";
+ var h=head()+tabs();
+ if(!navigator.onLine)h+='<p class="ph-off">Симуляциялар интернет арқылы ашылады. Қазір интернет жоқ сияқты.</p>';
+ h+='<section class="ph-pl" id="ph-pl" hidden><div class="ph-plh"><b id="ph-plt"></b><a class="btn" id="ph-new" target="_blank" rel="noopener">Жаңа бетте ашу</a><button type="button" class="btn" id="ph-cls">Жабу</button></div><div class="ph-fr" id="ph-fr"></div></section>';
+ G.forEach(function(g){h+='<section class="ph-grp"><h2>'+esc(g[0])+'</h2><div class="ph-grid">';
+  g[3].forEach(function(s){h+='<article class="ph-c"><div class="ph-th" aria-hidden="true">'+esc(s[1].charAt(0))+'<img src="'+IMG(s[0])+'" alt="" loading="lazy" onerror="this.remove()"></div><div class="ph-b"><h3>'+esc(s[1])+'</h3><p>'+esc(s[2])+'</p><div class="ph-k">Тапсырма</div><ol>'+s[3].map(function(t){return "<li>"+esc(t)+"</li>";}).join("")+'</ol><div class="ph-a"><button type="button" class="btn pri" data-ph="'+s[0]+'" data-pt="'+esc(s[1])+'">Іске қосу</button><a class="btn" href="'+g[1]+'">Сабақ: '+esc(g[2])+'</a></div></div></article>';});
+  h+='</div></section>';});
+ h+='<p class="ph-src">Simulations by <a href="https://phet.colorado.edu" target="_blank" rel="noopener">PhET Interactive Simulations</a>, University of Colorado Boulder. Симуляциялар коммерциялық емес оқу мақсатында, авторы көрсетіліп, PhET сайтынан ашылады. Қазақша аударма — PhET аудармашылар қауымдастығынікі, тапсырмалар chembilim үшін жазылды.</p>';
+ main.innerHTML=h;
+ var pl=main.querySelector("#ph-pl"),fr=main.querySelector("#ph-fr");
+ main.addEventListener("click",function(e){var b=e.target.closest("[data-ph]");if(b){var s=b.getAttribute("data-ph");fr.innerHTML='<iframe src="'+U(s)+'" title="'+b.getAttribute("data-pt")+'" allow="fullscreen" allowfullscreen loading="lazy"></iframe>';main.querySelector("#ph-plt").textContent=b.getAttribute("data-pt");main.querySelector("#ph-new").href=U(s);pl.hidden=false;pl.scrollIntoView({behavior:"smooth",block:"start"});return;}
+  if(e.target.closest("#ph-cls")){fr.innerHTML="";pl.hidden=true;}});
+ setTimeout(function(){try{document.querySelectorAll(".tn a,.mnav a").forEach(function(a){var on=a.getAttribute("data-nav")==="labs";a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});}catch(e){}},0);};
+/* Зертхананың жоғарғы бөлімдеріне «PhET симуляциялары» сілтемесін қосу */
+function addLink(){var g=document.querySelector("#main .labgs");if(!g||g.querySelector('a[href="#phet"]'))return;var a=document.createElement("a");a.className="labgc";a.href="#phet";a.textContent="PhET симуляциялары";g.appendChild(a);}
+function go(){var m=document.getElementById("main");if(!m){setTimeout(go,400);return;}new MutationObserver(addLink).observe(m,{childList:true});addLink();
+ var h=(location.hash||"").replace(/^#/,"").split("/")[0];if(h==="phet"&&typeof route==="function"){try{route("phet");}catch(e){}}}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();})();
+</script>
 </body></html>
