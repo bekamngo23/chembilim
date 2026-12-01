@@ -17,3 +17,6 @@
 - `src/index.full.html` — сайттың толық бастапқы файлы (бір файл). Өзгерістер осында енгізіледі.
 - `python3 split.py` — одан `index.html` (шағын), `app.css` және `app.js` жасайды, `sw.js` кэш тізімін жаңартады.
 - Браузер `app.css` пен `app.js`-ті кэштейді: қайта кіргенде тек ~20 КБ `index.html` жүктеледі.
+
+## 3D (V185)
+three.js r187 (бұрын r128). `tools/three-entry.js` — r128-пен үйлесімділік қабаты: encoding→colorSpace, ескі жарық қарқындылығы (×π, decay=1), ColorManagement өшірулі, сондықтан көрініс өзгерген жоқ. Қайта жинау: `npm i three@0.187.0 esbuild` → `node tools/three-build.mjs`.
