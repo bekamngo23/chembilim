@@ -210,7 +210,7 @@
           if (st2 !== cur) { cur = st2; HLs.forEach(function (h, i) { h.g.visible = i === st2; }); setFlowEmph(st2 >= 0 && HLs[st2] ? HLs[st2].fl : null); }
           if (cur >= 0 && HLs[cur]) { var pz = .5 + .5 * Math.sin(t * 2.4); HLs[cur].m.forEach(function (q) { q[0].opacity = q[1] + (q[2] - q[1]) * pz; }); }
           spinners.forEach(function (q) { q[0].rotation[q[1]] += dt * q[2]; });
-          if (flow && flow.visible) { var fp = flow.geometry.attributes.position.array; for (var l = 0; l < LINES.length; l++) { var Ln = LINES[l]; for (var pk = 0; pk < PER; pk++) { var u = ((pk / PER) + t * .9 * Ln.v / Ln.L) % 1; Ln.c.getPointAt(u, v3); var jj = (l * PER + pk) * 3; fp[jj] = v3.x; fp[jj + 1] = v3.y; fp[jj + 2] = v3.z; } } flow.geometry.attributes.position.needsUpdate = true; }
+          if (flow && flow.visible) { var fp = flow.geometry.attributes.position.array; for (var l = 0; l < LINES.length; l++) { var Ln = LINES[l]; for (var pk = 0; pk < PER; pk++) { var u = ((((pk / PER) + t * .9 * Ln.v / Ln.L) % 1) + 1) % 1; Ln.c.getPointAt(u, v3); var jj = (l * PER + pk) * 3; fp[jj] = v3.x; fp[jj + 1] = v3.y; fp[jj + 2] = v3.z; } } flow.geometry.attributes.position.needsUpdate = true; }
           workers.forEach(function (w) { w.t += dt; var p = w.f(w.t), p2 = w.f(w.t + .05), dx = p2[0] - p[0], dz = p2[2] - p[2], mv = Math.hypot(dx, dz) > 1e-4; w.g.position.set(p[0], p[1], p[2]); if (mv) w.g.rotation.y = Math.atan2(dx, dz) - Math.PI / 2; else if (p[3] != null) w.g.rotation.y = p[3]; var sw = mv ? Math.sin(w.t * 7) * .55 : (p[4] ? Math.sin(w.t * 3) * .4 : 0); w.legs[0].rotation.z = mv ? sw : 0; w.legs[1].rotation.z = mv ? -sw : 0; w.arms[0].rotation.z = -sw * .7; w.arms[1].rotation.z = sw * .7; });
           frames.forEach(function (fn) { fn(dt, t, mode, cur); });
         }
@@ -1529,4 +1529,177 @@
   try { (window.X3LIST || []).forEach(function (l) { if (l[0] === "cu") { l[1] = "Мыс өндірісі"; l[2] = "Кен → флотация → штейн → катод мыс"; } }); } catch (e) {}
   X.cu.v2 = 1;
   setTimeout(function () { var c = window.X3CUR; if (c && c.key === "cu" && !c.v2 && c.box && c.box.isConnected && typeof window.chbRR === "function") window.chbRR(); }, 0);
+})();
+/* chembilim · 3D түсіндірме: «Уранды жерасты шаймалау» (V197, нөлден жаңа, X3K + X3PROC)
+   Жер қимасы: топырақ, саз, кенді құмтас (уран «бұрылыс фронты»), төменгі саз; кезектесетін айдау/сору ұңғыма қатарлары
+   (батырмалы сорғылар), жер бетінде ұңғыма бастары, коллекторлар, жұмысшылар; өңдеу цехы: ион алмасу бағаналары (біреуі кесінді),
+   десорбция, тұндыру, кептіру, бөшкелер; қышқыл резервуарлары. Тереңдік масштабы шартты (нақтысы 100–300 м).
+   Дереккөздер: World Nuclear Association «In Situ Leach Mining of Uranium»; Wikipedia «In situ leach». */
+(function () {
+  var X = window.X3D, H = window.X3H; if (!X || !H || !window.THREE || !window.X3K) return;
+  var old = X.uran || {};
+  function fr(lead, rows) { return lead + '<span class="x3-fr">' + rows.map(function (r) { return "<i>" + r[0] + "</i><b>" + r[1] + "</b>"; }).join("") + "</span>"; }
+  var ZF = 1.8;                               /* қима беті (z) */
+  var L = { soil: [-.6, 0], up: [-2.6, -.6], clay1: [-3.4, -2.6], ore: [-4.8, -3.4], clay2: [-5.6, -4.8], base: [-6.4, -5.6] };
+  var ROWS = [-9, -6, -3, 0, 3, 6];            /* қатарлар (x): жұп индекс — айдау, тақ — сору */
+  var WZ = [1.45, -1.4, -4.2, -7.0];
+  var jr = old.journey ? JSON.parse(JSON.stringify(old.journey)) : null;
+  if (jr) jr.path = [[-3, 1.0, ZF + .05], [-3, .2, ZF + .05], [-3, -1.6, ZF + .05], [-3, -3.0, ZF + .05], [-2.6, -3.9, ZF + .08], [-1.9, -4.1, ZF + .08], [-1.3, -4.15, ZF + .08], [-.6, -4.0, ZF + .08], [0, -3.9, ZF + .05], [0, -2.2, ZF + .05], [0, -.4, ZF + .05], [0, .3, ZF - .1], [0, 1.0, ZF - .3], [3, 1.0, -8], [7, 1.0, -8], [10, 1.0, -6], [10, 2, -6]];
+
+  X.uran = {
+    q: "Уранды жерасты шаймалау", theme: "warm", bg: ["#2c2a26", "#0a0908"], fov: 34, exposure: 1.0, dmin: 1.4, dmax: 64,
+    mode0: "ext", free: { az: .25, el: .32, d: 36, tg: [0, -1.5, -2], bx: [-18, 18], bz: [-12, 10], by: [-6, 8] },
+    kz: (old.kz || "") + '<p>2022 жылы жерасты шаймалау әлемдегі уранның 56 %-ын берді (27 773 т U) — оның басым бөлігі Қазақстанда өндірілді (World Nuclear Association).</p>',
+    micro: old.micro, journey: jr,
+    tags: [
+      { p: [-12.5, (L.clay1[0] + L.clay1[1]) / 2, ZF], t: "Жоғарғы саз", u: "су өткізбейді — ерітінді шықпайды", c: "#7a8a7a" },
+      { p: [-12.5, (L.ore[0] + L.ore[1]) / 2, ZF], t: "Кенді құмтас", u: "кеуекті, уран осы қабатта", c: "#d8b060" },
+      { p: [-12.5, (L.clay2[0] + L.clay2[1]) / 2, ZF], t: "Төменгі саз", u: "су өткізбейді", c: "#7a8a7a" },
+      { p: [-1.5, -4.1, ZF], t: "Уран кені (бұрылыс фронты)", u: "UO₂, U₃O₈ құм түйіршіктерінің арасында", c: "#3a4a3a" },
+      { p: [-3, .6, WZ[0]], t: "Айдау ұңғымасы", u: "H₂SO₄ ерітіндісі ↓ · pH 2,5–3,0", c: "#3d9bff" },
+      { p: [0, .6, WZ[0]], t: "Сору ұңғымасы", u: "уранды ерітінді ↑ · батырмалы сорғы", c: "#ffb040" },
+      { p: [0, -4.3, ZF], t: "Батырмалы сорғы", u: "ерітіндіні жер бетіне көтереді", c: "#ffb040" },
+      { p: [12.2, 3.0, -5], t: "Ион алмасу бағаналары", u: "уран шайырға жабысады", c: "#c8d070" },
+      { p: [15.2, 1.6, -2.4], t: "Тұндыру", u: "UO₂²⁺ + H₂O₂ → UO₄·2H₂O", c: "#ffe27a" },
+      { p: [15.8, .6, 1.2], t: "Сары кек", u: "≈80 % U₃O₈ · бөшкелерде", c: "#f2d43a" },
+      { p: [8.6, 1.4, 3.4], t: "Қышқыл резервуарлары", u: "H₂SO₄", c: "#9fb6c8" }
+    ],
+    steps: [
+      { t: "Кен орны: жер қимасы", d: fr("Уран жер астында, суы бар <b>кеуекті құмтас</b> қабатында жатыр. Үстінен және астынан су өткізбейтін <b>саз</b> жауып тұр — ерітінді тек құмтастың ішінде жүреді.", [["Тереңдік", "Қазақстанда 100–300 м, кейбірі 800 м-ге дейін (модельде масштаб шартты)"], ["Кен", "уран минералдары құм түйіршіктерінің арасында, «бұрылыс фронты» түрінде"], ["Әдіс", "шахта қазылмайды — уран ерітіндімен алынады"]]), cam: [.05, .15, 20], tg: [-3, -3, ZF], fl: [] },
+      { t: "Ұңғыма қатарлары", d: fr("Жер бетіне ұңғымалар <b>қатар-қатар</b> бұрғыланады: айдау қатары мен сору қатары кезектеседі.", [["Айдау ұңғымасы", "ерітіндіні жерге жібереді (көк қақпақ)"], ["Сору ұңғымасы", "ерітіндіні жоғары сорады (сары қақпақ, сорғы)"], ["Қатар аралығы", "50–60 м (Қазақстандағы кезектесетін қатарлар әдісі)"]]), cam: [.3, .55, 22], tg: [-1.5, 0, -2.5], hl: [[-3, -2.5, 1.4], [0, -2.5, 1.4]], fl: ["inj", "prod"] },
+      { t: "Қышқылды ерітінді айдау", d: fr("Айдау ұңғымасы арқылы әлсіз <b>күкірт қышқылы</b> ерітіндісі кенді қабатқа жіберіледі. Ұңғыманың сүзгісі (тесікті бөлігі) тура құмтас тұсында.", [["Ерітінді", "H₂SO₄ сулы ерітіндісі, pH 2,5–3,0"], ["Шығыны", "Қазақстанда ≈40 кг қышқыл / 1 кг U"], ["Тотықтырғыш", "Қазақстан кеніштерінде әдетте қосылмайды"]]), cam: [.1, .1, 11], tg: [-3, -2.2, ZF], band: [[L.ore[0], L.ore[1], 0x3d9bff, -3, ZF - .2, .4]], fl: ["inj", "down"] },
+      { t: "Жер астында: уран ериді", d: fr("Ерітінді құм түйіршіктерінің арасымен сору ұңғымасына қарай ағып, жолындағы уранды ерітеді.", [["Тотығу", "UO₂ + 2Fe³⁺ → UO₂²⁺ + 2Fe²⁺"], ["Еру", "UO₃ + H₂SO₄ → UO₂SO₄ + H₂O"], ["Ерітіндіде", "уранил сульфат кешені [UO₂(SO₄)₃]⁴⁻"], ["Түс", "модельде көк ерітінді уранмен байып, сары-жасылға ауысады"]]), cam: [.05, .08, 9], tg: [-1.5, -4.1, ZF], band: [[L.ore[0], L.ore[1], 0xc8d070, -1.5, ZF - .2, .5]], fl: ["ore"] },
+      { t: "Сору: өнімді ерітінді", d: fr("Сору ұңғымасының түбіндегі <b>батырмалы сорғы</b> уранды ерітіндіні жер бетіне көтереді.", [["Ерітіндідегі уран", "0,1 %-дан аз"], ["Жолы", "ұңғыма басы → коллектор → құбыр → өңдеу цехы"], ["Алу дәрежесі", "қышқылмен шаймалауда 70–90 %"]]), cam: [.2, .15, 12], tg: [0, -1.5, ZF - 1], band: [[L.ore[0], L.ore[1], 0xffb040, 0, ZF - .2, .4]], fl: ["up", "prod"] },
+      { t: "Ион алмасу", d: fr("Өнімді ерітінді <b>ион алмастырғыш шайыр</b> толтырылған бағаналардан өтеді.", [["Не болады", "уран кешені шайыр түйіршіктеріне жабысады"], ["Ерітінді", "урансыз ерітіндіге қышқыл қосылып, қайта айдалады"], ["Шарт", "хлорид 5–6 г/л-ден көп болса, бұл әдіс тиімсіз"]]), cam: [.3, .25, 12], tg: [12, 1.6, -4.5], hl: [[12.2, -5, 2.4]], fl: ["prod", "back"] },
+      { t: "Десорбция (элюция)", d: fr("Уранға қаныққан шайырдан уран арнайы ерітіндімен шайылып алынады.", [["Қазақстанда", "нитрат ерітіндісімен шайылады"], ["Нәтиже", "уранға бай, көлемі аз ерітінді (элюат)"], ["Шайыр", "қайтадан бағанаға оралады"]]), cam: [.35, .25, 10], tg: [13.5, 1.4, -3.5], hl: [[13.8, -3.4, 1.2]], fl: ["el"] },
+      { t: "Тұндыру", d: fr("Элюаттағы уран тұнбаға түсіріледі.", [["Реагент", "сутек асқын тотығы немесе аммиак"], ["Пероксидпен", "UO₂²⁺ + H₂O₂ + 2H₂O → UO₄·2H₂O↓ + 2H⁺"], ["Сүзу", "тұнба сүзгі-престе судан бөлінеді"]]), cam: [.4, .25, 9], tg: [15.2, 1.2, -2], hl: [[15.2, -2.4, 1.2]], fl: ["el"] },
+      { t: "Кептіру: «сары кек»", d: fr("Тұнба кептіріліп, ұнтақ — «сары кек» алынады да, бөшкелерге құйылады.", [["Пероксидті өнім", "төмен температурада кептіріледі → ≈80 % U₃O₈"], ["Диуранаттар", "жоғары температурада қыздырылып → 100 % U₃O₈"], ["Әрі қарай", "конверсия және байыту зауыттарына — АЭС отыны"]]), cam: [.45, .2, 8], tg: [15.6, .8, .8], hl: [[15.8, 1.2, 1.4]], fl: [] },
+      { t: "Тұйық цикл және қалпына келтіру", d: fr("Урансыз ерітінді қайта қышқылданып, айдау ұңғымаларына оралады — цикл тұйық.", [["Қалдық", "ағынның ≈0,5 %-ы бөлек ұңғымаларға айдалады"], ["Электр", "Қазақстанда ≈33 кВт·сағ / 1 кг U"], ["Жұмыс біткенде", "жерасты суы сорылып, тазартылып, қалпына келтіріледі"]]), cam: [.25, .4, 30], tg: [3, -1, -2], fl: ["back", "inj", "prod"] }
+    ],
+    labels: [
+      { p: [-12.5, (L.clay1[0] + L.clay1[1]) / 2, ZF], t: "Саз", u: "су өткізбейді", o: [-60, -30], s: [0] },
+      { p: [-12.5, (L.ore[0] + L.ore[1]) / 2, ZF], t: "Кенді құмтас", u: "100–300 м тереңдікте", o: [-60, 10], s: [0] },
+      { p: [-1.5, -4.1, ZF], t: "Уран кені", u: "бұрылыс фронты", o: [60, 40], s: [0] },
+      { p: [-3, .5, WZ[0]], t: "Айдау қатары", u: "", o: [-60, -40], s: [1] },
+      { p: [0, .5, WZ[0]], t: "Сору қатары", u: "", o: [60, -40], s: [1] },
+      { p: [-3, -2.0, ZF + .05], t: "H₂SO₄ ерітіндісі ↓", u: "pH 2,5–3,0", o: [-80, -20], s: [2] },
+      { p: [-3, -4.1, ZF + .05], t: "Сүзгі", u: "ерітінді құмтасқа шығады", o: [-80, 30], s: [2] },
+      { p: [-1.5, -4.0, ZF + .05], t: "UO₂²⁺ ериді", u: "көк → сары-жасыл", o: [40, -60], s: [3] },
+      { p: [0, -4.4, ZF + .05], t: "Батырмалы сорғы", u: "", o: [70, 30], s: [4] },
+      { p: [0, -1.5, ZF + .05], t: "Өнімді ерітінді ↑", u: "U < 0,1 %", o: [70, -20], s: [4] },
+      { p: [12.2, 3.0, -5], t: "Ион алмасу бағаналары", u: "шайыр уранды ұстайды", o: [-60, -40], s: [5] },
+      { p: [13.8, 1.9, -3.4], t: "Десорбция", u: "нитрат ерітіндісі", o: [60, -40], s: [6] },
+      { p: [15.2, 1.6, -2.4], t: "Тұндыру ыдысы", u: "H₂O₂ қосылады", o: [60, -30], s: [7] },
+      { p: [15.8, .6, 1.2], t: "Бөшкелер", u: "≈80 % U₃O₈", o: [60, -20], s: [8] }
+    ],
+    build: function (ctx) {
+      var S = X.uran, K = window.X3K(ctx, S, { scol: { inj: 0x3d9bff, prod: 0xd8e04a, down: 0x3d9bff, up: 0xd8e04a, ore: 0x8ad0a0, back: 0x6ab0ff, el: 0xf2e04a }, shadow: [-20, 20, 12, -12], sunP: [-8, 20, 18], floorC: 0x6a6358 });
+      var T = K.T, s = K.s, M = K.M, rep2 = K.rep2, rnd = K.rnd, mt = K.m, P0 = K.P0, PL = K.PL;
+      /* еденді төмен түсіреміз — жер блогы диорама сияқты */
+      s.children.forEach(function (o) { if (o.isMesh && o.geometry && o.geometry.type === "CircleGeometry") o.position.y = L.base[0] - .02; });
+      /* ===== Жер қимасы ===== */
+      var ground = K.grp(0, 0, 0); var X0 = -14, X1 = 18, Zb = -9;
+      function layer(y, col, tex, rx, info) { var ob = K.box(X1 - X0, y[1] - y[0], ZF - Zb, M({ color: col, roughness: .97, map: rep2(tex, rx || 6, 1) }), (X0 + X1) / 2, (y[0] + y[1]) / 2, (ZF + Zb) / 2, ground); if (info) K.info(ob, info[0], info[1]); return ob; }
+      var sand = H.texConcrete();
+      layer(L.soil, 0x8a7458, sand, 8, ["Топырақ", "Жер беті — дала."]);
+      layer(L.up, 0xb59a74, sand, 8, ["Жоғарғы қабаттар", "Құм мен саз қабаттары."]);
+      layer(L.clay1, 0x6f7f72, sand, 10, ["Саз (су өткізбейтін қабат)", "Ерітіндіні жоғары өткізбейді — ол тек кенді құмтаста жүреді."]);
+      var oreL = layer(L.ore, 0xd8b468, sand, 12, ["Кенді құмтас", "Кеуекті, суы бар құмтас. Уран минералдары құм түйіршіктерінің арасында."]);
+      layer(L.clay2, 0x6f7f72, sand, 10, ["Саз (су өткізбейтін қабат)", "Ерітіндіні төмен өткізбейді."]);
+      layer(L.base, 0x5a5048, sand, 6, ["Негізгі жыныс", ""]);
+      var top = K.box(X1 - X0, .02, ZF - Zb, M({ color: 0xa8956c, roughness: 1, map: rep2(H.texConcrete(), 10, 4) }), (X0 + X1) / 2, .01, (ZF + Zb) / 2, ground);
+      K.shadow(ground);
+      /* уран кені: «бұрылыс фронты» — қима бетінде C-тәрізді қара-жасыл аймақ, + түйіршіктер */
+      var rf = new T.Shape(); rf.moveTo(-7.5, L.ore[1] - .15); rf.bezierCurveTo(-2.5, L.ore[1] - .05, 1.0, -3.7, 2.2, -4.1); rf.bezierCurveTo(1.0, -4.5, -2.5, L.ore[0] + .05, -7.5, L.ore[0] + .15); rf.bezierCurveTo(-3.5, -4.35, -.5, -4.15, -.2, -4.1); rf.bezierCurveTo(-.5, -3.9, -3.5, -3.75, -7.5, L.ore[1] - .15);
+      var oreBody = new T.Mesh(new T.ShapeGeometry(rf, 32), M({ color: 0x3e4e40, roughness: .9, map: rep2(H.texConcrete(), 4, 1), polygonOffset: true, polygonOffsetFactor: -2 })); oreBody.position.z = ZF + .006; s.add(oreBody);
+      K.info(oreBody, "Уран кені («бұрылыс фронты»)", "Жерасты суы ағып, уранды бір шекарада жинаған — пішіні C әрпіне ұқсайды. Құрамында UO₂ (уранинит) және басқа уран минералдары бар.");
+      var NG = 240, grains = new T.InstancedMesh(new T.DodecahedronGeometry(.045, 0), M({ color: 0x1e2a20, roughness: .6 }), NG), mG = new T.Matrix4(), gi = 0;
+      for (var g = 0; g < 900 && gi < NG; g++) { var gx = -7.4 + rnd(g) * 9.4, gy = L.ore[0] + .1 + rnd(g + 5) * 1.2; var u = (gx + 7.5) / 9.7, mid = -4.1, half = .7 * (1 - Math.pow(u, 2.2)) + .05; if (Math.abs(gy - mid) > half) continue; mG.makeTranslation(gx, gy, ZF + .03); grains.setMatrixAt(gi++, mG); }
+      grains.count = gi; s.add(grains); K.vis([grains], "real xray bp chem");
+
+      /* ===== Ұңғымалар ===== */
+      var injCap = M({ color: 0x2f7fd8, metalness: .4, roughness: .45 }), prodCap = M({ color: 0xe0a020, metalness: .4, roughness: .45 }), casing = M({ color: 0x9aa3ab, metalness: .5, roughness: .45 }), screen = M({ color: 0x5a6670, metalness: .5, roughness: .5, map: rep2(H.texSteel(), 1, 3) });
+      var wellheads = [];
+      ROWS.forEach(function (rx, ri) {
+        var inj = ri % 2 === 0;
+        WZ.forEach(function (wz, wi) {
+          var g = K.grp(rx, 0, wz); var front = wi === 0;
+          /* ұңғыма басы */
+          K.cyl(.14, .14, .5, inj ? injCap : prodCap, 0, .25, 0, 16, g); K.cyl(.18, .18, .06, mt.steel, 0, .5, 0, 16, g);
+          K.box(.5, .05, .5, mt.conc, 0, .03, 0, g);
+          if (!inj) { K.box(.25, .2, .18, M({ color: 0x5a6670 }), .22, .35, 0, g); }
+          wellheads.push(g);
+          K.info(g, inj ? "Айдау ұңғымасы" : "Сору ұңғымасы", inj ? "Ол арқылы күкірт қышқылы ерітіндісі кенді құмтасқа жіберіледі." : "Түбіндегі батырмалы сорғы уранды ерітіндіні жер бетіне көтереді.");
+          if (front) {
+            /* қимадағы ұңғыма: құбыр + сүзгі + (сорғы) */
+            var cs = K.cyl(.09, .09, -L.ore[1] + .1, casing, 0, (L.ore[1] - .1) / 2, ZF - wz, 12, g); cs.userData.thin = 1;
+            var sc = K.cyl(.1, .1, L.ore[1] - L.ore[0] - .1, screen, 0, (L.ore[0] + L.ore[1]) / 2, ZF - wz, 12, g); sc.userData.thin = 1;
+            K.info(sc, "Сүзгі (тесікті құбыр)", inj ? "Ерітінді осы тесіктерден құмтасқа шығады." : "Уранды ерітінді осы тесіктерден ұңғымаға кіреді.");
+            if (!inj) { var pm = K.cyl(.08, .08, .5, M({ color: 0xe0a020, metalness: .5 }), 0, L.ore[0] + .45, ZF - wz, 12, g); K.info(pm, "Батырмалы сорғы", "Ұңғыманың түбіне түсірілген электр сорғы."); }
+            K.cyl(.07, .07, .12, mt.dark, 0, L.ore[0] + .02, ZF - wz, 10, g);
+          }
+        });
+        /* қатар коллекторы (z бойымен) */
+        K.pipe([[rx + .3, .3, WZ[0]], [rx + .3, .3, -8.2]], .07, inj ? injCap : prodCap, inj ? "inj" : "prod", null, inj ? -1 : 1);
+      });
+      /* магистральдар: айдау ← цех, сору → цех */
+      K.pipe([[-8.7, .45, -8.2], [9, .45, -8.2], [11.5, .45, -6.6]], .14, prodCap, "prod");
+      K.pipe([[11, .7, -6.2], [9, .7, -8.6], [-8.7, .7, -8.6]], .12, injCap, "back");
+      /* жер астындағы ағындар (қима бетінде) */
+      var cpts = [];
+      ROWS.forEach(function (rx, ri) { if (ri % 2) return; [-1, 1].forEach(function (d) { var px = rx + 3 * d; if (px < -9 || px > 6) return; cpts.push([rx, px]); }); });
+      cpts.forEach(function (q) {
+        var a = q[0], b = q[1], y = (L.ore[0] + L.ore[1]) / 2;
+        K.pipe([[a, .2, ZF + .02], [a, y + .3, ZF + .02]], .001, mt.steel, "down", null, .8);
+        K.pipe([[a + .1 * Math.sign(b - a), y, ZF + .04], [(a + b) / 2, y - .25, ZF + .04], [b - .1 * Math.sign(b - a), y, ZF + .04]], .001, mt.steel, "ore", null, .35);
+      });
+      ROWS.forEach(function (rx, ri) { if (ri % 2 === 0) return; K.pipe([[rx, L.ore[0] + .4, ZF + .02], [rx, .2, ZF + .02]], .001, mt.steel, "up", null, .9); });
+
+      /* ===== Өңдеу цехы ===== */
+      var plant = K.grp(0, 0, 0);
+      [[10.4, -7.4], [16.6, -7.4], [10.4, -1.4], [16.6, -1.4]].forEach(function (q) { K.box(.25, 5, .25, mt.blue, q[0], 2.5, q[1], plant); });
+      K.box(6.5, .2, 6.2, mt.blue, 13.5, 5, -4.4, plant);
+      K.box(6.5, .1, 6.2, M({ color: 0x9aa3ab, metalness: .4, roughness: .5, transparent: true, opacity: .25 }), 13.5, 5.15, -4.4, plant);
+      var ixCut = null, resinM = M({ color: 0xd8c070, roughness: .6, map: rep2(H.texConcrete(), 2, 3) });
+      [11.2, 12.2, 13.2].forEach(function (cx, i) {
+        [-5.8, -4.6].forEach(function (cz, j) {
+          var cut = i === 1 && j === 1;
+          var col = cut ? new T.Mesh(new T.CylinderGeometry(.42, .42, 3.4, 32, 1, true, P0, PL), mt.clad) : new T.Mesh(new T.CylinderGeometry(.42, .42, 3.4, 32), mt.clad);
+          col.position.set(cx, 2.1, cz); plant.add(col);
+          var dm = new T.Mesh(new T.SphereGeometry(.42, 24, 8, 0, Math.PI * 2, 0, Math.PI / 2), mt.clad); dm.position.set(cx, 3.8, cz); plant.add(dm);
+          if (cut) { var rs = new T.Mesh(new T.CylinderGeometry(.38, .38, 2.4, 32, 1, false, P0, PL), resinM); rs.position.set(cx, 1.8, cz); rs.userData.thin = 1; plant.add(rs); ixCut = rs; K.info(rs, "Ион алмастырғыш шайыр", "Ұсақ пластик түйіршіктер. Ерітінді арасынан өткенде уран кешені оларға жабысып қалады."); }
+          K.info(col, "Ион алмасу бағанасы", "Өнімді ерітінді шайыр толтырылған бағанадан өтеді — уран шайырға ұсталады.");
+        });
+      });
+      var elu = K.cyl(.6, .6, 1.8, M({ color: 0xc9b98a, metalness: .3, roughness: .5 }), 13.8, .9, -3.4, 24, plant); K.info(elu, "Десорбция ыдысы", "Шайырдан уран нитрат ерітіндісімен шайылып алынады.");
+      var prec = K.cyl(.7, .6, 1.4, M({ color: 0x8a9aa8, metalness: .4, roughness: .45 }), 15.2, .7, -2.4, 24, plant); var agit = K.grp(15.2, 1.6, -2.4, plant); K.cyl(.03, .03, 1.0, mt.steel, 0, -.4, 0, 8, agit); K.box(.5, .06, .1, mt.dark, 0, -.85, 0, agit); K.spin(agit, "y", 3); K.box(.3, .3, .3, M({ color: 0x3f6fa8 }), 15.2, 1.75, -2.4, plant);
+      K.info(prec, "Тұндыру ыдысы", "Элюатқа сутек асқын тотығы (не аммиак) қосылып, уран тұнбаға түседі.");
+      var press = K.box(1.6, .8, .6, M({ color: 0x5a6670, metalness: .4 }), 15.4, .45, -.9, plant); for (var pp = 0; pp < 8; pp++) K.box(.06, .7, .55, M({ color: 0xd8c070 }), 14.8 + pp * .16, .5, -.9, plant); K.info(press, "Сүзгі-пресс", "Тұнбаны судан бөледі.");
+      var dryer = K.cyl(.45, .45, 1.6, M({ color: 0x9aa3ab, metalness: .5 }), 13.4, .9, .6, 24, plant); dryer.rotation.z = Math.PI / 2; K.info(dryer, "Кептіргіш", "Тұнба кептіріледі — сары ұнтақ («сары кек») шығады.");
+      var drums = K.grp(15.4, 0, 1.4); for (var d = 0; d < 6; d++) { var dr = K.cyl(.22, .22, .55, M({ color: 0xf2c418, metalness: .3, roughness: .5 }), (d % 3) * .5, .28 + Math.floor(d / 3) * .58, 0, 20, drums); }
+      K.info(drums, "«Сары кек» бөшкелері", "≈80 % U₃O₈ (пероксидті өнім). Конверсия мен байыту зауыттарына жіберіледі.");
+      K.shadow(plant);
+      K.pipe([[11.5, .45, -6.6], [11.5, 3.9, -6.6], [13.2, 3.9, -5.8]], .1, prodCap, "prod");
+      K.pipe([[13.2, .4, -4.6], [13.8, .4, -3.8]], .06, mt.steel, "el", null, .5); K.pipe([[14.4, .9, -3.4], [15.2, .9, -2.9]], .06, mt.steel, "el", null, .5); K.pipe([[15.2, .3, -1.8], [15.3, .3, -1.2]], .06, mt.steel, "el", null, .5);
+      /* қышқыл резервуарлары */
+      var acid = K.grp(8.6, 0, 3.4); [-.8, .8].forEach(function (z) { var tk = K.cyl(.6, .6, 2.6, M({ color: 0xe2e5e8, metalness: .3, roughness: .45 }), 0, .9, z, 24, acid); tk.rotation.z = Math.PI / 2; }); K.box(3.2, .3, 3.0, mt.conc, 0, .15, 0, acid);
+      K.info(K.shadow(acid), "Күкірт қышқылы резервуарлары", "Айдалатын ерітіндіге қышқыл осы жерден мөлшерленіп қосылады.");
+      K.pipe([[8.6, 1.4, 2.4], [10.6, 1.4, -.5], [10.8, .7, -6.0]], .06, mt.steel, "back", null, .5);
+      /* ===== Жұмысшылар (жер бетінде) ===== */
+      K.worker(function (t) { var u = .5 + .5 * Math.sin(t * .18); return [-8 + u * 13, 0, -.1]; }, 0xe86a1c, { title: "Оператор", text: "Ұңғымаларды аралап, қысымды, ағынды және сорғылардың жұмысын тексереді." });
+      K.worker(function (t) { var u = .5 + .5 * Math.sin(t * .15 + 2); return [-1.5, 0, -6 + u * 5.2]; }, 0x2f6db5, { title: "Геотехнолог", text: "Ерітіндінің құрамын (pH, уран мөлшері) бақылайды, сынама алады." });
+      K.worker(function (t) { return [-4.5, 0, -3.0 + .3 * Math.sin(t * .5), 0, 1]; }, 0xe86a1c, { title: "Оператор", text: "Ұңғыма басындағы жапқышты реттеп тұр." });
+      K.worker(function (t) { var u = .5 + .5 * Math.sin(t * .22); return [11 + u * 4.5, 0, -.2]; }, 0x5b7a99, { title: "Цех операторы", text: "Ион алмасу мен тұндыру процесін бақылайды." });
+      var truck = K.grp(4.6, 0, -2.7); K.box(1.6, .7, .9, M({ color: 0xe8eaec, metalness: .3 }), 0, .55, 0, truck); K.box(.7, .55, .9, M({ color: 0x5b7a99 }), 1.1, .5, 0, truck); [-.5, .5, 1.2].forEach(function (x) { [-.45, .45].forEach(function (z) { var w = K.cyl(.2, .2, .12, mt.dark, x, .2, z, 16, truck); w.rotation.x = Math.PI / 2; }); });
+      K.info(K.shadow(truck), "Қызмет көлігі", "Операторлар кенішті көлікпен аралайды — ұңғымалар бірнеше шақырымға созылады.");
+      /* Рентген: кенді қабаттағы уран концентрациясы */
+      var ht = K.heatTex([[0, "#3d7bff"], [.5, "#7ee0b8"], [1, "#ffd60a"]]);
+      var hb = new T.Mesh(new T.PlaneGeometry(15, L.ore[1] - L.ore[0]), new T.MeshBasicMaterial({ map: ht, transparent: true, opacity: .4, depthWrite: false })); hb.rotation.z = Math.PI / 2; hb.scale.set((L.ore[1] - L.ore[0]) / 15, 15 / (L.ore[1] - L.ore[0]), 1); hb.position.set(-1.5, (L.ore[0] + L.ore[1]) / 2, ZF + .05); hb.userData.keep = 1; s.add(hb); K.vis([hb], "xray");
+      K.xtag("айдау: көк", [-3, -2.5, ZF + .3], "#9fc4ff"); K.xtag("сору: сары-жасыл", [0, -2.5, ZF + .3], "#e0f070");
+      return K.done();
+    }
+  };
+  try { (window.X3LIST || []).forEach(function (l) { if (l[0] === "uran") { l[1] = "Уранды жерасты шаймалау"; l[2] = "Ұңғымалар, қышқыл ерітінді, ион алмасу"; } }); } catch (e) {}
+  X.uran.v2 = 1;
+  setTimeout(function () { var c = window.X3CUR; if (c && c.key === "uran" && !c.v2 && c.box && c.box.isConnected && typeof window.chbRR === "function") window.chbRR(); }, 0);
 })();
