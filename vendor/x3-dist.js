@@ -5,51 +5,137 @@
    Дереккөздер: Penn State FSC 432 «Atmospheric and Vacuum Distillation Units»; J. Jechura, Colorado School of Mines,
    «Crude Units» (CBEN409); ҚР Энергетика министрлігі (зауыттар қуаты).
    Режимдер қозғалтқыштікі: Сырты · Ішкі · Сызба · Рентген · Химизм — өзгертілмейді. */
+/* X3PROC — «Процесс» түріндегі 3D сахналардың ортақ шаблоны (V191):
+   1) ашылғанда «Сырты» режимінде еркін қарау: жазу да, кезең мәтіні де жоқ, астында «Ақпарат алу» батырмасы;
+   2) камераны жылжыту: тінтуірдің оң батырмасы / Shift + тарту, телефонда екі саусақпен; шекарадан шықпайды;
+   3) «Сырты» режиміне қайтқанда — бүкіл қондырғыны көрсететін шолу. */
+(function () {
+  if (window.X3PROC) return;
+  window.X3PROC = function (ctx, S) {
+    var F = S.free; if (!F) return;
+    var T = ctx.T, C = ctx.R.domElement, host = null, tries = 0;
+    function findHost() { return (ctx.box && ctx.box.closest && ctx.box.closest(".x3")) || (C.closest && C.closest(".x3")); }
+    function init() {
+    host = findHost(); if (!host) { if (tries++ < 50) setTimeout(init, 20); return; }
+    host.classList.add("x3-free", "x3-proc");
+    function cs() { return ctx.cs; }
+    function clampTg(v) { v.x = Math.max(F.bx[0], Math.min(F.bx[1], v.x)); v.z = Math.max(F.bz[0], Math.min(F.bz[1], v.z)); v.y = Math.max(F.by[0], Math.min(F.by[1], v.y)); return v; }
+    function overview(tween) {
+      var c = cs(); if (!c) return; var tg = new T.Vector3().fromArray(F.tg);
+      if (tween) c.goal = { az: F.az, el: F.el, d: F.d, tg: tg, a0: c.az, e0: c.el, d0: c.d, t0: c.tg.clone(), k: 0, dur: 1.4 };
+      else { c.goal = null; c.az = F.az; c.el = F.el; c.d = F.d; c.tg.copy(tg); }
+    }
+    /* «Ақпарат алу» */
+    var bar = host.querySelector(".x3-bar");
+    var go = document.createElement("button"); go.type = "button"; go.className = "x3-go";
+    go.innerHTML = "<span>Ақпарат алу</span><small>" + S.steps.length + " кезең · әр бөлікте не болатыны</small>";
+    if (bar) bar.appendChild(go);
+    go.onclick = function () { host.classList.remove("x3-free"); if (ctx.mode) ctx.mode("real"); if (ctx.go) ctx.go(0); };
+    var back = document.createElement("button"); back.type = "button"; back.className = "x3-b x3-txb x3-freeb"; back.textContent = "Еркін қарау"; back.title = "Жазуларсыз, бүкіл қондырғыны айналып қарау";
+    var tools = host.querySelector(".x3-tools"); if (tools) tools.insertBefore(back, tools.firstChild);
+    back.onclick = function () { host.classList.add("x3-free"); if (ctx.mode) ctx.mode("ext"); setTimeout(function () { overview(true); }, 0); };
+    var hint = host.querySelector(".x3-hint"); if (hint) hint.innerHTML = "Тартып айналдыр · <b>оң батырма / Shift + тарту — жылжыту</b> · дөңгелек — жақындату · затты бас — ақпарат";
+    /* «Сырты» режиміне ауысқанда шолу */
+    var modes = host.querySelector(".x3-modes");
+    if (modes) modes.addEventListener("click", function (e) { var b = e.target.closest("[data-m]"); if (b && b.dataset.m === "ext") setTimeout(function () { overview(true); }, 0); });
+    setTimeout(function () { overview(false); }, 0);
+    host.addEventListener("keydown", function (e) { if (e.target.closest && e.target.closest("input,select,textarea")) return; var k = (e.key || "").toLowerCase(), d = 40; if (k === "w" || k === "ц") panBy(0, d); else if (k === "s" || k === "ы") panBy(0, -d); else if (k === "a" || k === "ф") panBy(d, 0); else if (k === "d" || k === "в") panBy(-d, 0); });
+    }
+    init();
+    /* жылжыту */
+    var pan = null, pts = {}, mid = null;
+    function panBy(dx, dy) {
+      var c = cs(); if (!c) return; c.goal = null;
+      var cam = ctx.cam, r = new T.Vector3().setFromMatrixColumn(cam.matrixWorld, 0); r.y = 0; r.normalize();
+      var f = new T.Vector3(); cam.getWorldDirection(f); f.y = 0; if (f.lengthSq() < 1e-6) f.set(0, 0, -1); f.normalize();
+      var k = c.d * .0016; c.tg.addScaledVector(r, -dx * k).addScaledVector(f, dy * k); clampTg(c.tg);
+    }
+    C.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    C.addEventListener("pointerdown", function (e) {
+      pts[e.pointerId] = [e.clientX, e.clientY];
+      if (e.pointerType === "mouse" && (e.button === 2 || e.shiftKey)) { pan = [e.clientX, e.clientY]; try { C.setPointerCapture(e.pointerId); } catch (x) {} e.stopImmediatePropagation(); }
+      var k = Object.keys(pts); mid = k.length === 2 ? [(pts[k[0]][0] + pts[k[1]][0]) / 2, (pts[k[0]][1] + pts[k[1]][1]) / 2] : null;
+    });
+    C.addEventListener("pointermove", function (e) {
+      if (pan) { panBy(e.clientX - pan[0], e.clientY - pan[1]); pan = [e.clientX, e.clientY]; e.stopImmediatePropagation(); return; }
+      if (!pts[e.pointerId]) return; pts[e.pointerId] = [e.clientX, e.clientY];
+      var k = Object.keys(pts); if (k.length === 2) { var m = [(pts[k[0]][0] + pts[k[1]][0]) / 2, (pts[k[0]][1] + pts[k[1]][1]) / 2]; if (mid) panBy(m[0] - mid[0], m[1] - mid[1]); mid = m; }
+    });
+    function up(e) { delete pts[e.pointerId]; mid = null; if (pan) { pan = null; e.stopImmediatePropagation(); } }
+    C.addEventListener("pointerup", up); C.addEventListener("pointercancel", up);
+  };
+})();
 (function () {
   var X = window.X3D, H = window.X3H; if (!X || !H || !window.THREE) return;
   var old = X.dist || {};
-  /* Фракциялар (нақты зауыт деректері, ҚТ — қайнау температурасы) */
+  /* Фракциялар. ҚТ — қайнау температурасы (фракция шекаралары зауытқа қарай ±20 °C өзгереді) */
   var F = {
-    gas: { n: "Газ", u: "C₁–C₄ · пропан, бутан", c: 0xbfe0ff },
+    gas: { n: "Газ", u: "C₁–C₄", c: 0xbfe0ff },
     ln: { n: "Жеңіл бензин", u: "C₅–C₆ · ҚТ 30–100 °C", c: 0xffe680 },
     hn: { n: "Ауыр бензин", u: "C₇–C₁₀ · ҚТ 100–180 °C", c: 0xffc94a },
     ke: { n: "Керосин", u: "C₁₀–C₁₄ · ҚТ 180–250 °C", c: 0xffa040 },
     di: { n: "Дизель отыны", u: "C₁₄–C₂₀ · ҚТ 250–350 °C", c: 0xe0782a },
-    re: { n: "Мазут", u: "C₂₀ және ауыр · ҚТ >350 °C", c: 0x7a4a26 },
+    re: { n: "Мазут", u: "C₂₀-дан ауыр · ҚТ >350 °C", c: 0x7a4a26 },
     crude: { c: 0xb07a35 }, hot: { c: 0xff7a30 }, steam: { c: 0xeaf6ff }, water: { c: 0x4aa8ff }
   };
-  var Y = { top: 10.9, hn: 9.2, ke: 7.3, di: 5.3, flash: 2.3, bot: .9 };  /* колоннадағы деңгейлер */
-  var R0 = 1.3, P0 = Math.PI * .25, PL = Math.PI * 1.5;                    /* колонна радиусы және кесінді */
+  /* Колоннадағы деңгейлер: 30 тарелка, жоғарыдан санағанда керосин ≈12-ден, дизель ≈18-ден, шикізат ≈27-ге (OU мысалы) */
+  var Y = { top: 10.9, hn: 8.2, ke: 6.4, di: 4.8, flash: 2.3, bot: .9 };
+  var R0 = 1.3, P0 = Math.PI * .25, PL = Math.PI * 1.5;
+  function fr(lead, rows) { return lead + '<span class="x3-fr">' + rows.map(function (r) { return "<i>" + r[0] + "</i><b>" + r[1] + "</b>"; }).join("") + "</span>"; }
+  var YLD = "жеңіл мұнайда, көлемі бойынша";
 
   X.dist = {
-    q: "Мұнай фракциялары", theme: "warm", bg: ["#3b3029", "#0b0908"], fov: 34, exposure: 1.0, dmin: 7, dmax: 52,
+    q: "Мұнай фракциялары", theme: "warm", bg: ["#3b3029", "#0b0908"], fov: 34, exposure: 1.0, dmin: 4, dmax: 56,
+    mode0: "ext", free: { az: .15, el: .42, d: 38, tg: [0, 3, 0], bx: [-15, 15], bz: [-7, 6], by: [.5, 11] },
     kz: '<p>Қазақстанда үш ірі мұнай өңдеу зауыты бар: <b>Атырау</b> (1945 жылдан), <b>Павлодар</b> (1978) және <b>Шымкент</b> (1985). Үшеуі бірге жылына шамамен <b>18 млн тонна</b> мұнай өңдейді. Жаңарту жоспары бойынша Шымкент зауытының қуаты 6-дан 12 млн тоннаға, Павлодардікі 9 млн тоннаға, Атыраудікі 6,7 млн тоннаға дейін артады (ҚР Энергетика министрлігі).</p><p>Шикі мұнай <b>Теңіз, Қашаған, Қарашығанақ</b> кен орындарынан келеді. Әр зауыттың басты қондырғысы — осы атмосфералық айдау (АТ): мұнай алдымен осында фракцияларға бөлінеді.</p>',
     micro: old.micro,
     steps: [
-      { t: "Шикізат және тұзсыздандыру", d: "Шикі мұнай резервуардан <b>сорғымен</b> алынып, <b>жылу алмастырғыштарда</b> ыстық өнімдердің жылуымен 120–150 °C-қа дейін қызады. <b>Электродегидраторда</b> мұнайды сумен жуады, электр өрісі тұзды су тамшыларын біріктіріп, түбіне шөктіреді. Тұз қалса, құбырлар мен колонна тот басады.", cam: [-.5, .28, 19], tg: [-7.4, 2.0, 0] },
-      { t: "Құбырлы пеш: 330–370 °C", d: "Мұнай пештің ішіндегі иілген құбырлар арқылы өтіп, жалынмен <b>330–370 °C</b>-қа дейін қызады. Бұдан ыстық болмайды: ауыр молекулалар ыдырап (крекинг), құбырда кокс түзіледі. Мұнайдың бір бөлігі буға айналып, колоннаның <b>булану аймағына</b> кіреді.", cam: [-.25, .2, 13], tg: [-4.6, 2.6, 0] },
-      { t: "Колонна және тарелкалар", d: "Колоннада <b>30-ға жуық тарелка</b> бар. Бу жоғары көтеріліп, әр тарелкадағы сұйық арқылы <b>қалпақшалардан</b> көпіршіп өтеді, ал сұйық <b>перетоктармен</b> төмен ағады. Төменде ≈350 °C, жоғарыда ≈100–120 °C: әр зат өз қайнау температурасына сай деңгейде сұйыққа айналады.", cam: [.4, .14, 21], tg: [0, 6.2, 0] },
-      { t: "Жоғарғы бөлік: газ және жеңіл бензин", d: "Колоннаның басынан шыққан буды <b>ауамен салқындатқыш</b> суытады. <b>Флегма сыйымдылығында</b> ол үшке бөлінеді: газ (C₁–C₄), жеңіл бензин және су. Бензиннің бір бөлігі <b>флегма</b> ретінде колоннаға қайта құйылып, бөлінуді дәлдейді.", cam: [.7, .26, 17], tg: [3.6, 7, 0] },
-      { t: "Бүйір өнімдер", d: "Колоннаның бүйірінен үш өнім алынады: <b>ауыр бензин</b> (100–180 °C), <b>керосин</b> (180–250 °C), <b>дизель</b> (250–350 °C). Олар <b>стриппинг-колонналарда</b> су буымен үрленіп, жеңіл қоспалардан тазарады, ал бөлінген бу негізгі колоннаға қайтады.", cam: [.55, .16, 17], tg: [1.8, 5.6, 0] },
-      { t: "Мазут және өнімдер", d: "Колоннаның түбінен 350 °C-тан жоғары қайнайтын <b>мазут</b> шығады. Оны су буымен үрлеп, ішіндегі жеңіл бөлігін ажыратады да, <b>вакуумдық айдауға</b> жібереді: одан майлау майлары мен битум алынады. Дайын өнімдер резервуарларға жиналады.", cam: [.08, .3, 34], tg: [2.2, 2.6, -1.5] }
+      { t: "Шикі мұнай", d: "Мұнай — жүздеген <b>көмірсутектің</b> қоспасы: метаннан (C₁) бастап 50-ден астам көміртегі бар молекулаларға дейін. Олардың қайнау температурасы әртүрлі — айдау осыған негізделген. Мұнай резервуардан <b>сорғымен</b> қондырғыға беріледі.", cam: [-.5, .3, 14], tg: [-12, 1.4, 0], hl: [[-13.4, -.4, 2.3], [-11.9, 1.3, .9]], fl: ["crude"] },
+      { t: "Жылу алмастырғыштар", d: "Суық мұнай қаптама ішіндегі жіңішке құбырлардан өтіп, колоннадан шыққан <b>ыстық өнімдердің жылуын</b> алады да, <b>120–150 °C</b>-қа дейін қызады. Пешке жұмсалатын отын осылай үнемделеді.", cam: [-.35, .25, 10], tg: [-10.4, 1.2, 0], hl: [[-10.6, -.2, 1.8]], fl: ["crude"] },
+      { t: "Электродегидратор: тұзсыздандыру", d: "Мұнайға <b>4–10 % су</b> қосып, 100–150 °C-та күшті <b>электр өрісінен</b> өткізеді. Тұз еріген ұсақ су тамшылары бірігіп, ауырлап, түбіне шөгеді (көк қабат). Тұз қалса, құбырлар мен колонна тот басып, тесіледі.", cam: [-.2, .22, 9], tg: [-7.9, 1.3, 0], hl: [[-7.9, -.2, 1.9]], fl: ["crude"] },
+      { t: "Құбырлы пеш: 340–370 °C", d: "Мұнай пештің ішіндегі иілген құбырлардан өтіп, жалынмен <b>340–370 °C</b>-қа дейін қызады. Бұдан ыстық қыздырмайды: ауыр молекулалар ыдырап (крекинг), құбырда кокс түзіледі. Мұнайдың едәуір бөлігі буға айналады.", cam: [-.25, .2, 12], tg: [-4.6, 2.6, 0], hl: [[-5.2, -.2, 1.9]], fl: ["hot"] },
+      { t: "Колонна: булану аймағы және тарелкалар", d: "Бу мен сұйық қоспасы колоннаға төменнен, <b>27-тарелка</b> тұсынан кіреді (барлығы ≈30 тарелка). Бу жоғары көтеріліп, әр тарелкадағы сұйық арқылы <b>қалпақшалардан</b> көпіршіп өтеді, сұйық <b>перетоктармен</b> төмен ағады. Түбінде ≈340–350 °C, басында 120–130 °C: әр зат өз қайнау температурасына сай биіктікте сұйыққа айналады. Түбіне <b>су буы</b> беріледі — ол жеңіл заттарды жоғары айдайды.", cam: [.4, .14, 21], tg: [0, 6.2, 0], band: [[1.4, 3.1, 0xff7a30]], fl: ["hot", "steam"] },
+      { t: "Газ", d: fr("Ең жеңіл молекулалар ешбір тарелкада сұйылмай, колоннаның басынан буымен шығады. Салқындатқыштан кейін флегма сыйымдылығында сұйылмаған бөлігі — газ.", [["Шығатын жері", "колонна басы → салқындатқыш → флегма сыйымдылығының жоғарғы жағы"], ["Температура", "колонна басында 120–130 °C, сыйымдылықта ≈40–45 °C"], ["Қайнау аралығы", "0 °C-тан төмен (қалыпты жағдайда газ)"], ["Көміртек саны", "C₁–C₄: метан, этан, пропан, бутан"], ["Қолданылуы", "пропан-бутан баллондары, мұнай химиясына шикізат, зауыт пештеріне отын"], ["Шығымы", "≈4 % — " + YLD]]), cam: [.7, .24, 19], tg: [4, 6.5, -.5], band: [[9.6, 11.3, F.gas.c]], hl: [[4.9, -.4, 1.9], [8.6, -4, 1.5]], fl: ["vap", "cond", "gas"] },
+      { t: "Жеңіл бензин", d: fr("Салқындатқышта сұйылған бу флегма сыйымдылығында бензин мен суға бөлінеді. Бензиннің бір бөлігі <b>флегма</b> ретінде колонна басына қайта құйылады: ол көтерілген буды суытып, бөлінуді дәлдейді.", [["Шығатын жері", "флегма сыйымдылығы (сары қабат); су төмендегі «етікке» жиналады"], ["Температура", "≈40–45 °C (салқындатқыштан кейін)"], ["Қайнау аралығы", "30–100 °C"], ["Көміртек саны", "C₅–C₆"], ["Қолданылуы", "автобензин құрамы (изомерлеуден кейін), мұнай химиясына шикізат"], ["Шығымы", "жеңіл + ауыр бензин бірге ≈40 % — " + YLD + "; ауыр мұнайда ≈17 %"]]), cam: [.55, .22, 14], tg: [4.5, 4, 1], hl: [[5.2, 1.6, 1.6]], fl: ["cond", "ln", "reflux"] },
+      { t: "Ауыр бензин", d: fr("Колоннаның жоғарғы бөлігінен, бүйірдегі келте құбырмен алынады.", [["Шығатын жері", "колоннаның жоғарғы бөлігі, бүйірден"], ["Температура", "колонна басы (120–130 °C) мен керосин тарелкасы (190–200 °C) аралығы"], ["Қайнау аралығы", "100–180 °C"], ["Көміртек саны", "C₇–C₁₀"], ["Қолданылуы", "каталитикалық риформинг → жоғары октанды бензин; бензол, толуол, ксилол"], ["Шығымы", "жеңіл бензинмен бірге ≈40 %"]]), cam: [.45, .12, 12], tg: [1, 8, 0], band: [[Y.hn - .4, Y.hn + .4, F.hn.c]], fl: ["hn"] },
+      { t: "Керосин", d: fr("Колоннаның ортасынан алынып, бірден <b>стриппинг-колоннаға</b> түседі.", [["Шығатын жері", "≈12-тарелка (жоғарыдан санағанда)"], ["Температура", "190–200 °C"], ["Қайнау аралығы", "180–250 °C"], ["Көміртек саны", "C₁₀–C₁₄"], ["Қолданылуы", "реактивті ұшақ отыны, тұрмыстық керосин, еріткіш"], ["Шығымы", "≈12 % — " + YLD]]), cam: [.5, .12, 12], tg: [1.6, 5.6, 0], band: [[Y.ke - .4, Y.ke + .4, F.ke.c]], hl: [[2.9, .9, .9]], fl: ["ke"] },
+      { t: "Дизель отыны", d: fr("Керосиннен төменірек, ыстығырақ тарелкадан алынады, ол да стриппинг-колоннадан өтеді.", [["Шығатын жері", "≈18-тарелка (жоғарыдан санағанда)"], ["Температура", "280–300 °C"], ["Қайнау аралығы", "250–350 °C"], ["Көміртек саны", "C₁₄–C₂₀"], ["Қолданылуы", "дизель отыны (күкірттен тазартқаннан кейін), жылыту отыны"], ["Шығымы", "≈23 % — " + YLD + "; ауыр мұнайда ≈28 %"]]), cam: [.5, .1, 12], tg: [1.6, 4, 0], band: [[Y.di - .4, Y.di + .4, F.di.c]], hl: [[2.9, .9, .9]], fl: ["di"] },
+      { t: "Стриппинг: су буымен тазарту", d: "Бүйірден алынған керосин мен дизельде жеңіл заттар әлі бар: олар отынның <b>тұтану температурасын</b> төмендетеді. Сондықтан өнімді шағын <b>стриппинг-колоннада</b> астынан су буымен үрлейді. Бу жеңіл бөлігін алып, негізгі колоннаға қайтады, тазарған өнім төменнен шығады.", cam: [.75, .15, 10], tg: [2.9, 4, .9], hl: [[2.9, .9, 1.1]], fl: ["steam", "ke", "di"] },
+      { t: "Мазут", d: fr("350 °C-қа дейін буланбаған ауыр бөлік колоннаның түбіне жиналады. Оны атмосфералық қысымда әрі қарай қыздыруға болмайды — ыдырайды.", [["Шығатын жері", "колоннаның түбі"], ["Температура", "340–350 °C"], ["Қайнау аралығы", "350 °C-тан жоғары"], ["Көміртек саны", "C₂₀-дан ауыр"], ["Қолданылуы", "вакуумдық айдау → вакуумдық газойль (крекинг шикізаты), майлау майлары, гудрон → битум; қазандық және кеме отыны"], ["Шығымы", "≈21 % — " + YLD + "; ауыр мұнайда ≈45 %"]]), cam: [.1, .25, 14], tg: [-1, 1.5, 1.5], band: [[.9, 2.0, 0xa0602a]], fl: ["re"] },
+      { t: "Өнімдер", d: "Дайын фракциялар резервуарларға жиналады: газ — шарға, бензин, керосин және дизель — өз резервуарларына. Мазут вакуумдық айдауға кетеді. Шығымдар (жеңіл мұнай, көлемі бойынша): газ ≈4 %, бензин ≈40 %, керосин ≈12 %, дизель ≈23 %, мазут ≈21 % (Engineering ToolBox, орташа мәндер).", cam: [.08, .3, 34], tg: [2.2, 2.6, -1.5], hl: [[8.6, -4, 1.5], [11, -4, 1.1], [12.9, -4, 1.1], [14.8, -4, 1.1]] }
     ],
     labels: [
-      { p: [-13.4, 2.7, 0], t: "Шикі мұнай", u: "резервуар", o: [-40, -30], s: [0, 0] },
-      { p: [-10.6, 1.4, 0], t: "Жылу алмастырғыш", u: "120–150 °C дейін", o: [-30, 40], s: [0, 0] },
-      { p: [-7.9, 1.6, 0], t: "Электродегидратор", u: "тұзды су бөлінеді", o: [40, -46], s: [0, 0] },
-      { p: [-5.2, 3.7, 0], t: "Құбырлы пеш", u: "330–370 °C", o: [-60, -30], s: [1, 1] },
-      { p: [-2.2, 2.3, 0], t: "Мұнай буы колоннаға", u: "булану аймағы", o: [10, 50], s: [1, 1] },
-      { p: [0, Y.top - .4, 0], t: "≈100–120 °C", u: "колоннаның басы", o: [-70, -10], s: [2, 2] },
-      { p: [0, 6.2, 0], t: "Тарелкалар", u: "≈30 тарелка", o: [-80, 10], s: [2, 2] },
-      { p: [0, 2.0, 0], t: "≈350 °C", u: "колоннаның түбі", o: [-90, -40], s: [2, 2] },
-      { p: [4.9, 8.4, 0], t: "Ауамен салқындатқыш", u: "желдеткіштер", o: [40, -40], s: [3, 3] },
-      { p: [5.2, 4.3, 0], t: "Флегма сыйымдылығы", u: "газ · бензин · су", o: [60, 10], s: [3, 3] },
-      { p: [1.3, Y.hn, 0], t: F.hn.n, u: F.hn.u, o: [90, 30], s: [4, 4] },
-      { p: [1.3, Y.ke, 0], t: F.ke.n, u: F.ke.u, o: [80, 0], s: [4, 4] },
-      { p: [1.3, Y.di, 0], t: F.di.n, u: F.di.u, o: [80, 30], s: [4, 4] },
-      { p: [.4, .5, 0], t: F.re.n, u: "→ вакуумдық айдауға", o: [-40, 50], s: [5, 5] },
-      { p: [8.6, 3.2, -4], t: "Газ", u: "шар тәрізді сақтағыш", o: [-90, -20], s: [5, 5] },
-      { p: [12.9, 2.6, -4], t: "Өнім резервуарлары", u: "бензин · керосин · дизель", o: [-10, -90], s: [5, 5] }
+      { p: [-13.4, 2.7, -.4], t: "Шикі мұнай", u: "резервуар", o: [-40, -40], s: [0, 0] },
+      { p: [-11.9, .6, 1.3], t: "Сорғы", u: "мұнайды айдайды", o: [40, 40], s: [0, 0] },
+      { p: [-10.6, 1.7, -.2], t: "Жылу алмастырғыш", u: "мұнай 120–150 °C-қа дейін қызады", o: [-40, -50], s: [1, 1] },
+      { p: [-7.9, 1.7, -.2], t: "Электродегидратор", u: "4–10 % су қосылады", o: [30, -60], s: [2, 2] },
+      { p: [-7.9, .95, .2], t: "Тұзды су", u: "түбіне шөгеді", o: [-70, 40], s: [2, 2] },
+      { p: [-5.2, 3.7, -.2], t: "Құбырлы пеш", u: "шығысында 340–370 °C", o: [-60, -40], s: [3, 3] },
+      { p: [-5.2, .9, -.2], t: "Жанарғылар", u: "газ не мазут жағылады", o: [-80, 40], s: [3, 3] },
+      { p: [-2.4, 2.4, -.2], t: "Буланған мұнай", u: "→ колоннаға", o: [20, 50], s: [3, 3] },
+      { p: [0, Y.top - .3, 0], t: "Колонна басы", u: "120–130 °C", o: [-90, -10], s: [4, 4] },
+      { p: [0, 6.2, 0], t: "≈30 тарелка", u: "бу ↑ · сұйық ↓", o: [-90, 10], s: [4, 4] },
+      { p: [-.6, Y.flash, 0], t: "27-тарелка тұсы", u: "шикізат кіреді", o: [-100, 20], s: [4, 4] },
+      { p: [-1.0, 1.5, .4], t: "Су буы", u: "түбіне беріледі", o: [-80, 50], s: [4, 11] },
+      { p: [0, Y.top + .8, 0], t: "Бу 120–130 °C", u: "колоннаның басынан", o: [70, 10], s: [5, 5] },
+      { p: [4.9, 7.8, -.4], t: "Ауамен салқындатқыш", u: "бу сұйылады", o: [50, -40], s: [5, 5] },
+      { p: [5.2, 4.75, 1.6], t: "Газ шығады", u: "сыйымдылықтың жоғарғы жағы", o: [60, -40], s: [5, 5] },
+      { p: [8.6, 3.2, -4], t: "Газ сақтағыш", u: "сұйытылған пропан-бутан", o: [40, -40], s: [5, 5] },
+      { p: [5.2, 4.2, 1.6], t: F.ln.n, u: "≈40–45 °C", o: [70, -20], s: [6, 6] },
+      { p: [5.8, 3.6, 1.6], t: "Су", u: "«етікке» жиналады", o: [70, 40], s: [6, 6] },
+      { p: [2.0, 7.0, 1.1], t: "Флегма", u: "→ колонна басына", o: [-90, -30], s: [6, 6] },
+      { p: [R0, Y.hn, .3], t: F.hn.n, u: "ҚТ 100–180 °C", o: [80, -30], s: [7, 7] },
+      { p: [R0, Y.ke, .3], t: F.ke.n, u: "≈12-тарелка · 190–200 °C", o: [80, -30], s: [8, 8] },
+      { p: [2.9, 5.1, .9], t: "Стриппинг-колонна", u: "керосин тазарады", o: [70, 30], s: [8, 8] },
+      { p: [R0, Y.di, .3], t: F.di.n, u: "≈18-тарелка · 280–300 °C", o: [80, -30], s: [9, 9] },
+      { p: [2.9, 2.25, .9], t: "Стриппинг-колонна", u: "дизель тазарады", o: [70, 30], s: [9, 9] },
+      { p: [2.9, 5.1, .9], t: "Керосин стрипперi", u: "астынан су буы", o: [70, -30], s: [10, 10] },
+      { p: [2.9, 2.25, .9], t: "Дизель стрипперi", u: "астынан су буы", o: [70, 30], s: [10, 10] },
+      { p: [1.6, 7.1, .5], t: "Бу → колоннаға", u: "жеңіл бөлігімен", o: [-90, -30], s: [10, 10] },
+      { p: [0, 1.2, R0 - .1], t: F.re.n, u: "түбі 340–350 °C", o: [60, 30], s: [11, 11] },
+      { p: [-9.4, .9, 4.5], t: "Вакуумдық айдауға", u: "майлар, битум", o: [-30, -50], s: [11, 12] },
+      { p: [8.6, 3.2, -4], t: "Газ", u: "шар тәрізді сақтағыш", o: [-90, -20], s: [12, 12] },
+      { p: [12.9, 2.6, -4], t: "Өнім резервуарлары", u: "бензин · керосин · дизель", o: [-10, -90], s: [12, 12] }
     ],
     build: function (ctx) {
       var T = ctx.T, s = ctx.scene, M = H.M, rep2 = H.rep2, rnd = H.rnd, cl = H.cl;
@@ -178,10 +264,14 @@
       var outer = new T.Mesh(new T.CylinderGeometry(R0, R0, HC, 72, 1, true, P0, PL), clad); outer.position.y = 1.3 + HC / 2; col.add(outer);
       var head = new T.Mesh(new T.SphereGeometry(R0, 48, 16, P0, PL, 0, Math.PI / 2), clad); head.position.y = 1.3 + HC; col.add(head);
       /* сырты: оқшаулағыш белдеулері */
-      for (var bj = 0; bj < 9; bj++) { var band = new T.Mesh(new T.TorusGeometry(R0 + .012, .018, 6, 72, PL), steel); band.rotation.x = Math.PI / 2; band.rotation.z = -P0 - PL + Math.PI / 2; band.position.y = 1.8 + bj * 1.05; band.userData.thin = 0; col.add(band); }
+      var bandsCut = [], bandsFull = [];
+      for (var bj = 0; bj < 9; bj++) {
+        var band = new T.Mesh(new T.TorusGeometry(R0 + .012, .018, 6, 72, PL), steel); band.rotation.x = Math.PI / 2; band.rotation.z = -P0 - PL + Math.PI / 2; band.position.y = 1.8 + bj * 1.05; col.add(band); bandsCut.push(band);
+        var bandF = new T.Mesh(new T.TorusGeometry(R0 + .012, .018, 6, 72), steel); bandF.rotation.x = Math.PI / 2; bandF.position.y = band.position.y; bandF.visible = false; col.add(bandF); bandsFull.push(bandF);
+      }
       info(outer, "Ректификациялық колонна", "Биіктігі 40–50 м, диаметрі 4–8 м болат колонна. Сырты жылуды сақтау үшін оқшаулағышпен және алюминий қабықпен қапталған. Ішінде 30-ға жуық тарелка бар.");
       /* тарелкалар, қалпақшалар, перетоктар */
-      var NT = 24, trayY = [], trayM = M({ color: 0x8b939b, metalness: .75, roughness: .4 }), liqM = M({ color: 0xc58a2e, transparent: true, opacity: .55, roughness: .1, metalness: .1 });
+      var NT = 30, trayY = [], trayM = M({ color: 0x8b939b, metalness: .75, roughness: .4 }), liqM = M({ color: 0xc58a2e, transparent: true, opacity: .55, roughness: .1, metalness: .1 });
       var capGeo = new T.CylinderGeometry(.075, .075, .07, 12), capTop = new T.CylinderGeometry(.095, .095, .02, 12), caps = [];
       for (var ti = 0; ti < NT; ti++) {
         var ty = 1.55 + ti * ((Y.top - 1.6 - 1.55) / (NT - 1)); trayY.push(ty);
@@ -199,22 +289,31 @@
       info(capsI, "Қалпақша", "Бу қалпақшаның тістері арасынан шығып, сұйыққа енеді: бу мен сұйық жанасып, жылу мен затпен алмасады. Жеңіл заттар буда жоғары кетеді, ауырлары сұйықта қалады.");
       /* алаңдар (қалың тор табақ), қоршау, баспалдақ, жарық шамдары */
       var lamps = [];
-      [3.3, 5.3, 7.3, 9.3, 11.1].forEach(function (y2, pi) {
-        var pl = new T.Mesh(new T.RingGeometry(R0 + .05, R0 + .75, 48, 1, P0 + .1, PL * .55), grate); pl.rotation.x = -Math.PI / 2; pl.position.y = y2; col.add(pl);
-        var plb = new T.Mesh(new T.CylinderGeometry(R0 + .75, R0 + .75, .07, 48, 1, true, Math.PI / 2 - P0 - .1 - PL * .55 + Math.PI, PL * .55), grate); plb.position.y = y2 - .035; col.add(plb);
-        for (var a3 = 0; a3 <= 6; a3++) { var aa = -(P0 + .1) - a3 / 6 * PL * .55 + Math.PI / 2, px = (R0 + .72) * Math.cos(aa), pz = (R0 + .72) * Math.sin(aa); col.add(cyl(.018, .018, .55, yel, px, y2 + .27, pz, 6)); }
-        var rail = new T.Mesh(new T.TorusGeometry(R0 + .72, .022, 6, 48, PL * .55), yel); rail.rotation.x = -Math.PI / 2; rail.rotation.z = P0 + .1; rail.position.y = y2 + .55; col.add(rail);
+      [3.3, 5.6, 7.7, 9.9].forEach(function (y2, pi) {
+        /* айналма алаң: тор табақ (қалыңдығы бар), шеті, тірегіштер, екі қатар қоршау */
+        var pl = new T.Mesh(new T.RingGeometry(R0 + .03, R0 + .8, 64, 1), M({ color: 0x5c6167, metalness: .6, roughness: .55, side: T.DoubleSide })); pl.rotation.x = -Math.PI / 2; pl.position.y = y2; col.add(pl);
+        var pl2 = pl.clone(); pl2.position.y = y2 - .07; col.add(pl2);
+        var edge = new T.Mesh(new T.CylinderGeometry(R0 + .8, R0 + .8, .08, 64, 1, true), M({ color: 0xd9a226, metalness: .3, roughness: .5, side: T.DoubleSide })); edge.position.y = y2 - .035; col.add(edge);
+        for (var a3 = 0; a3 < 16; a3++) {
+          var aa = a3 / 16 * Math.PI * 2, px = (R0 + .77) * Math.cos(aa), pz = (R0 + .77) * Math.sin(aa); col.add(cyl(.02, .02, .62, yel, px, y2 + .31, pz, 6));
+          if (a3 % 4 === 0) { var br = box(.05, .5, .05, dark, (R0 + .5) * Math.cos(aa), y2 - .3, (R0 + .5) * Math.sin(aa)); br.rotation.y = -aa; br.rotation.z = .9; col.add(br); }
+        }
+        [.62, .33].forEach(function (hh) { var rail = new T.Mesh(new T.TorusGeometry(R0 + .77, hh > .5 ? .024 : .016, 6, 64), yel); rail.rotation.x = -Math.PI / 2; rail.position.y = y2 + hh; col.add(rail); });
         var lamp = new T.Mesh(new T.SphereGeometry(.05, 10, 8), M({ color: 0xffd38a, emissive: 0xffb050, emissiveIntensity: 2.5 })); lamp.position.set((R0 + .7) * Math.cos(-P0), y2 + .7, (R0 + .7) * Math.sin(-P0)); col.add(lamp); var lg = H.glowSprite(ctx, 0xffb050, .9, .6); lg.position.copy(lamp.position); col.add(lg); lamps.push(lg);
       });
-      var lad = new T.Group(); [-.2, .2].forEach(function (z) { lad.add(cyl(.025, .025, 11, yel, 0, 5.5 + .6, z, 6)); }); for (var yy2 = .8; yy2 < 11.4; yy2 += .3) { var rg = cyl(.016, .016, .4, yel, 0, yy2, 0, 6); rg.rotation.x = Math.PI / 2; lad.add(rg); }
-      for (var hy = 2.6; hy < 11.4; hy += .6) { var hoop = new T.Mesh(new T.TorusGeometry(.32, .015, 5, 16, Math.PI), yel); hoop.rotation.y = Math.PI / 2; hoop.position.set(-.3, hy, 0); lad.add(hoop); }
-      lad.position.set(-R0 - .12, 0, 0); col.add(lad);
+      /* баспалдақ: екі тірек, басқыштар, қорғаныш қоршау (көлденең доғалар + тік жолақтар) */
+      var lad = new T.Group(); [-.2, .2].forEach(function (z) { lad.add(cyl(.025, .025, 10.6, yel, 0, 5.6, z, 6)); }); for (var yy2 = .6; yy2 < 10.8; yy2 += .3) { var rg = cyl(.016, .016, .4, yel, 0, yy2, 0, 6); rg.rotation.x = Math.PI / 2; lad.add(rg); }
+      var cageP = [[0, -.2], [-.12, -.31], [-.3, -.36], [-.47, -.24], [-.52, 0], [-.47, .24], [-.3, .36], [-.12, .31], [0, .2]].map(function (q) { return new T.Vector3(q[0], 0, q[1]); });
+      var cageGeo = new T.TubeGeometry(new T.CatmullRomCurve3(cageP), 24, .016, 5, false);
+      for (var hy = 2.4; hy < 10.8; hy += .7) { var hoop = new T.Mesh(cageGeo, yel); hoop.position.y = hy; lad.add(hoop); }
+      [[-.3, -.36], [-.52, 0], [-.3, .36], [-.47, -.24], [-.47, .24]].forEach(function (q) { lad.add(box(.03, 8.4, .012, yel, q[0], 6.6, q[1])); });
+      lad.position.set(-R0 - .85, 0, 0); col.add(lad);
       var beacon = new T.Mesh(new T.SphereGeometry(.07, 10, 8), M({ color: 0xff2222, emissive: 0xff0000, emissiveIntensity: 2 })); beacon.position.set(0, Y.top + .85, 0); col.add(beacon);
       shadow(col);
 
       /* ================= 7. Бүйір стриппинг-колонналар ================= */
       var spr = new T.Group(); spr.position.set(2.9, 0, .9); s.add(spr);
-      [[4.0, 6.9, F.ke], [1.0, 3.6, F.di]].forEach(function (seg) {
+      [[3.9, 6.3, F.ke], [1.0, 3.5, F.di]].forEach(function (seg) {
         var h2 = seg[1] - seg[0]; var c2 = new T.Mesh(new T.CylinderGeometry(.36, .36, h2, 32, 1, true, P0, PL), clad); c2.position.y = seg[0] + h2 / 2; spr.add(c2);
         [seg[0], seg[1]].forEach(function (yy) { var hd2 = new T.Mesh(new T.SphereGeometry(.36, 24, 8, P0, PL, yy === seg[0] ? Math.PI / 2 : 0, Math.PI / 2), clad); hd2.position.y = yy; spr.add(hd2); });
         for (var t2 = 0; t2 < 5; t2++) { var p2 = new T.Mesh(new T.CylinderGeometry(.29, .29, .03, 24, 1, false, P0, PL), trayM); p2.position.y = seg[0] + .35 + t2 * (h2 - .7) / 4; p2.userData.thin = 1; spr.add(p2); }
@@ -285,13 +384,13 @@
       pipe([[5.8, 3.6, 1.6], [5.8, 3.05, -2.3], [11.0, 3.05, -2.3], [11.0, 2.4, -4]], .07, pProd, "ln");
       /* бүйір өнімдер */
       pipe([[R0, Y.hn, .2], [2.0, Y.hn, .2], [2.0, 3.05, -1.9], [11.0, 3.05, -1.9]], .06, pProd, "hn");
-      pipe([[R0, Y.ke, .3], [2.6, Y.ke, .7], [2.9, 6.9, .9]], .07, pProd, "ke");
-      pipe([[R0, Y.di, .3], [2.4, Y.di, .7], [2.9, 3.6, .9]], .07, pProd, "di");
-      pipe([[2.9, 4.0, .9], [2.9, 3.7, 1.6], [12.9, 3.05, -2.0], [12.9, 2.4, -4]], .06, pProd, "ke");
+      pipe([[R0, Y.ke, .3], [2.6, Y.ke, .7], [2.9, 6.3, .9]], .07, pProd, "ke");
+      pipe([[R0, Y.di, .3], [2.4, Y.di, .7], [2.9, 3.5, .9]], .07, pProd, "di");
+      pipe([[2.9, 3.9, .9], [2.9, 3.7, 1.6], [12.9, 3.05, -2.0], [12.9, 2.4, -4]], .06, pProd, "ke");
       pipe([[2.9, 1.0, .9], [2.9, .5, 1.5], [14.8, .5, 1.5], [14.8, .5, -4], [14.8, 1.0, -4]], .06, pProd, "di");
       /* бүйір стрипперлерден колоннаға қайтатын бу */
-      pipe([[2.9, 6.95, .9], [2.9, 7.9, .9], [R0 * .7, 7.9, .4]], .05, pStm, "steam");
-      pipe([[2.9, 3.65, .9], [2.6, 5.9, .9], [R0 * .7, 5.9, .4]], .05, pStm, "steam");
+      pipe([[2.9, 6.35, .9], [2.9, 7.1, .9], [R0 * .7, 7.1, .4]], .05, pStm, "steam");
+      pipe([[2.9, 3.55, .9], [2.55, 5.4, .9], [R0 * .7, 5.4, .4]], .05, pStm, "steam");
       /* су буы колонна түбіне */
       pipe([[-3.2, .5, 1.2], [-1.4, .5, 1.2], [-1.4, 1.5, .6], [-R0 * .8, 1.5, .4]], .05, pStm, "steam");
       /* мазут → вакуумдық айдауға (шетке кетеді) */
@@ -314,7 +413,7 @@
         workers.push({ g: g, f: pathFn, v: speed, legs: legs, arms: arms, t: rnd(workers.length * 7) * 10 });
       }
       /* колонна алаңында (5,3 м) доғамен жүреді */
-      worker(function (t) { var a = -(P0 + .2) - (.5 + .5 * Math.sin(t * .35)) * PL * .45 + Math.PI / 2; return [(R0 + .42) * Math.cos(a), 5.3, (R0 + .42) * Math.sin(a), a]; }, 1);
+      worker(function (t) { var a = -(P0 + .2) - (.5 + .5 * Math.sin(t * .35)) * PL * .45 + Math.PI / 2; return [(R0 + .42) * Math.cos(a), 5.6, (R0 + .42) * Math.sin(a), a]; }, 1);
       /* жерде: сорғы мен дегидратор арасында */
       worker(function (t) { var u = .5 + .5 * Math.sin(t * .28); return [-11.2 + u * 4.2, 0, 2.2, Math.cos(t * .28) > 0 ? 0 : Math.PI]; }, 1, 0x2f6db5);
       /* флегма сыйымдылығы жанында */
@@ -333,18 +432,46 @@
       var gtx = new T.CanvasTexture(gcv); gtx.encoding = T.sRGBEncoding;
       var heat = new T.Mesh(new T.CylinderGeometry(R0 - .15, R0 - .15, HC - .2, 48, 1, true), new T.MeshBasicMaterial({ map: gtx, transparent: true, opacity: .42, side: T.DoubleSide, depthWrite: false })); heat.position.y = 1.3 + HC / 2; heat.userData.keep = 1; heat.visible = false; s.add(heat);
       function tag(text, y, col2) { var c = document.createElement("canvas"); c.width = 256; c.height = 64; var x = c.getContext("2d"); x.fillStyle = "rgba(10,14,20,.72)"; x.beginPath(); if (x.roundRect) x.roundRect(4, 8, 248, 48, 24); else x.rect(4, 8, 248, 48); x.fill(); x.fillStyle = col2; x.font = "700 30px system-ui,sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(text, 128, 33); var t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; var sp = new T.Sprite(new T.SpriteMaterial({ map: t, transparent: true, depthTest: false })); sp.scale.set(2.2, .55, 1); sp.position.set(R0 + 1.5, y, .6); sp.userData.keep = 1; sp.renderOrder = 6; sp.visible = false; s.add(sp); return sp; }
-      var xtags = [tag("≈110 °C", Y.top - .2, "#9fc4ff"), tag("≈150 °C", Y.hn, "#bfe8d0"), tag("≈200 °C", Y.ke, "#ffe27a"), tag("≈270 °C", Y.di, "#ffb070"), tag("≈350 °C", Y.flash, "#ff7a6a")];
+      var xtags = [tag("120–130 °C", Y.top - .2, "#9fc4ff"), tag("190–200 °C", Y.ke, "#ffe27a"), tag("280–300 °C", Y.di, "#ffb070"), tag("340–350 °C", Y.flash - .9, "#ff7a6a")];
 
+      /* ---- кезең белгісі: колоннадағы фракция белдеуі және жабдық астындағы жұмсақ шеңбер ---- */
+      var STEPS = X.dist.steps, HLs = [];
+      STEPS.forEach(function (st, si) {
+        var g = new T.Group(); g.visible = false; g.userData.keep = 1; s.add(g); var mats = [];
+        (st.band || []).forEach(function (b) {
+          /* ішкі көлем (кесіндіден көрінеді) + сыртқы жиектер */
+          var bc = new T.Color(b[2]); bc.offsetHSL(0, .35, -.12); var m = new T.MeshBasicMaterial({ color: bc, transparent: true, opacity: .4, side: T.DoubleSide, depthWrite: false });
+          var c = new T.Mesh(new T.CylinderGeometry(R0 - .14, R0 - .14, b[1] - b[0], 72, 1, true, P0, PL), m); c.position.y = (b[0] + b[1]) / 2; c.userData.keep = 1; c.renderOrder = 3; g.add(c); mats.push([m, .3, .55]);
+          [b[0], b[1]].forEach(function (yy) { var e = new T.Mesh(new T.TorusGeometry(R0 + .07, .045, 8, 72), new T.MeshBasicMaterial({ color: bc, transparent: true, opacity: .95, depthWrite: false })); e.rotation.x = Math.PI / 2; e.position.y = yy; e.userData.keep = 1; g.add(e); mats.push([e.material, .7, 1]); var e2 = new T.Mesh(new T.TorusGeometry(R0 - .14, .03, 6, 72, PL), e.material); e2.rotation.x = Math.PI / 2; e2.rotation.z = -P0 - PL + Math.PI / 2; e2.position.y = yy; e2.userData.keep = 1; g.add(e2); });
+        });
+        (st.hl || []).forEach(function (h) {
+          var m = new T.MeshBasicMaterial({ color: 0xffd54a, transparent: true, opacity: .4, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide });
+          var r = new T.Mesh(new T.RingGeometry(h[2] * .92, h[2], 64), m); r.rotation.x = -Math.PI / 2; r.position.set(h[0], .04, h[1]); r.userData.keep = 1; g.add(r); mats.push([m, .25, .6]);
+        });
+        HLs.push({ g: g, m: mats, fl: st.fl || null });
+      });
+      var curStep = -1, flowDim = null;
+      function setFlowEmph(list) {
+        for (var li = 0; li < LINES.length; li++) { var on = !list || list.indexOf(LINES[li].s) >= 0; cc.setHex(SCOL[LINES[li].s] || 0xffffff); if (!on) cc.multiplyScalar(.28); for (var pk = 0; pk < PER; pk++) { var j = (li * PER + pk) * 3; fc[j] = cc.r; fc[j + 1] = cc.g; fc[j + 2] = cc.b; } }
+        flow.geometry.attributes.color.needsUpdate = true;
+      }
       var mode = "real";
+      function freeOn() { var h = ctx.R.domElement.closest && ctx.R.domElement.closest(".x3"); return h && h.classList.contains("x3-free"); }
+      ctx.v2 = 1; if (window.X3PROC) window.X3PROC(ctx, X.dist);
       return {
         onMode: function (m) {
           mode = m; front.visible = m === "ext"; lin.visible = m !== "ext";
+          bandsCut.forEach(function (b) { b.visible = m !== "ext"; }); bandsFull.forEach(function (b) { b.visible = m === "ext"; });
           heat.visible = m === "xray"; xtags.forEach(function (t) { t.visible = m === "xray"; });
           flow.visible = m !== "ext" && m !== "chem"; vap.visible = m === "real" || m === "xray" || m === "bp";
           workers.forEach(function (w) { w.g.visible = m === "ext" || m === "real"; });
           smoke.visible = m === "ext" || m === "real";
         },
-        update: function (dt, t) {
+        update: function (dt, t, step) {
+          /* кезең белгісі (еркін қарау кезінде жоқ) */
+          var st2 = freeOn() ? -1 : (step == null ? ctx.step : step);
+          if (st2 !== curStep) { curStep = st2; HLs.forEach(function (h, i) { h.g.visible = i === st2; }); var fl3 = st2 >= 0 && HLs[st2] ? HLs[st2].fl : null; setFlowEmph(fl3); }
+          if (curStep >= 0 && HLs[curStep]) { var pz = .5 + .5 * Math.sin(t * 2.4); HLs[curStep].m.forEach(function (q) { q[0].opacity = q[1] + (q[2] - q[1]) * pz; }); }
           /* айналатындар */
           spinners.forEach(function (sp2) { sp2[0].rotation[sp2[1]] += dt * sp2[2]; });
           /* жалын жыбыры */
@@ -370,4 +497,6 @@
   /* Таңдау тізіміндегі атауы */
   try { (window.X3LIST || []).forEach(function (l) { if (l[0] === "dist") { l[1] = "Мұнай фракциялары"; l[2] = "Атмосфералық айдау: пеш, колонна, стриппинг, өнімдер"; } }); } catch (e) {}
   X.dist.v2 = 1;
+  /* бет бұрын (ескі сахнамен) салынып қойған болса — қайта саламыз */
+  setTimeout(function () { var c = window.X3CUR; if (c && c.key === "dist" && !c.v2 && c.box && c.box.isConnected && typeof window.chbRR === "function") window.chbRR(); }, 0);
 })();

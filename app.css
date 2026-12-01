@@ -5730,3 +5730,20 @@ svg.cbi{display:inline-block;width:1.1em;height:1.1em;vertical-align:-.18em;fill
 :root[data-sty="mnd"] .mh .rd-def:not(#_){background:#fff!important;border-left:3px solid #0F62FE!important;border-radius:0!important}
 :root[data-sty="lav"] .mh .rd-def:not(#_){background:#fff!important;border:0!important;border-top:1px solid #000!important;border-bottom:1px solid #000!important;border-radius:0!important;max-width:720px;margin-left:auto!important;margin-right:auto!important}
 :root[data-sty="sat"] .mh .rd-def:not(#_){background:#fff!important;border:0!important;border-radius:20px!important}
+
+/* V191: «Процесс» 3D шаблоны — еркін қарау, «Ақпарат алу», фракция карточкасы */
+.x3-go{display:none}
+.x3-free .x3-bar{justify-content:center}
+.x3-free .x3-bar>:not(.x3-go){display:none!important}
+.x3-free .x3-go{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:0 auto;min-height:52px;padding:8px 30px;border-radius:14px;border:0;background:#ffd54a;color:#1a1400;font:inherit;font-weight:700;font-size:16px;line-height:1.2;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.x3-go small{font-weight:500;font-size:12px;opacity:.75}
+.x3-go:focus-visible{outline:3px solid #7fe0ff;outline-offset:2px}
+.x3-freeb{white-space:nowrap}
+.x3-free .x3-freeb{display:none}
+.x3-fr{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(127,127,127,.1);font-size:.93em;line-height:1.4}
+.x3-fr i{font-style:normal;opacity:.7;white-space:nowrap}
+.x3-fr b{font-weight:600}
+@media (max-width:560px){.x3-fr{grid-template-columns:minmax(0,1fr);gap:0}.x3-fr i{margin-top:6px;font-size:.88em}}
+.x3:fullscreen .x3-q,.x3.x3-fs .x3-q{top:70px}
+@media (min-width:701px){.x3:not(.x3-fs):not(:fullscreen) .x3-modes2{right:auto;left:12px;bottom:64px}}
+.x3-modes2 button:first-child{background:rgba(255,213,74,.16);color:#ffe27a}
