@@ -5,41 +5,48 @@
    Дереккөздер: Penn State FSC 432 «Atmospheric and Vacuum Distillation Units»; J. Jechura, Colorado School of Mines,
    «Crude Units» (CBEN409); ҚР Энергетика министрлігі (зауыттар қуаты).
    Режимдер қозғалтқыштікі: Сырты · Ішкі · Сызба · Рентген · Химизм — өзгертілмейді. */
-/* X3PROC — «Процесс» түріндегі 3D сахналардың ортақ шаблоны (V191):
-   1) ашылғанда «Сырты» режимінде еркін қарау: жазу да, кезең мәтіні де жоқ, астында «Ақпарат алу» батырмасы;
-   2) камераны жылжыту: тінтуірдің оң батырмасы / Shift + тарту, телефонда екі саусақпен; шекарадан шықпайды;
-   3) «Сырты» режиміне қайтқанда — бүкіл қондырғыны көрсететін шолу. */
+/* X3PROC — «Процесс» түріндегі 3D сахналардың ортақ шаблоны (V194):
+   1) ашылғанда «Сырты» режимінде еркін қарау; камераны сахна тек «Ақпарат алу» басылғанда ғана басқарады;
+      оған дейін режим ауысса да камера қозғалмайды;
+   2) жылжыту: оң батырма / Shift + тарту, телефонда екі саусақ; дөңгелек — меңзерге қарай; екі рет басу — сол жерге ұшу; Q/E — биіктік;
+   3) «Сызбалық ақпарат» батырмасы: әр бөліктің не екенін көрсететін сызықты жазулар (бір-бірінің үстіне шықпайды). */
 (function () {
   if (window.X3PROC) return;
   window.X3PROC = function (ctx, S) {
-    var F = S.free; if (!F) return;
+    var F = S.free; if (!F) return null;
     var T = ctx.T, C = ctx.R.domElement, host = null, tries = 0;
     function findHost() { return (ctx.box && ctx.box.closest && ctx.box.closest(".x3")) || (C.closest && C.closest(".x3")); }
     function cs() { return ctx.cs; }
     function clampTg(v) { v.x = Math.max(F.bx[0], Math.min(F.bx[1], v.x)); v.z = Math.max(F.bz[0], Math.min(F.bz[1], v.z)); v.y = Math.max(F.by[0], Math.min(F.by[1], v.y)); return v; }
-    function overview(tween) {
-      var c = cs(); if (!c) return; var tg = new T.Vector3().fromArray(F.tg), bw = ctx.box && ctx.box.clientWidth, bh = ctx.box && ctx.box.clientHeight, D = F.d * (bw && bh && bw / bh < 1.3 ? 1.45 : 1);
-      if (tween) c.goal = { az: F.az, el: F.el, d: D, tg: tg, a0: c.az, e0: c.el, d0: c.d, t0: c.tg.clone(), k: 0, dur: 1.4 };
-      else { c.goal = null; c.az = F.az; c.el = F.el; c.d = D; c.tg.copy(tg); }
+    function overview() {
+      var c = cs(); if (!c) return; var bw = ctx.box && ctx.box.clientWidth, bh = ctx.box && ctx.box.clientHeight, D = F.d * (bw && bh && bw / bh < 1.3 ? 1.45 : 1);
+      c.goal = null; c.az = F.az; c.el = F.el; c.d = D; c.tg.fromArray(F.tg);
     }
+    var sch = null, schOn = false, schEls = [], schSvg = null;
     function init() {
-    host = findHost(); if (!host) { if (tries++ < 50) setTimeout(init, 20); return; }
-    host.classList.add("x3-free", "x3-proc");
-    /* «Ақпарат алу» */
-    var bar = host.querySelector(".x3-bar");
-    var go = document.createElement("button"); go.type = "button"; go.className = "x3-go";
-    go.innerHTML = "<span>Ақпарат алу</span><small>" + S.steps.length + " кезең · әр бөлікте не болатыны</small>";
-    if (bar) bar.appendChild(go);
-    go.onclick = function () { host.classList.remove("x3-free"); if (ctx.mode) ctx.mode("real"); if (ctx.go) ctx.go(0); };
-    var back = document.createElement("button"); back.type = "button"; back.className = "x3-b x3-txb x3-freeb"; back.textContent = "Еркін қарау"; back.title = "Жазуларсыз, бүкіл қондырғыны айналып қарау";
-    var tools = host.querySelector(".x3-tools"); if (tools) tools.insertBefore(back, tools.firstChild);
-    back.onclick = function () { host.classList.add("x3-free"); if (ctx.mode) ctx.mode("ext"); setTimeout(function () { overview(true); }, 0); };
-    var hint = host.querySelector(".x3-hint"); if (hint) hint.innerHTML = "Тартып айналдыр · <b>оң батырма / Shift + тарту — жылжыту</b> · дөңгелек — меңзерге қарай жақындау · <b>екі рет басу — сол жерге ұшу</b> · «Ішкі» режимде жақындасаң — жазулар";
-    /* «Сырты» режиміне ауысқанда шолу */
-    var modes = host.querySelector(".x3-modes");
-    if (modes) modes.addEventListener("click", function (e) { var b = e.target.closest("[data-m]"); if (b && b.dataset.m === "ext") setTimeout(function () { overview(true); }, 0); });
-    setTimeout(function () { overview(false); }, 0);
-    host.addEventListener("keydown", function (e) { if (e.target.closest && e.target.closest("input,select,textarea")) return; var k = (e.key || "").toLowerCase(), d = 40; if (k === "w" || k === "ц") panBy(0, d); else if (k === "s" || k === "ы") panBy(0, -d); else if (k === "a" || k === "ф") panBy(d, 0); else if (k === "d" || k === "в") panBy(-d, 0); else if (k === "e" || k === "у") { var c = cs(); if (c) { c.goal = null; c.tg.y += .4; clampTg(c.tg); } } else if (k === "q" || k === "й") { var c2 = cs(); if (c2) { c2.goal = null; c2.tg.y -= .4; clampTg(c2.tg); } } });
+      host = findHost(); if (!host) { if (tries++ < 50) setTimeout(init, 20); return; }
+      host.classList.add("x3-free", "x3-proc");
+      var bar = host.querySelector(".x3-bar");
+      var go = document.createElement("button"); go.type = "button"; go.className = "x3-go";
+      go.innerHTML = "<span>Ақпарат алу</span><small>" + S.steps.length + " кезең · әр бөлікте не болатыны</small>";
+      if (bar) bar.appendChild(go);
+      go.onclick = function () { host.classList.remove("x3-free"); if (ctx.mode) ctx.mode("real"); if (ctx.go) ctx.go(0); };
+      var tools = host.querySelector(".x3-tools");
+      var back = document.createElement("button"); back.type = "button"; back.className = "x3-b x3-txb x3-freeb"; back.textContent = "Еркін қарау"; back.title = "Кезеңдерді жасырып, қондырғыны өзің еркін қара";
+      back.onclick = function () { host.classList.add("x3-free"); };
+      var sb = document.createElement("button"); sb.type = "button"; sb.className = "x3-b x3-txb x3-schb"; sb.textContent = "Сызбалық ақпарат"; sb.setAttribute("aria-pressed", "false"); sb.title = "Әр бөліктің не екенін көрсететін жазулар";
+      sb.onclick = function () { schOn = !schOn; sb.setAttribute("aria-pressed", schOn); host.classList.toggle("x3-schon", schOn); if (sch) sch.hidden = !schOn; };
+      if (tools) { tools.insertBefore(back, tools.firstChild); tools.insertBefore(sb, tools.firstChild); }
+      var hint = host.querySelector(".x3-hint"); if (hint) hint.innerHTML = "Тартып айналдыр · <b>оң батырма / Shift + тарту — жылжыту</b> · дөңгелек — меңзерге қарай жақындау · <b>екі рет басу — сол жерге ұшу</b>";
+      /* сызбалық жазулар қабаты */
+      if (S.tags && S.tags.length && ctx.box) {
+        sch = document.createElement("div"); sch.className = "x3-sch"; sch.hidden = true; sch.setAttribute("aria-hidden", "true");
+        schSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); sch.appendChild(schSvg);
+        S.tags.forEach(function (q) { var d = document.createElement("div"); d.className = "x3-sc"; d.style.setProperty("--c", q.c || "#ffd54a"); d.innerHTML = "<b>" + q.t + "</b>" + (q.u ? "<small>" + q.u + "</small>" : ""); sch.appendChild(d); schEls.push({ q: q, el: d, v: new T.Vector3().fromArray(q.p) }); });
+        ctx.box.appendChild(sch);
+      }
+      setTimeout(overview, 0);
+      host.addEventListener("keydown", function (e) { if (e.target.closest && e.target.closest("input,select,textarea")) return; var k = (e.key || "").toLowerCase(), d = 40; if (k === "w" || k === "ц") panBy(0, d); else if (k === "s" || k === "ы") panBy(0, -d); else if (k === "a" || k === "ф") panBy(d, 0); else if (k === "d" || k === "в") panBy(-d, 0); else if (k === "e" || k === "у") { var c = cs(); if (c) { c.goal = null; c.tg.y += .4; clampTg(c.tg); } } else if (k === "q" || k === "й") { var c2 = cs(); if (c2) { c2.goal = null; c2.tg.y -= .4; clampTg(c2.tg); } } });
     }
     init();
     /* жылжыту */
@@ -63,7 +70,6 @@
     });
     function up(e) { delete pts[e.pointerId]; mid = null; if (pan) { pan = null; e.stopImmediatePropagation(); } }
     C.addEventListener("pointerup", up); C.addEventListener("pointercancel", up);
-    /* нүктеге ұшу: затқа екі рет басу / екі рет түрту; дөңгелекпен — меңзер тұрған жерге қарай жақындау */
     var rc = new T.Raycaster(), v2 = new T.Vector2();
     function hitAt(x, y) {
       var b = C.getBoundingClientRect(); v2.set((x - b.left) / b.width * 2 - 1, -((y - b.top) / b.height) * 2 + 1); rc.setFromCamera(v2, ctx.cam);
@@ -74,34 +80,33 @@
     function flyTo(p, d) { var c = cs(); if (!c || !p) return; var tg = clampTg(p.clone()); c.goal = { az: c.az, el: c.el, d: Math.max(ctx.S0dmin || 2, d), tg: tg, a0: c.az, e0: c.el, d0: c.d, t0: c.tg.clone(), k: 0, dur: 1.1 }; }
     C.addEventListener("dblclick", function (e) { flyTo(hitAt(e.clientX, e.clientY), Math.min(cs() ? cs().d : 10, 7)); });
     var lastTap = 0; C.addEventListener("pointerup", function (e) { if (e.pointerType !== "touch") return; var n = Date.now(); if (n - lastTap < 320) flyTo(hitAt(e.clientX, e.clientY), Math.min(cs() ? cs().d : 10, 7)); lastTap = n; });
-    C.addEventListener("wheel", function (e) {
-      var c = cs(); if (!c || e.deltaY >= 0) return; var p = hitAt(e.clientX, e.clientY); if (!p) return;
-      var f = Math.min(.25, -e.deltaY * .0012); c.tg.lerp(p, f); clampTg(c.tg);
-    }, { passive: true });
-    /* жақындағанда шығатын сызбалық жазулар (S.tags) */
-    var TG = [];
-    (S.tags || []).forEach(function (q) {
-      var cv = document.createElement("canvas"); cv.width = 640; cv.height = 150; var x = cv.getContext("2d");
-      x.fillStyle = "rgba(8,12,18,.82)"; if (x.roundRect) { x.beginPath(); x.roundRect(4, 4, 632, 142, 22); x.fill(); } else x.fillRect(4, 4, 632, 142);
-      x.fillStyle = q.c || "#ffd54a"; x.fillRect(4, 26, 10, 98);
-      x.textBaseline = "middle"; x.fillStyle = "#fff"; x.font = "700 46px system-ui,-apple-system,sans-serif"; x.fillText(q.t, 34, q.u ? 52 : 75, 590);
-      if (q.u) { x.fillStyle = "#cfe0ee"; x.font = "500 34px system-ui,-apple-system,sans-serif"; x.fillText(q.u, 34, 108, 590); }
-      var tx = new T.CanvasTexture(cv); tx.encoding = T.sRGBEncoding; tx.anisotropy = 4;
-      var sp = new T.Sprite(new T.SpriteMaterial({ map: tx, transparent: true, depthTest: false, depthWrite: false, opacity: 0 }));
-      var w = q.w || 2.2; sp.scale.set(w, w * 150 / 640, 1); sp.position.fromArray(q.p); sp.userData.keep = 1; sp.renderOrder = 8; sp.visible = false; ctx.scene.add(sp);
-      TG.push({ s: sp, r: q.r || 14, m: q.m || "real bp xray", w: w });
-    });
-    var cp = new T.Vector3();
-    return {
-      update: function (mode) {
-        var free = host && host.classList.contains("x3-free"); ctx.cam.getWorldPosition(cp);
-        TG.forEach(function (g) {
-          var on = free && g.m.indexOf(mode) >= 0, a = 0;
-          if (on) { var d = cp.distanceTo(g.s.position); a = Math.max(0, Math.min(1, (g.r - d) / 4)); var k = Math.max(.35, Math.min(1, d / 9)); g.s.scale.set(g.w * k, g.w * k * 150 / 640, 1); }
-          g.s.material.opacity += (a - g.s.material.opacity) * .2; g.s.visible = g.s.material.opacity > .02;
-        });
-      }
-    };
+    C.addEventListener("wheel", function (e) { var c = cs(); if (!c || e.deltaY >= 0) return; var p = hitAt(e.clientX, e.clientY); if (!p) return; c.tg.lerp(p, Math.min(.25, -e.deltaY * .0012)); clampTg(c.tg); }, { passive: true });
+    /* сызбалық жазуларды орналастыру: анкер нүкте → сызық → жазу; бір-бірінің үстіне шықпайды */
+    var fr = 0, pv = new T.Vector3();
+    function layout() {
+      if (!sch || !schOn) return; var w = ctx.box.clientWidth, h = ctx.box.clientHeight; if (!w || !h) return;
+      var items = [];
+      schEls.forEach(function (o) { pv.copy(o.v).project(ctx.cam); var x = (pv.x + 1) / 2 * w, y = (1 - pv.y) / 2 * h, vis = pv.z < 1 && pv.z > -1 && x > 8 && x < w - 8 && y > 8 && y < h - 8; o.x = x; o.y = y; o.vis = vis; if (vis) items.push(o); else o.el.style.opacity = 0; });
+      items.sort(function (a, b) { return a.y - b.y; });
+      var RR = [], lines = "", nar = w < 560;
+      items.forEach(function (o) {
+        var ew = o.el.offsetWidth, eh = o.el.offsetHeight, left = o.x < w / 2, dx = (nar ? 26 : 46) * (left ? -1 : 1);
+        var bx = left ? o.x + dx - ew : o.x + dx, by = o.y - eh - (nar ? 10 : 18), ok = false;
+        for (var k = 0; k < 14; k++) {
+          bx = Math.max(4, Math.min(w - ew - (nar ? 58 : 70), bx)); by = Math.max(4, Math.min(h - eh - 4, by));
+          var hit = null; for (var i = 0; i < RR.length; i++) { var R = RR[i]; if (bx < R[0] + R[2] + 4 && bx + ew + 4 > R[0] && by < R[1] + R[3] + 4 && by + eh + 4 > R[1]) { hit = R; break; } }
+          if (!hit) { ok = true; break; }
+          if (k % 2 === 0) by = hit[1] + hit[3] + 6; else by = hit[1] - eh - 6;
+          if (k > 5) bx = left ? hit[0] - ew - 8 : hit[0] + hit[2] + 8;
+        }
+        if (!ok) { o.el.style.opacity = 0; return; }
+        RR.push([bx, by, ew, eh]); o.el.style.opacity = 1; o.el.style.transform = "translate(" + bx.toFixed(1) + "px," + by.toFixed(1) + "px)";
+        var ex = bx + ew / 2 < o.x ? bx + ew : bx, ey = Math.max(by + 6, Math.min(by + eh - 6, o.y));
+        lines += '<line x1="' + o.x.toFixed(1) + '" y1="' + o.y.toFixed(1) + '" x2="' + ex.toFixed(1) + '" y2="' + ey.toFixed(1) + '"/><circle cx="' + o.x.toFixed(1) + '" cy="' + o.y.toFixed(1) + '" r="3.5"/>';
+      });
+      schSvg.setAttribute("viewBox", "0 0 " + w + " " + h); schSvg.innerHTML = lines;
+    }
+    return { update: function () { if (schOn && (fr++ & 1) === 0) layout(); } };
   };
 })();
 (function () {

@@ -144,17 +144,48 @@
       chute.add(cyl(.32, .32, .3, dark, 0, .25, 0, 20));
       chute.traverse(function (o) { o.userData.thin = 1; });
 
-      /* ================= 2. Пеш ішіндегі шихта қабаттары (баяу түседі) ================= */
-      var oreM = M({ color: 0xb4532f, roughness: .95, metalness: .1, map: rep2(H.texConcrete(), 3, 1) }), cokeM = M({ color: 0x3d3833, roughness: .9, metalness: .15, map: rep2(H.texConcrete(), 3, 1) });
-      var LAY = [], NL = 16, Ytop = 10.5, Ybot = 5.0, LH = (Ytop - Ybot) / NL;
-      for (var li = 0; li < NL; li++) {
-        var m = new T.Mesh(new T.CylinderGeometry(1, 1, LH * .98, 56, 1, false, P0, PL), li % 2 ? cokeM : oreM); m.userData.burden = 1; s.add(m); LAY.push({ m: m, y: Ybot + (li + .5) * LH });
+      /* ================= 2. Пеш ішіндегі шихта: нақты кесектер (агломерат, окатыш, кокс) — кесінді жазықтықтарда ================= */
+      var Ytop = 10.4, Ycoh = 4.6, Ylow = 2.2, LH = (Ytop - Ycoh) / 8, VDOWN = .1;
+      var lumpGeo = new T.DodecahedronGeometry(.1, 0), lumpM = M({ color: 0xffffff, roughness: .92, metalness: .05 });
+      var LP = [], ii = 0, cA0 = new T.Color(), cHot = new T.Color(0xff8a30).convertSRGBToLinear(), cCokeHot = new T.Color(0xc8501a).convertSRGBToLinear();
+      function addLump(y, f, side, dep, zone) { LP.push({ y: y, f: f, side: side, dep: dep, zone: zone, typ: zone === 1 ? 1 : (Math.floor((y - Ycoh + .35 * f) / LH) % 2 + 2) % 2, sc: .75 + rnd(ii * 3.7) * .7, rot: rnd(ii * 1.3) * 6.28, j: rnd(ii * 5.1), id: ii++ }); }
+      [0, 1].forEach(function (side) { [.04, .19].forEach(function (dep) {
+        for (var y = Ycoh + .05; y < Ytop; y += .19) for (var f = .06; f < .98; f += .2 / Math.max(.6, rAt(y))) addLump(y + (rnd(ii) - .5) * .08, Math.min(.96, f + (rnd(ii + 7) - .5) * .03), side, dep, 0);
+        for (var y2 = Ylow; y2 < Ycoh; y2 += .2) for (var f2 = .06; f2 < .96; f2 += .21 / Math.max(.6, rAt(y2))) addLump(y2, f2, side, dep, 1);
+      }); });
+      /* шихта беті (колошникте) */
+      for (var tq = 0; tq < 170; tq++) { var ff = Math.sqrt(rnd(tq * 9.7)), aa = P0 + .05 + rnd(tq * 4.4) * (PL - .1); LP.push({ top: 1, a: aa, f: ff, y: Ytop - .05 + .3 * ff, typ: tq % 3 ? 0 : 1, sc: .8 + rnd(tq) * .6, rot: tq, id: ii++ }); }
+      var NLP = LP.length, lumps3 = new T.InstancedMesh(lumpGeo, lumpM, NLP); lumps3.userData.keep = 1; lumps3.castShadow = false; s.add(lumps3);
+      for (var q0 = 0; q0 < NLP; q0++) lumps3.setColorAt(q0, cA0.setHex(0xffffff));
+      info(lumps3, "Шихта кесектері", "Қызыл-қоңыр — агломерат пен окатыш (темір кені), қара — кокс. Олар қабат-қабат жатады, қабаттың шекарасы қабырғаға қарай көтеріңкі. Баяу төмен түседі: жолда қызып, тотықсызданып, төменде жұмсарып балқиды; кокс фурмаға дейін жетеді.");
+      var mI = new T.Matrix4(), qI = new T.Quaternion(), eI = new T.Euler(), sI = new T.Vector3(), pI = new T.Vector3();
+      function placeLumps(dt) {
+        for (var i = 0; i < NLP; i++) {
+          var L = LP[i], r, ang;
+          if (L.top) { r = L.f * (rAt(L.y) - .1); ang = L.a; }
+          else {
+            L.y -= dt * (L.zone === 1 ? .035 : VDOWN);
+            if (L.zone === 0 && L.y < Ycoh) L.y += Ytop - Ycoh; if (L.zone === 1 && L.y < Ylow) L.y += Ycoh - Ylow;
+            r = L.f * (rAt(L.y) - .08); var dr = Math.max(.25, r); ang = L.side ? P0 + PL - L.dep / dr - .02 : P0 + L.dep / dr + .02;
+          }
+          pI.set(r * Math.sin(ang), L.y, r * Math.cos(ang)); eI.set(L.rot, L.rot * .7, 0); qI.setFromEuler(eI); var sc2 = .1 * L.sc / .1; sI.set(sc2 * (L.typ ? 1.2 : 1), sc2, sc2);
+          mI.compose(pI, qI, sI); lumps3.setMatrixAt(i, mI);
+          /* түсі: кен қабаты — қызыл-қоңыр, кокс — қара; төмендеген сайын қызады */
+          if (L.typ) cA0.setRGB(.2 + L.j * .07, .19 + L.j * .06, .18 + L.j * .06); else cA0.setRGB(.46 + L.j * .12, .24 + L.j * .06, .17 + L.j * .04); cA0.convertSRGBToLinear();
+          var heat = L.top ? 0 : Math.max(0, Math.min(1, (6.6 - L.y) / 2.0));
+          if (!L.typ) cA0.lerp(cHot, heat * heat * .8); else cA0.lerp(cCokeHot, Math.max(0, Math.min(1, (3.6 - L.y) / 1.2)) * .7);
+          lumps3.setColorAt(i, cA0);
+        }
+        lumps3.instanceMatrix.needsUpdate = true; lumps3.instanceColor.needsUpdate = true;
       }
-      /* балқу аймағы (Λ пішінді) және «өлі адам» кокс конусы */
-      var coh = new T.Mesh(new T.CylinderGeometry(.4, 2.2, 1.8, 56, 1, true, P0, PL), M({ color: 0xff9a30, emissive: 0xff6a10, emissiveIntensity: .7, transparent: true, opacity: .75, roughness: .6, side: T.DoubleSide })); coh.position.y = 4.1; coh.userData.thin = 1; s.add(coh);
-      info(coh, "Балқу аймағы", "Мұнда темір көміртекті сіңіріп, жұмсарып балқиды. Пішіні төңкерілген «V» тәрізді — ортасында газ жоғары өтеді.");
-      var dm = new T.Mesh(new T.SphereGeometry(1.35, 40, 16, P0, PL, 0, Math.PI / 2), M({ color: 0x4a423b, roughness: .9, map: rep2(H.texConcrete(), 2, 2), side: T.DoubleSide })); dm.scale.y = .8; dm.position.y = 2.05; dm.userData.thin = 1; s.add(dm);
-      info(dm, "Кокс қабаты", "Горнның үстінде балқымайтын кокс тұрады. Сұйық шойын мен шлак оның арасынан тамшылап төмен ағады.");
+      placeLumps(0);
+      /* кесектердің артындағы жазықтықтар (шихтаның ішкі көлемі) */
+      var backM = M({ color: 0x3a2a22, roughness: .95, map: rep2(H.texConcrete(), 2, 4), side: T.DoubleSide });
+      var bShape = new T.Shape(); bShape.moveTo(0, Ylow); PRO.forEach(function (q) { if (q[0] >= Ylow && q[0] <= Ytop + .3) bShape.lineTo(q[1] - .06, q[0]); }); bShape.lineTo(rAt(Ytop + .3) - .06, Ytop + .3); bShape.lineTo(0, Ytop + .3);
+      var backs = [];
+      [P0 + .3, P0 + PL - .3].forEach(function (ang2) { var bp = new T.Mesh(new T.ShapeGeometry(bShape), backM); bp.rotation.y = ang2 - Math.PI / 2; bp.userData.thin = 1; s.add(bp); backs.push(bp); });
+      var LAY = [];
+      var coh = { visible: true }, dm = { visible: true };
       /* горн: шойын және шлак */
       var ironM = M({ color: 0xffb040, emissive: 0xff7010, emissiveIntensity: 1.4, roughness: .3, metalness: .2 });
       var slagM = M({ color: 0xd9a050, emissive: 0x8a4a10, emissiveIntensity: .8, roughness: .5 });
@@ -163,7 +194,7 @@
       info(iron, "Шойын", "Горнда жиналған сұйық шойын, ≈1500 °C. Құрамы: темір + ≈4,5 % көміртек, кремний, марганец, аздап фосфор мен күкірт.");
       info(slag, "Шлак", "Шойынның үстінде қалқиды. Негізінен кальций силикаты (CaSiO₃): кеннің бос жынысы мен әктастан түзіледі.");
       var hearthL = new T.PointLight(0xff8030, 5, 6, 1); hearthL.position.set(0, 1.9, .8); s.add(hearthL);
-      var shaftL = new T.PointLight(0xffc890, 4, 10, 1); shaftL.position.set(0, 7.6, 1.6); s.add(shaftL); var shaftL2 = new T.PointLight(0xff9050, 3, 7, 1); shaftL2.position.set(0, 4.2, 1.4); s.add(shaftL2);
+      var shaftL = new T.PointLight(0xffc890, 1.4, 10, 1); shaftL.position.set(0, 7.6, 1.6); s.add(shaftL); var shaftL2 = new T.PointLight(0xff9050, 1.6, 7, 1); shaftL2.position.set(0, 4.2, 1.4); s.add(shaftL2);
 
       /* ================= 3. Фурмалар, сақиналы құбыр, жалын ================= */
       var NTU = 16, tuy = new T.Group(); s.add(tuy); var raceways = [];
@@ -342,7 +373,7 @@
           raceways.forEach(function (r) { r.visible = m !== "ext"; });
           workers.forEach(function (w) { w.g.visible = m === "ext" || m === "real"; });
           smoke.visible = sparks.visible = m === "ext" || m === "real"; shaftL.visible = shaftL2.visible = m !== "ext";
-          LAY.forEach(function (l) { l.m.visible = m !== "ext"; }); coh.visible = dm.visible = iron.visible = slag.visible = chute.visible = m !== "ext";
+          lumps3.visible = m !== "ext"; backs.forEach(function (b) { b.visible = m !== "ext"; }); iron.visible = slag.visible = chute.visible = m !== "ext";
         },
         update: function (dt, t, step) {
           if (PROC) PROC.update(mode);
@@ -351,8 +382,8 @@
           if (curStep >= 0 && HLs[curStep]) { var pz = .5 + .5 * Math.sin(t * 2.4); HLs[curStep].m.forEach(function (q) { q[0].opacity = q[1] + (q[2] - q[1]) * pz; }); }
           spinners.forEach(function (sp2) { sp2[0].rotation[sp2[1]] += dt * sp2[2]; });
           chute.rotation.y += dt * .9;
-          /* шихта қабаттары баяу түседі */
-          for (var i = 0; i < LAY.length; i++) { var L = LAY[i]; L.y -= dt * .12; if (L.y < Ybot + LH * .5) L.y += Ytop - Ybot; var r = rAt(L.y) - .04; L.m.position.y = L.y; L.m.scale.set(r, 1, r); }
+          /* шихта кесектері баяу түседі */
+          if (lumps3.visible) placeLumps(Math.min(dt, .1));
           /* фурма алдындағы жалын */
           for (var ri = 0; ri < raceways.length; ri++) { var q = .8 + .2 * Math.sin(t * 11 + ri * 1.7) + .1 * Math.sin(t * 27 + ri); raceways[ri].scale.set(q, .7 * q, q); raceways[ri].material.opacity = .6 + .3 * q - .2; }
           hearthL.intensity = 4.5 + .8 * Math.sin(t * 5);
