@@ -23,3 +23,6 @@ three.js r187 (бұрын r128). `tools/three-entry.js` — r128-пен үйле
 
 ## V186: 3D молекулалар (#mol3d) және Газ бөлшектері (#gas)
 Коды `labx.js`-те (index.html-ді жеңіл ұстау үшін бөлек). Кітапханалар `vendor/`: pp.js (postprocessing + OrbitControls), ocl.js + ocl-res.json (OpenChemLib), rapier.js — тек осы беттер ашылғанда жүктеледі. Молекулалар тізімі RDKit арқылы есептелген (`tools/mol-gen.py`).
+
+## V187: 3D құралдар бөлімдердің ішінде
+Жаңа бөлім ашылмайды: Үйрену → «3D молекулалар» (#labs/m3d), Симуляциялар → PhET тобы (#sim) және Газ заңдары → «3D физика» (#sim/gas), Анықтамалық → Орбитальдар (#ref/orb) → 3D орбитальдар, 3D түсіндірме → NaCl (#explore/nacl) → кристалдық торлар, Жалын сынағы → three.quarks жалыны, зертхана үстеліндегі газ бөлінуі → `CHB_FX` ілмегі. Ескі #mol3d, #gas, #phet сілтемелері жаңа орындарына бағытталады. Кітапханалар: vendor/pp.js (postprocessing + N8AO + OrbitControls + MarchingCubes), vendor/fx.js (three.quarks).

@@ -1,0 +1,3 @@
+import { BatchedRenderer, ParticleSystem, RenderMode } from 'three.quarks';
+import { ConstantValue, IntervalValue, ConeEmitter, CircleEmitter, PointEmitter, SphereEmitter, ColorOverLife, SizeOverLife, ApplyForce, Gradient, PiecewiseBezier, Bezier, ConstantColor, RandomColor, Vector3, Vector4, TurbulenceField, SpeedOverLife } from 'quarks.core';
+window.QK = { BatchedRenderer, ParticleSystem, RenderMode, ConstantValue, IntervalValue, ConeEmitter, CircleEmitter, PointEmitter, SphereEmitter, ColorOverLife, SizeOverLife, ApplyForce, Gradient, PiecewiseBezier, Bezier, ConstantColor, RandomColor, Vector3, Vector4, TurbulenceField, SpeedOverLife };
