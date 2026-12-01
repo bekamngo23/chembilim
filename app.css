@@ -5740,6 +5740,7 @@ svg.cbi{display:inline-block;width:1.1em;height:1.1em;vertical-align:-.18em;fill
 .x3-go:focus-visible{outline:3px solid #7fe0ff;outline-offset:2px}
 .x3-freeb{white-space:nowrap}
 .x3-free .x3-freeb{display:none}
+@media (max-width:560px){.x3-freeb{font-size:12px!important;padding:0 8px!important}}
 .x3-fr{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(127,127,127,.1);font-size:.93em;line-height:1.4}
 .x3-fr i{font-style:normal;opacity:.7;white-space:nowrap}
 .x3-fr b{font-weight:600}

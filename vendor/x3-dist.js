@@ -18,9 +18,9 @@
     function cs() { return ctx.cs; }
     function clampTg(v) { v.x = Math.max(F.bx[0], Math.min(F.bx[1], v.x)); v.z = Math.max(F.bz[0], Math.min(F.bz[1], v.z)); v.y = Math.max(F.by[0], Math.min(F.by[1], v.y)); return v; }
     function overview(tween) {
-      var c = cs(); if (!c) return; var tg = new T.Vector3().fromArray(F.tg);
-      if (tween) c.goal = { az: F.az, el: F.el, d: F.d, tg: tg, a0: c.az, e0: c.el, d0: c.d, t0: c.tg.clone(), k: 0, dur: 1.4 };
-      else { c.goal = null; c.az = F.az; c.el = F.el; c.d = F.d; c.tg.copy(tg); }
+      var c = cs(); if (!c) return; var tg = new T.Vector3().fromArray(F.tg), bw = ctx.box && ctx.box.clientWidth, bh = ctx.box && ctx.box.clientHeight, D = F.d * (bw && bh && bw / bh < 1.3 ? 1.45 : 1);
+      if (tween) c.goal = { az: F.az, el: F.el, d: D, tg: tg, a0: c.az, e0: c.el, d0: c.d, t0: c.tg.clone(), k: 0, dur: 1.4 };
+      else { c.goal = null; c.az = F.az; c.el = F.el; c.d = D; c.tg.copy(tg); }
     }
     function init() {
     host = findHost(); if (!host) { if (tries++ < 50) setTimeout(init, 20); return; }
