@@ -6075,7 +6075,7 @@ PAGES.about=function(main){main.className="main wide";
  '<li><b><a href="#labs">Зертхана</a></b><span>Виртуалды тәжірибелер мен құралдар.</span></li>'+
  '<li><b><a href="#videos">Бейне-сабақтар</a></b><span>Қазақстан өнеркәсібі мен химия процестері туралы қысқа бейнелер.</span></li>'+
  '</ul></section>'+
- '<section class="ab-sec"><h2>Мәтін, сурет және лицензиялар</h2><p>Сабақтардың мәтіні мен сызбалары сайт үшін арнайы жазылып, қайта салынды. Оқулықтар тек жанама дереккөз ретінде пайдаланылды. Белгішелер — <a href="https://lucide.dev" target="_blank" rel="noopener">Lucide</a> жиыны (ISC лицензиясы).</p></section>'+
+ '<section class="ab-sec"><h2>Мәтін, сурет және лицензиялар</h2><p>Сабақтардың мәтіні мен сызбалары сайт үшін арнайы жазылып, қайта салынды. Оқулықтар тек жанама дереккөз ретінде пайдаланылды. Белгішелер — <a href="https://lucide.dev" target="_blank" rel="noopener">Lucide</a> жиыны (ISC лицензиясы). 3D: <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> (MIT), <a href="https://github.com/pmndrs/postprocessing" target="_blank" rel="noopener">postprocessing</a> (Zlib), <a href="https://github.com/cheminfo/openchemlib-js" target="_blank" rel="noopener">OpenChemLib</a> (BSD-3), <a href="https://rapier.rs" target="_blank" rel="noopener">Rapier</a> (Apache 2.0); молекула деректері — <a href="https://pubchem.ncbi.nlm.nih.gov" target="_blank" rel="noopener">PubChem</a> және RDKit.</p></section>'+
  '<section class="ab-sec"><h2>Пікір қалдыру</h2><p>Қате тапсаңыз немесе ұсынысыңыз болса, қысқа сауалнамаға жазыңыз. Әр пікір сайтты жақсартуға көмектеседі.</p><p><a class="btn pri" href="'+FORM+'" target="_blank" rel="noopener">Пікір қалдыру</a> <a class="btn" href="#style">Дизайн үлгісі</a></p></section>'+
  '</div>';};
 PAGES.style=function(main){main.className="main wide";
@@ -6167,4 +6167,50 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 <script>/* ===== V184: зертхана үстелі — нұсқаулық алғашқы әрекеттен кейін жасырылады ===== */
 (function(){document.addEventListener("pointerdown",function(e){if(!e.target.closest||!e.target.closest(".l3-cv,.l3-inv"))return;var h=document.querySelector(".l3-help.on");if(h){h.classList.remove("on");try{localStorage.setItem("chb_l3h","1");}catch(x){}}},true);})();
 </script>
+<style>
+/* ===== V186: «3D молекулалар» (#mol3d) және «Газ бөлшектері» (#gas) ===== */
+.m3-wrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.m3-wrap>*{min-width:0}
+@media (max-width:900px){.m3-wrap{grid-template-columns:1fr}}
+.m3-stage{position:relative;border-radius:var(--ds-r-card,12px);overflow:hidden;background:#0f141a;aspect-ratio:4/3;touch-action:none}
+@media (max-width:600px){.m3-stage{aspect-ratio:1/1}}
+.m3-stage canvas{display:block;width:100%;height:100%}
+.m3-ov{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
+.m3-ov>*{pointer-events:auto}
+.m3-ov .btn{background:rgba(255,255,255,.92);color:#111;border-color:transparent;min-height:36px;padding:0 12px;font-size:14px}
+.m3-ov .btn[aria-pressed="true"]{background:#ffd60a;color:#111}
+.m3-ttl{position:absolute;left:12px;top:12px;max-width:calc(100% - 24px);padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.94);color:#111;font-size:14px;line-height:1.35}
+.m3-ttl b{font-size:16px}
+.m3-msg[hidden],.m3-ttl[hidden]{display:none}
+.m3-msg{position:absolute;inset:0;display:grid;place-items:center;color:#dfe6ec;font-size:15px;text-align:center;padding:20px}
+.m3-side{display:flex;flex-direction:column;gap:14px}
+.m3-box{border:1px solid var(--line);border-radius:var(--ds-r-card,12px);background:var(--surface);padding:14px 16px}
+.m3-box h3{margin:0 0 8px;font-size:16px}
+.m3-box p{margin:0 0 6px;font-size:14.5px;line-height:1.5;color:var(--ink2)}
+.m3-q{display:flex;gap:8px}
+.m3-q input{flex:1;min-width:0}
+.m3-sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.m3-sug button,.m3-cat button{min-height:36px}
+.m3-cat{display:flex;flex-wrap:wrap;gap:6px}
+.m3-cat h4{width:100%;margin:8px 0 2px;font-size:13px;color:var(--ink3);text-transform:uppercase;letter-spacing:.04em}
+.m3-info dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:14.5px}
+.m3-info dt{color:var(--ink3)}
+.m3-info dd{margin:0;font-weight:600}
+.m3-sel{font-size:15px;line-height:1.5}
+.m3-sel .big{font-size:22px;font-weight:700;display:block;margin:2px 0}
+.m3-src{font-size:12.5px;color:var(--ink3);margin-top:6px}
+.gs-ctl label{display:block;font-size:14px;margin:10px 0 4px;color:var(--ink2)}
+.gs-ctl label b{float:right;color:var(--ink)}
+.gs-ctl input[type=range]{width:100%;min-height:36px;background:none;border:0;padding:0;box-shadow:none;accent-color:var(--pa)}
+@media (max-width:600px){.m3-ov{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.m3-ov .btn{flex:none;font-size:13px;padding:0 10px}}
+.gs-read{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gs-read div{padding:10px 12px;border-radius:10px;background:var(--note,#eef2f4)}
+.gs-read span{display:block;font-size:12.5px;color:var(--ink3)}
+.gs-read b{font-size:20px}
+.gs-chart{width:100%;height:110px;display:block;border-radius:10px;background:var(--note,#eef2f4)}
+.gs-task li{margin:0 0 6px;font-size:14.5px;line-height:1.5}
+.gs-leg{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#dfe6ec;position:absolute;right:12px;top:12px;background:rgba(0,0,0,.45);padding:6px 10px;border-radius:8px}
+.gs-leg i{display:inline-block;width:70px;height:8px;border-radius:4px;background:linear-gradient(90deg,#3d7bff,#7ee0b8,#ffd60a,#ff3b30)}
+</style>
+<script src="labx.js?v=186c" defer></script>
 </body></html>

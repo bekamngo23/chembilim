@@ -20,3 +20,6 @@
 
 ## 3D (V185)
 three.js r187 (бұрын r128). `tools/three-entry.js` — r128-пен үйлесімділік қабаты: encoding→colorSpace, ескі жарық қарқындылығы (×π, decay=1), ColorManagement өшірулі, сондықтан көрініс өзгерген жоқ. Қайта жинау: `npm i three@0.187.0 esbuild` → `node tools/three-build.mjs`.
+
+## V186: 3D молекулалар (#mol3d) және Газ бөлшектері (#gas)
+Коды `labx.js`-те (index.html-ді жеңіл ұстау үшін бөлек). Кітапханалар `vendor/`: pp.js (postprocessing + OrbitControls), ocl.js + ocl-res.json (OpenChemLib), rapier.js — тек осы беттер ашылғанда жүктеледі. Молекулалар тізімі RDKit арқылы есептелген (`tools/mol-gen.py`).
