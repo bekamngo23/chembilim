@@ -138,17 +138,21 @@
     K.cyl = function (rt, rb, h, m, x, y, z, seg, g) { var ob = new T.Mesh(new T.CylinderGeometry(rt, rb, h, seg || 32), m); ob.position.set(x || 0, y || 0, z || 0); if (g) g.add(ob); return ob; };
     K.grp = function (x, y, z, parent) { var g = new T.Group(); g.position.set(x || 0, y || 0, z || 0); (parent || s).add(g); return g; };
     var LINES = []; K.LINES = LINES;
-    K.pipe = function (ptsA, r, m, stream, g, speed) {
-      var P = ptsA.map(function (p) { return new T.Vector3(p[0], p[1], p[2] || 0); }), path = new T.CurvePath(), rr = Math.min(.6, r * 3.5);
+    function mkPath(P, rr) {
+      var path = new T.CurvePath();
       for (var i = 0; i < P.length - 1; i++) {
         var a = P[i], b = P[i + 1], dab = b.clone().sub(a), L = dab.length(); dab.normalize();
         var s0 = i === 0 ? a : a.clone().addScaledVector(dab, Math.min(rr, L / 2)), e0 = i === P.length - 2 ? b : b.clone().addScaledVector(dab, -Math.min(rr, L / 2));
         path.add(new T.LineCurve3(s0, e0));
         if (i < P.length - 2) { var c = P[i + 2], dbc = c.clone().sub(b); var Lb = dbc.length(); dbc.normalize(); path.add(new T.QuadraticBezierCurve3(e0, b, b.clone().addScaledVector(dbc, Math.min(rr, Lb / 2)))); }
       }
+      return path;
+    }
+    K.pipe = function (ptsA, r, m, stream, g, speed) {
+      var P = ptsA.map(function (p) { return new T.Vector3(p[0], p[1], p[2] || 0); }), rr = Math.min(.6, r * 3.5), path = mkPath(P, rr);
       var mesh = new T.Mesh(new T.TubeGeometry(path, Math.max(24, P.length * 18), r, 12, false), m || K.m.steel); mesh.castShadow = true; (g || s).add(mesh);
       [0, 1].forEach(function (k) { var f = new T.Mesh(new T.CylinderGeometry(r * 1.4, r * 1.4, r * .45, 20), K.m.steel); f.position.copy(path.getPointAt(k)); f.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), path.getTangentAt(k)); (g || s).add(f); });
-      if (stream) LINES.push({ c: path, s: stream, L: path.getLength(), v: speed || 1 });
+      if (stream) { var pw = path; if (g && g !== s) { g.updateMatrixWorld(true); pw = mkPath(P.map(function (v) { return g.localToWorld(v.clone()); }), rr); } LINES.push({ c: pw, s: stream, L: pw.getLength(), v: speed || 1 }); }
       return mesh;
     };
     /* жұмысшы: fn(t) → [x,y,z]; suit: түсі; heat: жылу шағылыстыратын киім */
@@ -176,6 +180,59 @@
     };
     K.xtag = function (text, pos, col) { var c = document.createElement("canvas"); c.width = 256; c.height = 64; var x = c.getContext("2d"); x.fillStyle = "rgba(10,14,20,.75)"; if (x.roundRect) { x.beginPath(); x.roundRect(4, 8, 248, 48, 24); x.fill(); } else x.fillRect(4, 8, 248, 48); x.fillStyle = col || "#ffd60a"; x.font = "700 30px system-ui,sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(text, 128, 33); var t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; var sp = new T.Sprite(new T.SpriteMaterial({ map: t, transparent: true, depthTest: false })); sp.scale.set(2.2, .55, 1); sp.position.fromArray(pos); sp.userData.keep = 1; sp.renderOrder = 6; sp.visible = false; s.add(sp); VIS.push([[sp], "xray"]); return sp; };
     K.heatTex = function (stops) { var cv = document.createElement("canvas"); cv.width = 4; cv.height = 256; var g = cv.getContext("2d"), gr = g.createLinearGradient(0, 0, 0, 256); stops.forEach(function (q) { gr.addColorStop(q[0], q[1]); }); g.fillStyle = gr; g.fillRect(0, 0, 4, 256); var t = new T.CanvasTexture(cv); t.encoding = T.sRGBEncoding; return t; };
+
+    /* кенді-термиялық (доғалы) электр пеші: үш электрод, кесінді, шихта кесектері, шлак пен балқыма, доға жарығы */
+    K.eaf = function (x, z, o2) {
+      o2 = o2 || {}; var R = o2.r || 2.3, Hh = o2.h || 2.4, g = K.grp(x, 0, z), cut = [], full = [];
+      var shellM = M({ color: 0x5b6168, map: rep2(H.texSteel(), 4, 2), metalness: .65, roughness: .5 });
+      K.cyl(R + .3, R + .4, .5, K.m.conc, 0, .25, 0, 48, g);
+      var sh = new T.Mesh(new T.CylinderGeometry(R, R, Hh, 56, 1, true, K.P0, K.PL), shellM); sh.position.y = .5 + Hh / 2; g.add(sh); cut.push(sh);
+      var shF = K.cyl(R, R, Hh, shellM, 0, .5 + Hh / 2, 0, 56, g); full.push(shF);
+      var lin = new T.Mesh(new T.CylinderGeometry(R - .3, R - .3, Hh - .1, 56, 1, true, K.P0, K.PL), M({ color: 0xffffff, map: rep2(H.texBrick(), 8, 2), roughness: .9, side: T.DoubleSide })); lin.position.y = .55 + Hh / 2; lin.userData.thin = 1; g.add(lin); cut.push(lin);
+      var bot = new T.Mesh(new T.CylinderGeometry(R - .3, R - .3, .35, 56, 1, false, K.P0, K.PL), M({ color: 0x2a2a2c, roughness: .8, map: rep2(H.texConcrete(), 2, 2) })); bot.position.y = .68; g.add(bot); cut.push(bot);
+      var metM = M({ color: o2.metalC || 0xd0d6dc, emissive: o2.metalE || 0xff6a10, emissiveIntensity: 1.1, metalness: .6, roughness: .3 });
+      var metal = new T.Mesh(new T.CylinderGeometry(R - .32, R - .32, .35, 56, 1, false, K.P0, K.PL), metM); metal.position.y = 1.03; g.add(metal); cut.push(metal);
+      var slagM = M({ color: 0xffb050, emissive: 0xff7010, emissiveIntensity: 1.3, roughness: .5 });
+      var slag = new T.Mesh(new T.CylinderGeometry(R - .32, R - .32, .4, 56, 1, false, K.P0, K.PL), slagM); slag.position.y = 1.4; g.add(slag); cut.push(slag);
+      /* шихта кесектері: кесінді беттері мен үстіңгі конус */
+      var lg = new T.DodecahedronGeometry(.09, 0), lm = M({ color: 0xffffff, roughness: .9 }), LP = [], cols = (o2.charge || [[0x9a8a70, .6], [0x2a2826, .3], [0xe8e4dc, .1]]).map(function (c) { return [new T.Color(c[0]).convertSRGBToLinear(), c[1]]; });
+      function pick(r0) { var a = 0; for (var i = 0; i < cols.length; i++) { a += cols[i][1]; if (r0 <= a) return cols[i][0]; } return cols[0][0]; }
+      var ii = 0;
+      [K.P0 + .04, K.P0 + K.PL - .04].forEach(function (ang, side) { for (var y = 1.65; y < .5 + Hh + .2; y += .17) for (var rr = .1; rr < R - .38; rr += .17) { var dip = Math.max(0, .9 - rr) * .9; if (y > .5 + Hh + .2 - dip) continue; LP.push([rr * Math.sin(ang + (side ? -1 : 1) * .03 / Math.max(.3, rr)), y + (rnd(ii) - .5) * .05, rr * Math.cos(ang + (side ? -1 : 1) * .03 / Math.max(.3, rr)), rnd(ii + 7)]); ii++; } });
+      for (var t2 = 0; t2 < 260; t2++) { var ff = Math.sqrt(rnd(t2 * 3.3)) * (R - .4), aa = K.P0 + .08 + rnd(t2 * 1.7) * (K.PL - .16), yy = .5 + Hh + .18 - Math.max(0, .9 - ff) * .9; LP.push([ff * Math.sin(aa), yy, ff * Math.cos(aa), rnd(t2 + 99)]); }
+      var lumps = new T.InstancedMesh(lg, lm, LP.length), m4 = new T.Matrix4(), q4 = new T.Quaternion(), e4 = new T.Euler(), v4 = new T.Vector3(), s4 = new T.Vector3();
+      LP.forEach(function (p, i) { e4.set(p[3] * 6, p[3] * 4, 0); q4.setFromEuler(e4); var sc = .8 + p[3] * .6; s4.set(sc, sc, sc); m4.compose(v4.set(p[0], p[1], p[2]), q4, s4); lumps.setMatrixAt(i, m4); lumps.setColorAt(i, pick(p[3])); });
+      lumps.userData.keep = 1; g.add(lumps); cut.push(lumps);
+      /* жабық күмбез + газ шығатын құбыр */
+      var roofM = M({ color: 0x6a7076, metalness: .6, roughness: .5 });
+      var roof = new T.Mesh(new T.CylinderGeometry(R * .55, R, .7, 56, 1, true), roofM); roof.position.y = .5 + Hh + .35; g.add(roof); full.push(roof);
+      var roofC = new T.Mesh(new T.CylinderGeometry(R * .55, R, .7, 56, 1, true, K.P0, K.PL), roofM); roofC.position.y = .5 + Hh + .35; g.add(roofC); cut.push(roofC);
+      /* электродтар */
+      var elM = M({ color: 0x3a3a3c, roughness: .7, metalness: .3, map: rep2(H.texConcrete(), 1, 3) }), els = [], arcs = [];
+      for (var e = 0; e < 3; e++) {
+        var a = e / 3 * Math.PI * 2 + Math.PI / 2, ex = .85 * Math.sin(a), ez = .85 * Math.cos(a), eg = K.grp(ex, 0, ez, g);
+        var el = K.cyl(.32, .32, 4.6, elM, 0, 2.0 + 2.3, 0, 24, eg); el.position.y = 1.75 + 2.3; els.push(eg);
+        K.cyl(.42, .42, .4, M({ color: 0xc87533, metalness: .9, roughness: .3 }), 0, 4.6, 0, 20, eg);
+        K.cyl(.36, .36, .7, K.m.steel, 0, 5.6, 0, 20, eg);
+        var arc = H.glowSprite(ctx, 0xfff0c0, 1.6, .9); arc.position.y = 1.7; eg.add(arc); arc.userData.keep = 1; arcs.push(arc);
+        var bus = K.pipe([[ex, 4.6, ez], [ex * 2.2, 5.2, ez * 2.2], [ex * 3.6 + (o2.tx || 0), 4.8, ez * 3.6]], .07, M({ color: 0xc87533, metalness: .9, roughness: .3 }), null, g);
+        K.info(el, "Электрод", "Диаметрі үлкен көміртек электрод. Оның ұшынан шихта мен балқыма арқылы күшті ток өтіп, жылу бөледі. Электрод жанып қысқарады — сондықтан біртіндеп төмен жылжытылады.");
+      }
+      var lt = new T.PointLight(0xffa040, 3.5, 6, 1); lt.position.set(0, 1.9, .6); g.add(lt); cut.push(lt);
+      K.vis(arcs, "real xray bp");
+      K.frame(function (dt, t) { arcs.forEach(function (a2, i) { var q = .75 + .25 * Math.sin(t * 17 + i * 2.1) + .15 * Math.sin(t * 41 + i); a2.scale.set(1.6 * q, 1.6 * q, 1); a2.material.opacity = .6 + .3 * q; }); els.forEach(function (eg, i) { eg.position.y = .06 * Math.sin(t * .3 + i * 2); }); lt.intensity = 3 + .8 * Math.sin(t * 9); });
+      /* шихта құбырлары (бункерден) */
+      for (var c = 0; c < 6; c++) { var ca = c / 6 * Math.PI * 2 + .3, cx = 1.6 * Math.sin(ca), cz = 1.6 * Math.cos(ca); K.pipe([[cx, .5 + Hh + .6, cz], [cx * 1.3, 7.2, cz * 1.3]], .09, K.m.steel, "feed", g, .5); }
+      K.cyl(2.6, 2.6, .2, K.m.grate, 0, 6.6, 0, 40, g);
+      [[-2.4, -2.4], [2.4, -2.4], [-2.4, 2.4], [2.4, 2.4]].forEach(function (q) { K.box(.25, 7.2, .25, K.m.blue, q[0], 3.6, q[1], g); });
+      var bins = K.grp(0, 0, 0, g); [[-1.4, -1.4], [1.4, -1.4], [-1.4, 1.4], [1.4, 1.4]].forEach(function (q) { K.cyl(.7, .25, 1.0, K.m.white, q[0], 7.6, q[1], 4, bins).rotation.y = Math.PI / 4; });
+      K.shadow(g);
+      K.info(shF, o2.name || "Кенді-термиялық электр пеші", o2.text || "Шихта (кен, кокс, кварцит) үш электрод арқылы өтетін токпен қыздырылады.");
+      K.info(metal, o2.metalName || "Балқыма", o2.metalText || "");
+      K.info(slag, "Шлак", o2.slagText || "Кальций силикаты (CaSiO₃) — жеңіл, металдың үстінде.");
+      K.info(lumps, "Шихта", o2.chargeText || "Пешке тиелген шикізат кесектері. Электродтардың айналасында балқып, кратер түзеді.");
+      return { g: g, cut: cut, full: full, metal: metal, slag: slag, els: els, R: R, H: Hh };
+    };
     K.cutPair = function (cutObs, fullObs) { VIS.push([[].concat(cutObs), "real bp xray chem"]); VIS.push([[].concat(fullObs), "ext"]); };
     /* ағындар */
     var SCOL = o.scol || {}, PER = o.per || 22, flow = null, fc = null, cc = new T.Color();
