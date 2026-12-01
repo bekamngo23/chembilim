@@ -11,7 +11,9 @@ for m in re.finditer(r'<style[^>]*>(.*?)</style>',s,re.S):
     if len(m.group(1))>20000:css=m;break
 assert css
 open(D+'/app.css','w').write(css.group(1))
-s=s[:css.start()]+'<link rel="stylesheet" href="app.css'+q+'">'+s[css.end():]
+s=s[:css.start()]+s[css.end():]
+# V188: стиль <head> ішінде болуы керек — әйтпесе бет алдымен стильсіз салынып, кейін «секіреді» (CLS)
+h=s.index('</head>');s=s[:h]+'<link rel="stylesheet" href="app.css'+q+'">'+s[h:]
 a=s.index('<script>"use strict";var EPH=window.EPH');b=s.index('</script>',a)+len('</script>')
 open(D+'/app.js','w').write(s[a+len('<script>'):b-len('</script>')])
 s=s[:a]+'<script src="app.js'+q+'"></script>'+s[b:]
