@@ -1,4 +1,4 @@
-/* ===== V187: 3D құралдар бар бөлімдердің ішінде (жаңа бөлім ашылмайды) =====
+/* ===== V187 (V189 жаңартуымен: орбитальдар 3D түсіндірмеде, алынған сахналарға бағыттау): 3D құралдар бар бөлімдердің ішінде (жаңа бөлім ашылмайды) =====
    • Зертхана → Үйрену → «3D молекулалар» (#labs/m3d)
    • Симуляциялар → «PhET симуляциялары» тобы (#sim), Газ заңдары → «3D физика» (#sim/gas, Rapier)
    • Анықтамалық → Орбитальдар (#ref/orb): 3D орбиталь бұлттары (MarchingCubes)
@@ -207,7 +207,7 @@ var ORB=[["1s",1,function(x,y,z,r){return Math.exp(-r);}],["2s",2,function(x,y,z
  ["3s",3,function(x,y,z,r){return (27-18*r+2*r*r)*Math.exp(-r/3);}],["3p<sub>z</sub>",3,function(x,y,z,r){return z*(6-r)*Math.exp(-r/3);}],["3d<sub>z²</sub>",3,function(x,y,z,r){return (3*z*z-r*r)*Math.exp(-r/3);}],["3d<sub>xy</sub>",3,function(x,y,z,r){return x*y*Math.exp(-r/3);}],["3d<sub>x²−y²</sub>",3,function(x,y,z,r){return (x*x-y*y)*Math.exp(-r/3);}]];
 var ORBX={1:6,2:14,3:24};
 function orbSection(){var s=document.createElement("section");s.className="m3-host orb-host";
- s.innerHTML='<h3 class="rf-h2">3D орбитальдар</h3><p class="m3-lead">Сутек атомы орбитальдарының пішіні. Түстер толқындық функцияның таңбасын көрсетеді (көк «+», қызыл «−»). Беттің ішінде электронды табу ықтималдығы — 90 %.</p>'+
+ s.innerHTML='<h2>Нақты орбиталь бұлттары</h2><p class="m3-lead">Жоғарыдағы әңгімені нақты есеппен салыстыр: бұл — сутек атомы орбитальдарының толқындық функциядан есептелген пішіні. Түстер толқындық функцияның таңбасын көрсетеді (көк «+», қызыл «−»). Беттің ішінде электронды табу ықтималдығы — 90 %.</p>'+
  '<div class="pills orb-pills" role="group" aria-label="Орбиталь">'+ORB.map(function(o,i){return '<button type="button" class="pill'+(i===2?" on":"")+'" data-orb="'+i+'" aria-pressed="'+(i===2)+'">'+o[0]+'</button>';}).join("")+'</div>'+
  '<div class="m3-stage orb-st" id="orb-st"><div class="m3-msg">3D жүктелуде…</div><div class="m3-ttl" hidden></div><div class="m3-ov"><button type="button" class="btn" data-cut aria-pressed="false">Ішін көру</button><button type="button" class="btn" data-sp aria-pressed="'+(!RM)+'">Айналу</button></div></div><p class="m3-src" id="orb-note"></p>';
  var st=s.querySelector("#orb-st"),cur=2,api=null;
@@ -395,7 +395,9 @@ function ins(){var m=document.getElementById("main");if(!m)return;var h=(locatio
  if(seg[0]==="sim"&&!seg[1]&&m.querySelector("section.x3g")&&!m.querySelector(".ph-host")){var last=m.querySelectorAll("section.x3g");last=last[last.length-1];last.parentNode.insertBefore(phetSection(),last.nextSibling);}
  if(seg[0]==="sim"&&seg[1]==="gas"&&!m.querySelector(".gs-host")){var sb=m.querySelector("section.sm-box");if(sb)sb.parentNode.insertBefore(gasSection(),sb.nextSibling);}
  if(seg[0]==="explore"&&seg[1]==="nacl"&&!m.querySelector(".cr-host")){var q=m.querySelector("section.lxg")||m.querySelector("details.x3-page-txt");var cs=crystalSection();if(q)q.parentNode.insertBefore(cs,q);else m.appendChild(cs);}
- if(m.querySelector('.pill.on[href="#ref/orb"]')&&!m.querySelector(".orb-host")){var rc=m.querySelector("section.rf-main .rf-cont");if(rc)rc.insertBefore(orbSection(),rc.firstChild);}
+ if(seg[0]==="explore"&&/^(reactor|pur|alch)$/.test(seg[1]||"")){location.replace("#explore");return;}
+ if(seg[0]==="explore"&&seg[1]==="orb"&&!m.querySelector(".orb-host")){var xh=m.querySelector("#x3host");if(xh){var os=orbSection();xh.parentNode.insertBefore(os,xh.nextSibling);}}
+ if(m.querySelector('.pill.on[href="#ref/orb"]')&&!m.querySelector(".orb-link")){var rc=m.querySelector("section.rf-main .rf-cont");if(rc)rc.insertAdjacentHTML("afterbegin",'<a class="kzi-cta orb-link" href="#explore/orb"><b>3D орбитальдар</b><span>s, p, d орбитальдарының есептелген 3D бұлттары — «3D түсіндірме → Атом орбитальдары» бетінде →</span></a>');}
  var fl=m.querySelector(".fl2 svg.burner");if(fl)flame3D(fl.closest(".tool")||m);}
 function boot(){var m=document.getElementById("main");if(!m){setTimeout(boot,400);return;}var t=0;new MutationObserver(function(){clearTimeout(t);t=setTimeout(ins,30);}).observe(m,{childList:true,subtree:true});ins();
  var h=(location.hash||"").replace(/^#/,"").split("/");if(h[0]==="labs"&&h[1]==="m3d"&&typeof route==="function"){try{route(location.hash.slice(1));}catch(e){}}}

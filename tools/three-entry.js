@@ -35,4 +35,22 @@ THREE.SpotLight = class extends T.SpotLight { constructor(c, i, d, a, p, k) { su
 })();
 // 5) PCFSoftShadowMap жойылған — PCFShadowMap қолданамыз (ескертусіз)
 THREE.PCFSoftShadowMap = T.PCFShadowMap;
+// 6) V189: беттен кеткен немесе экраннан тыс сахналарды салмау; беттен кеткенін 30 секундтан кейін жабу
+(function () {
+  const P = T.WebGLRenderer.prototype, base = P.render; let io = null;
+  try { io = new IntersectionObserver(es => { for (const e of es) e.target.__chbVis = e.isIntersecting; }, { rootMargin: '200px' }); } catch (e) {}
+  P.render = function (s, c) {
+    if (this.__chbDead) return;
+    const el = this.domElement, toScreen = this.getRenderTarget() === null;
+    if (el && el.isConnected) {
+      this.__chbConn = 1; this.__chbGone = 0;
+      if (io && !el.__chbObs) { el.__chbObs = 1; io.observe(el); }
+      if (toScreen && el.__chbVis === false) return;
+    } else if (this.__chbConn) {
+      if (++this.__chbGone > 1800) { this.__chbDead = 1; try { if (io) io.unobserve(el); this.dispose(); this.forceContextLoss(); } catch (e) {} }
+      return;
+    }
+    return base.call(this, s, c);
+  };
+})();
 window.THREE = THREE; window.MeshoptDecoder = MeshoptDecoder;
