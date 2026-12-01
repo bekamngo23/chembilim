@@ -16,9 +16,6 @@
     var F = S.free; if (!F) return;
     var T = ctx.T, C = ctx.R.domElement, host = null, tries = 0;
     function findHost() { return (ctx.box && ctx.box.closest && ctx.box.closest(".x3")) || (C.closest && C.closest(".x3")); }
-    function init() {
-    host = findHost(); if (!host) { if (tries++ < 50) setTimeout(init, 20); return; }
-    host.classList.add("x3-free", "x3-proc");
     function cs() { return ctx.cs; }
     function clampTg(v) { v.x = Math.max(F.bx[0], Math.min(F.bx[1], v.x)); v.z = Math.max(F.bz[0], Math.min(F.bz[1], v.z)); v.y = Math.max(F.by[0], Math.min(F.by[1], v.y)); return v; }
     function overview(tween) {
@@ -26,6 +23,9 @@
       if (tween) c.goal = { az: F.az, el: F.el, d: F.d, tg: tg, a0: c.az, e0: c.el, d0: c.d, t0: c.tg.clone(), k: 0, dur: 1.4 };
       else { c.goal = null; c.az = F.az; c.el = F.el; c.d = F.d; c.tg.copy(tg); }
     }
+    function init() {
+    host = findHost(); if (!host) { if (tries++ < 50) setTimeout(init, 20); return; }
+    host.classList.add("x3-free", "x3-proc");
     /* «Ақпарат алу» */
     var bar = host.querySelector(".x3-bar");
     var go = document.createElement("button"); go.type = "button"; go.className = "x3-go";
@@ -35,12 +35,12 @@
     var back = document.createElement("button"); back.type = "button"; back.className = "x3-b x3-txb x3-freeb"; back.textContent = "Еркін қарау"; back.title = "Жазуларсыз, бүкіл қондырғыны айналып қарау";
     var tools = host.querySelector(".x3-tools"); if (tools) tools.insertBefore(back, tools.firstChild);
     back.onclick = function () { host.classList.add("x3-free"); if (ctx.mode) ctx.mode("ext"); setTimeout(function () { overview(true); }, 0); };
-    var hint = host.querySelector(".x3-hint"); if (hint) hint.innerHTML = "Тартып айналдыр · <b>оң батырма / Shift + тарту — жылжыту</b> · дөңгелек — жақындату · затты бас — ақпарат";
+    var hint = host.querySelector(".x3-hint"); if (hint) hint.innerHTML = "Тартып айналдыр · <b>оң батырма / Shift + тарту — жылжыту</b> · дөңгелек — меңзерге қарай жақындау · <b>екі рет басу — сол жерге ұшу</b> · «Ішкі» режимде жақындасаң — жазулар";
     /* «Сырты» режиміне ауысқанда шолу */
     var modes = host.querySelector(".x3-modes");
     if (modes) modes.addEventListener("click", function (e) { var b = e.target.closest("[data-m]"); if (b && b.dataset.m === "ext") setTimeout(function () { overview(true); }, 0); });
     setTimeout(function () { overview(false); }, 0);
-    host.addEventListener("keydown", function (e) { if (e.target.closest && e.target.closest("input,select,textarea")) return; var k = (e.key || "").toLowerCase(), d = 40; if (k === "w" || k === "ц") panBy(0, d); else if (k === "s" || k === "ы") panBy(0, -d); else if (k === "a" || k === "ф") panBy(d, 0); else if (k === "d" || k === "в") panBy(-d, 0); });
+    host.addEventListener("keydown", function (e) { if (e.target.closest && e.target.closest("input,select,textarea")) return; var k = (e.key || "").toLowerCase(), d = 40; if (k === "w" || k === "ц") panBy(0, d); else if (k === "s" || k === "ы") panBy(0, -d); else if (k === "a" || k === "ф") panBy(d, 0); else if (k === "d" || k === "в") panBy(-d, 0); else if (k === "e" || k === "у") { var c = cs(); if (c) { c.goal = null; c.tg.y += .4; clampTg(c.tg); } } else if (k === "q" || k === "й") { var c2 = cs(); if (c2) { c2.goal = null; c2.tg.y -= .4; clampTg(c2.tg); } } });
     }
     init();
     /* жылжыту */
@@ -64,6 +64,45 @@
     });
     function up(e) { delete pts[e.pointerId]; mid = null; if (pan) { pan = null; e.stopImmediatePropagation(); } }
     C.addEventListener("pointerup", up); C.addEventListener("pointercancel", up);
+    /* нүктеге ұшу: затқа екі рет басу / екі рет түрту; дөңгелекпен — меңзер тұрған жерге қарай жақындау */
+    var rc = new T.Raycaster(), v2 = new T.Vector2();
+    function hitAt(x, y) {
+      var b = C.getBoundingClientRect(); v2.set((x - b.left) / b.width * 2 - 1, -((y - b.top) / b.height) * 2 + 1); rc.setFromCamera(v2, ctx.cam);
+      var hs = rc.intersectObjects(ctx.scene.children, true);
+      for (var i = 0; i < hs.length; i++) { var o = hs[i].object; if (o.isMesh && o.visible && !o.userData.keep && !(o.material && o.material.transparent && o.material.opacity < .3)) return hs[i].point; }
+      var g = new T.Vector3(); return rc.ray.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0), 0), g) ? g : null;
+    }
+    function flyTo(p, d) { var c = cs(); if (!c || !p) return; var tg = clampTg(p.clone()); c.goal = { az: c.az, el: c.el, d: Math.max(ctx.S0dmin || 2, d), tg: tg, a0: c.az, e0: c.el, d0: c.d, t0: c.tg.clone(), k: 0, dur: 1.1 }; }
+    C.addEventListener("dblclick", function (e) { flyTo(hitAt(e.clientX, e.clientY), Math.min(cs() ? cs().d : 10, 7)); });
+    var lastTap = 0; C.addEventListener("pointerup", function (e) { if (e.pointerType !== "touch") return; var n = Date.now(); if (n - lastTap < 320) flyTo(hitAt(e.clientX, e.clientY), Math.min(cs() ? cs().d : 10, 7)); lastTap = n; });
+    C.addEventListener("wheel", function (e) {
+      var c = cs(); if (!c || e.deltaY >= 0) return; var p = hitAt(e.clientX, e.clientY); if (!p) return;
+      var f = Math.min(.25, -e.deltaY * .0012); c.tg.lerp(p, f); clampTg(c.tg);
+    }, { passive: true });
+    /* жақындағанда шығатын сызбалық жазулар (S.tags) */
+    var TG = [];
+    (S.tags || []).forEach(function (q) {
+      var cv = document.createElement("canvas"); cv.width = 640; cv.height = 150; var x = cv.getContext("2d");
+      x.fillStyle = "rgba(8,12,18,.82)"; if (x.roundRect) { x.beginPath(); x.roundRect(4, 4, 632, 142, 22); x.fill(); } else x.fillRect(4, 4, 632, 142);
+      x.fillStyle = q.c || "#ffd54a"; x.fillRect(4, 26, 10, 98);
+      x.textBaseline = "middle"; x.fillStyle = "#fff"; x.font = "700 46px system-ui,-apple-system,sans-serif"; x.fillText(q.t, 34, q.u ? 52 : 75, 590);
+      if (q.u) { x.fillStyle = "#cfe0ee"; x.font = "500 34px system-ui,-apple-system,sans-serif"; x.fillText(q.u, 34, 108, 590); }
+      var tx = new T.CanvasTexture(cv); tx.encoding = T.sRGBEncoding; tx.anisotropy = 4;
+      var sp = new T.Sprite(new T.SpriteMaterial({ map: tx, transparent: true, depthTest: false, depthWrite: false, opacity: 0 }));
+      var w = q.w || 2.2; sp.scale.set(w, w * 150 / 640, 1); sp.position.fromArray(q.p); sp.userData.keep = 1; sp.renderOrder = 8; sp.visible = false; ctx.scene.add(sp);
+      TG.push({ s: sp, r: q.r || 14, m: q.m || "real bp xray", w: w });
+    });
+    var cp = new T.Vector3();
+    return {
+      update: function (mode) {
+        var free = host && host.classList.contains("x3-free"); ctx.cam.getWorldPosition(cp);
+        TG.forEach(function (g) {
+          var on = free && g.m.indexOf(mode) >= 0, a = 0;
+          if (on) { var d = cp.distanceTo(g.s.position); a = Math.max(0, Math.min(1, (g.r - d) / 4)); var k = Math.max(.35, Math.min(1, d / 9)); g.s.scale.set(g.w * k, g.w * k * 150 / 640, 1); }
+          g.s.material.opacity += (a - g.s.material.opacity) * .2; g.s.visible = g.s.material.opacity > .02;
+        });
+      }
+    };
   };
 })();
 (function () {
@@ -86,8 +125,27 @@
   var YLD = "жеңіл мұнайда, көлемі бойынша";
 
   X.dist = {
-    q: "Мұнай фракциялары", theme: "warm", bg: ["#3b3029", "#0b0908"], fov: 34, exposure: 1.0, dmin: 4, dmax: 56,
-    mode0: "ext", free: { az: .15, el: .42, d: 38, tg: [0, 3, 0], bx: [-15, 15], bz: [-7, 6], by: [.5, 11] },
+    q: "Мұнай фракциялары", theme: "warm", bg: ["#3b3029", "#0b0908"], fov: 34, exposure: 1.0, dmin: 1.6, dmax: 60,
+    mode0: "ext", free: { az: .15, el: .42, d: 38, tg: [0, 3, 0], bx: [-18, 18], bz: [-9, 8], by: [0, 13] },
+    tags: [
+      { p: [0, Y.top - .35, .2], t: "Колонна басы · 120–130 °C", u: "газ пен жеңіл бензин буы шығады", c: "#8fc8ff", r: 15 },
+      { p: [0, Y.hn, .2], t: "Ауыр бензин · ҚТ 100–180 °C", u: "C₇–C₁₀ · бүйірден алынады", c: "#ffc94a", r: 15 },
+      { p: [0, Y.ke, .2], t: "Керосин · 190–200 °C", u: "≈12-тарелка · C₁₀–C₁₄ · ҚТ 180–250 °C", c: "#ffa040", r: 15 },
+      { p: [0, Y.di, .2], t: "Дизель · 280–300 °C", u: "≈18-тарелка · C₁₄–C₂₀ · ҚТ 250–350 °C", c: "#e0782a", r: 15 },
+      { p: [0, Y.flash, .2], t: "Шикізат кіреді · 340–370 °C", u: "≈27-тарелка · бу ↑ сұйық ↓", c: "#ff6a3a", r: 15 },
+      { p: [0, 1.05, .2], t: "Мазут · 340–350 °C", u: "C₂₀-дан ауыр · ҚТ > 350 °C · су буы беріледі", c: "#b07040", r: 15 },
+      { p: [-13.4, 3.4, -.4], t: "Шикі мұнай", u: "C₁ … C₅₀₊ көмірсутектер қоспасы", c: "#b07a35", r: 16 },
+      { p: [-10.6, 2.6, -.2], t: "Жылу алмастырғыш", u: "мұнай 120–150 °C-қа дейін қызады", c: "#5b9bd5", r: 14 },
+      { p: [-7.9, 2.5, -.2], t: "Электродегидратор", u: "4–10 % су + электр өрісі → тұз кетеді", c: "#4aa8ff", r: 14 },
+      { p: [-5.2, 4.9, -.2], t: "Құбырлы пеш · 340–370 °C", u: "мұнайдың бір бөлігі буға айналады", c: "#ff7a30", r: 15 },
+      { p: [4.9, 8.9, -.4], t: "Ауамен салқындатқыш", u: "бу 120–130 °C → сұйық ≈40–45 °C", c: "#8fc8ff", r: 14 },
+      { p: [5.2, 5.4, 1.6], t: "Флегма сыйымдылығы", u: "газ ↑ · жеңіл бензин · су ↓", c: "#ffe680", r: 13 },
+      { p: [3.9, 6.8, .9], t: "Керосин стриппері", u: "су буы жеңіл бөлігін айдайды", c: "#ffa040", r: 12, w: 1.9 },
+      { p: [3.9, 4.0, .9], t: "Дизель стриппері", u: "тазарған дизель төменнен шығады", c: "#e0782a", r: 12, w: 1.9 },
+      { p: [8.6, 3.9, -4], t: "Газ · C₁–C₄", u: "сұйытылған пропан-бутан", c: "#bfe0ff", r: 15 },
+      { p: [12.9, 3.3, -4], t: "Бензин · Керосин · Дизель", u: "дайын өнім резервуарлары", c: "#ffc94a", r: 16 },
+      { p: [-9.4, 1.6, 4.5], t: "Мазут → вакуумдық айдау", u: "майлау майлары, газойль, битум", c: "#b07040", r: 14 }
+    ],
     kz: '<p>Қазақстанда үш ірі мұнай өңдеу зауыты бар: <b>Атырау</b> (1945 жылдан), <b>Павлодар</b> (1978) және <b>Шымкент</b> (1985). Үшеуі бірге жылына шамамен <b>18 млн тонна</b> мұнай өңдейді. Жаңарту жоспары бойынша Шымкент зауытының қуаты 6-дан 12 млн тоннаға, Павлодардікі 9 млн тоннаға, Атыраудікі 6,7 млн тоннаға дейін артады (ҚР Энергетика министрлігі).</p><p>Шикі мұнай <b>Теңіз, Қашаған, Қарашығанақ</b> кен орындарынан келеді. Әр зауыттың басты қондырғысы — осы атмосфералық айдау (АТ): мұнай алдымен осында фракцияларға бөлінеді.</p>',
     micro: old.micro,
     steps: [
@@ -458,7 +516,7 @@
       }
       var mode = "real";
       function freeOn() { var h = ctx.R.domElement.closest && ctx.R.domElement.closest(".x3"); return h && h.classList.contains("x3-free"); }
-      ctx.v2 = 1; if (window.X3PROC) window.X3PROC(ctx, X.dist);
+      ctx.v2 = 1; ctx.S0dmin = X.dist.dmin; var PROC = window.X3PROC ? window.X3PROC(ctx, X.dist) : null;
       return {
         onMode: function (m) {
           mode = m; front.visible = m === "ext"; lin.visible = m !== "ext";
@@ -469,6 +527,7 @@
           smoke.visible = m === "ext" || m === "real";
         },
         update: function (dt, t, step) {
+          if (PROC) PROC.update(mode);
           /* кезең белгісі (еркін қарау кезінде жоқ) */
           var st2 = freeOn() ? -1 : (step == null ? ctx.step : step);
           if (st2 !== curStep) { curStep = st2; HLs.forEach(function (h, i) { h.g.visible = i === st2; }); var fl3 = st2 >= 0 && HLs[st2] ? HLs[st2].fl : null; setFlowEmph(fl3); }
