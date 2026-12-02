@@ -44,39 +44,43 @@
       else { box(w - .04, h - .08, .05, m.white, cx, y0 + h / 2, zf, g); box(.035, .42, .05, m.chrome, cx + (p === "l" ? w * .38 : -w * .38), y0 + h * .72, zf + .05, g); }
     });
   }
+  /* кең арал-үстел: заттар аймағы x ±4.5, z ±1.75; артында реактив сөресі, оң ұшы қиғаш — раковина */
+  var BX0 = -5.2, BX1 = 5.2, BZF = 2.1, BZB = -2.9;
   function bench(g, m) {
     var B = grp(0, 0, 0, 0, g); B.name = "bench";
-    var top = slab([[-3.4, -1.62], [4.3, -1.62], [5.4, -.8], [5.4, .8], [4.3, 1.62], [-3.4, 1.62]], .1, m.solid, -.1, B); top.userData.top = 1;
-    box(7.0, 2.86, 3.0, m.white2, .15, -1.6, 0, B); box(6.8, .22, 2.8, m.dark, .15, -3.09, 0, B);
-    slab([[3.6, -1.5], [4.25, -1.5], [5.25, -.75], [5.25, .75], [4.25, 1.5], [3.6, 1.5]], 2.86, m.white2, -3.03, B);
-    cabinetRun(B, -3.35, 3.6, 1.52, 2.7, -2.95, m, ["l", "d", "r", "l", "d", "r"]);
-    cabinetRun(grp(0, 0, 0, Math.PI, B), -3.6, 3.35, 1.52, 2.7, -2.95, m, ["l", "d", "r", "l", "d", "r"]);
-    [[4.75, 1.13, -Math.PI / 4.6], [5.27, 0, -Math.PI / 2], [4.75, -1.13, -Math.PI + Math.PI / 4.6]].forEach(function (q) { var d = grp(q[0], 0, q[1], q[2] + Math.PI / 2, B); box(1.15, 2.62, .05, m.white, 0, -1.6, .02, d); box(.035, .42, .05, m.chrome, .4, -.9, .07, d); });
-    [[-3.3, 1.45], [-3.3, -1.45], [4.6, 1.3], [4.6, -1.3], [5.2, 0]].forEach(function (q) { cyl(.05, .05, .2, m.dark, q[0], -3.1, q[1], B, 10); });
+    var top = slab([[BX0, BZB], [BX1, BZB], [BX1 + 1.3, BZB + 1.0], [BX1 + 1.3, BZF - 1.0], [BX1, BZF], [BX0, BZF]], .1, m.solid, -.1, B); top.userData.top = 1;
+    var L = BX1 - BX0, cx = (BX0 + BX1) / 2, D = BZF - BZB, cz = (BZF + BZB) / 2;
+    box(L - .2, 2.86, D - .25, m.white2, cx, -1.6, cz, B); box(L - .4, .22, D - .45, m.dark, cx, -3.09, cz, B);
+    slab([[BX1 - .2, BZB + .12], [BX1, BZB + .12], [BX1 + 1.18, BZB + 1.05], [BX1 + 1.18, BZF - 1.05], [BX1, BZF - .12], [BX1 - .2, BZF - .12]], 2.86, m.white2, -3.03, B);
+    cabinetRun(B, BX0 + .05, BX1, BZF - .08, 2.7, -2.95, m, ["l", "d", "r", "l", "d", "r", "l", "d", "r"]);
+    cabinetRun(grp(0, 0, 2 * cz, Math.PI, B), -BX1, -BX0 - .05, BZF - .08, 2.7, -2.95, m, ["l", "d", "r", "l", "d", "r", "l", "d", "r"]);
+    var ca = Math.atan2(1.0, 1.3);
+    [[BX1 + .65, BZF - .5, -ca], [BX1 + 1.2, cz, -Math.PI / 2], [BX1 + .65, BZB + .5, -Math.PI + ca]].forEach(function (q) { var d = grp(q[0], 0, q[1], q[2] + Math.PI / 2, B); box(1.4, 2.62, .05, m.white, 0, -1.6, .02, d); box(.035, .42, .05, m.chrome, .5, -.9, .07, d); });
+    [[BX0 + .1, BZF - .2], [BX0 + .1, BZB + .2], [BX1 + .9, BZF - .4], [BX1 + .9, BZB + .4], [cx, BZF - .2], [cx, BZB + .2]].forEach(function (q) { cyl(.05, .05, .2, m.dark, q[0], -3.1, q[1], B, 10); });
     /* раковина */
-    var sk = grp(4.45, 0, 0, 0, B);
-    box(1.2, .03, 1.3, m.basin, 0, .01, 0, sk); box(1.0, .5, 1.1, m.basin, 0, -.27, 0, sk);
-    var fau = grp(.75, 0, 0, 0, sk); cyl(.05, .06, .9, m.chrome, 0, .45, 0, fau, 16); var arc = new T.Mesh(new T.TorusGeometry(.3, .045, 12, 28, Math.PI), m.chrome); arc.position.set(-.3, .9, 0); fau.add(arc); cyl(.04, .04, .12, m.chrome, -.6, .84, 0, fau, 12);
-    [-.16, .16].forEach(function (dz) { var v = cyl(.04, .04, .14, M({ color: 0x2e9d57, roughness: .4 }), 0, .55, dz, fau, 12); v.rotation.x = Math.PI / 2; });
-    /* реактив сөресі */
-    var R = grp(0, 0, -.05, 0, B);
-    [-3.2, 0, 3.2].forEach(function (x) {
-      box(.1, 2.9, .6, m.white, x, 1.45, 0, R);
-      [.6, 1.1].forEach(function (y, j) { var sm = M({ color: j ? 0xd23b2b : 0xf4f4f4, roughness: .35 }); box(.02, .26, .2, sm, x + .07, y, .18, R); box(.02, .26, .2, sm, x - .07, y, .18, R); });
+    var sk = grp(BX1 + .45, 0, cz, 0, B);
+    box(1.3, .03, 1.5, m.basin, 0, .01, 0, sk); box(1.1, .55, 1.3, m.basin, 0, -.3, 0, sk);
+    var fau = grp(.6, 0, -.85, -Math.PI / 2, sk); cyl(.05, .06, .9, m.chrome, 0, .45, 0, fau, 16); var arc = new T.Mesh(new T.TorusGeometry(.3, .045, 12, 28, Math.PI), m.chrome); arc.position.set(-.3, .9, 0); fau.add(arc); cyl(.04, .04, .12, m.chrome, -.6, .84, 0, fau, 12);
+    [-.16, .16].forEach(function (dz) { cyl(.04, .04, .14, M({ color: 0x2e9d57, roughness: .4 }), 0, .55, dz, fau, 12).rotation.x = Math.PI / 2; });
+    /* реактив сөресі — үстелдің артқы жиегінде (жұмыс аймағын жаппайды) */
+    var R = grp(0, 0, BZB + .38, 0, B), W = BX1 - BX0 - .3, ups = [BX0 + .2, cx - W / 6, cx + W / 6, BX1 - .2];
+    ups.forEach(function (x) {
+      box(.1, 3.0, .56, m.white, x, 1.5, 0, R);
+      [.55, 1.05].forEach(function (y, j) { var sm = M({ color: j ? 0xd23b2b : 0xf4f4f4, roughness: .35 }); box(.02, .24, .18, sm, x + .06, y, .14, R); box(.02, .24, .18, sm, x - .06, y, .14, R); });
     });
-    [1.55, 2.75].forEach(function (y) { box(6.5, .07, .78, m.white, 0, y, 0, R); box(6.3, .015, .1, m.led, 0, y - .045, .25, R).castShadow = false; });
-    var BOT = [[-2.7, 0, "w"], [-2.35, 0, "a"], [-1.95, 0, "w"], [-1.2, 0, "f"], [-.6, 0, "a"], [.5, 0, "w"], [1.0, 0, "w"], [1.6, 0, "b"], [2.4, 0, "a"], [-2.6, 1, "b"], [-1.7, 1, "w"], [-.9, 1, "a"], [.4, 1, "f"], [1.3, 1, "w"], [2.2, 1, "b"], [2.7, 1, "w"]];
-    BOT.forEach(function (q, j) {
-      var gb = grp(q[0], q[1] ? 2.79 : 1.59, 0, 0, R), k = q[2];
+    [1.65, 2.85].forEach(function (y) { box(W + .1, .07, .56, m.white, cx, y, 0, R); box(W - .2, .015, .08, m.led, cx, y - .045, .18, R).castShadow = false; });
+    var kinds = ["w", "a", "w", "f", "a", "w", "b", "a", "w", "f", "w", "a", "b", "w"];
+    for (var j = 0; j < 22; j++) {
+      var sh = j % 2, xx = BX0 + .5 + (j >> 1) * ((W - .6) / 10) + (sh ? .25 : 0), gb = grp(xx, sh ? 2.89 : 1.69, 0, 0, R), k = kinds[j % kinds.length];
       if (k === "a" || k === "w") { var am = k === "a", h = .34 + (j % 3) * .05; cyl(.09, .1, h, am ? M({ color: 0x6b3e14, roughness: .15 }) : new T.MeshStandardMaterial({ color: C(0xf2f6f8), roughness: .3, transparent: true, opacity: .8 }), 0, h / 2, 0, gb, 16); cyl(.05, .05, .07, M({ color: [0x1d1d1f, 0xb3261e, 0x2f6db5][j % 3] }), 0, h + .035, 0, gb, 12); plane(.15, .12, M({ color: 0xfdfcf7 }), 0, h * .5, .101, 0, 0, gb); }
-      else if (k === "f") { gb.add(new T.Mesh(new T.LatheGeometry([[0, 0], [.15, 0], [.06, .22], [.06, .32]].map(function (a) { return new T.Vector2(a[0], a[1]); }), 20), m.glass)); }
+      else if (k === "f") gb.add(new T.Mesh(new T.LatheGeometry([[0, 0], [.15, 0], [.06, .22], [.06, .32]].map(function (a) { return new T.Vector2(a[0], a[1]); }), 20), m.glass));
       else cyl(.12, .11, .26, m.glass, 0, .13, 0, gb, 20).castShadow = false;
-    });
-    /* кептіргіш тақта */
-    var D = grp(3.75, 1.15, -.1, Math.PI / 2, B);
-    box(1.3, 1.7, .06, m.white, 0, .85, 0, D); box(.06, 1.15, .06, m.alu, 0, -.55, 0, D);
-    for (var r = 0; r < 4; r++) for (var c2 = 0; c2 < 4; c2++) cyl(.018, .018, .42, m.white, -.45 + c2 * .3, .3 + r * .38, .18, D, 8).rotation.x = .9;
-    box(1.3, .05, .3, m.alu, 0, .05, .12, D);
+    }
+    /* кептіргіш тақта — раковина үстінде */
+    var Dr = grp(BX1 + .5, 1.2, BZB + .55, 0, B);
+    box(1.3, 1.7, .06, m.white, 0, .85, 0, Dr); box(.06, 1.2, .06, m.alu, 0, -.55, 0, Dr);
+    for (var r = 0; r < 4; r++) for (var c2 = 0; c2 < 4; c2++) cyl(.018, .018, .42, m.white, -.45 + c2 * .3, .3 + r * .38, .18, Dr, 8).rotation.x = .9;
+    box(1.3, .05, .3, m.alu, 0, .05, .12, Dr);
     return B;
   }
   function stool(g, x, z) { var s = grp(x, FL, z, rn(x + z) * 1.5, g), lm = M({ color: 0xbfc4c8, metalness: .8, roughness: .35 }); box(.85, .1, .85, M({ color: 0xa59c8c, roughness: .7 }), 0, 2.25, 0, s); [[-.33, -.33], [.33, -.33], [-.33, .33], [.33, .33]].forEach(function (q) { var l = box(.06, 2.2, .06, lm, q[0] * 1.15, 1.1, q[1] * 1.15, s); l.rotation.set(q[1] * .12, 0, -q[0] * .12); }); box(.8, .04, .04, lm, 0, .7, .38, s); box(.8, .04, .04, lm, 0, .7, -.38, s); return s; }
@@ -126,7 +130,7 @@
         var I2 = grp(-1.5, 0, -6.2, 0, g); box(8, 2.86, 2.6, m.white2, 0, -1.6, 0, I2); box(8.1, .1, 2.8, m.solid, 0, -.05, 0, I2); cabinetRun(I2, -4, 4, 1.32, 2.7, -2.95, m, ["l", "d", "r", "l", "d", "r", "l"]); [-3.9, 0, 3.9].forEach(function (x) { box(.1, 2.4, .6, m.white, x, 1.2, 0, I2); }); [1.3, 2.3].forEach(function (y) { box(8, .06, .6, m.white, 0, y, 0, I2); box(7.8, .015, .08, m.led, 0, y - .04, .2, I2).castShadow = false; }); for (var b = 0; b < 10; b++) cyl(.08, .09, .3, M({ color: b % 3 ? 0xe4eef2 : 0x7a4a1c, roughness: .2 }), -3.4 + b * .75, 1.48, 0, I2, 12);
         tallCabinet(g, XW - .5, -6, -Math.PI / 2, m, false); tallCabinet(g, XW - .5, -3.7, -Math.PI / 2, m, false);
         var H = grp(XW - .55, FL, 1.2, -Math.PI / 2, g); box(2.8, 3.0, 1.1, m.white, 0, 1.5, 0, H); box(2.8, 2.8, 1.1, m.white, 0, 5.4, -.05, H); box(2.5, 1.9, .9, M({ color: 0xdfe6ea, emissive: 0x2a3a44, emissiveIntensity: .3, roughness: .7 }), 0, 4.0, .02, H); plane(2.5, 1.5, m.glass, 0, 4.3, .56, 0, 0, H).renderOrder = 3; box(2.5, .06, .08, m.alu, 0, 3.55, .58, H); box(2.6, .8, .04, m.white2, 0, 6.3, .56, H); plane(1.0, .24, label(1.0, .24, "Сорғыш шкаф", "#0f5132", "#fff"), 0, 6.3, .59, 0, 0, H);
-        [[-2.2, 2.6], [-.4, 2.7], [1.4, 2.6], [-2.2, -2.7], [.6, -2.7], [-6, -4.2], [-3.5, -4.3], [1.5, -4.2]].forEach(function (q) { stool(g, q[0], q[1]); });
+        [[-3.6, 3.1], [-1.2, 3.2], [1.2, 3.1], [3.6, 3.2], [-6, -4.4], [-3.5, -4.5], [1.5, -4.4]].forEach(function (q) { stool(g, q[0], q[1]); });
       } },
     school: { n: "Мектеп кабинеті", d: "Көрсету үстелі, жасыл тақта, парталар", bg: 0x2e2620, hemi: [0xffe9cf, 0x4a3a2c, .26], key: [0xffe8c8, 1.05], spot: 0xffe6c4, env: .35, exp: .92, mats: { top: "#2c2d30", cab: 0xd8cfbf, cab2: 0xc7bca8 },
       build: function (g, m) {
@@ -165,7 +169,7 @@
       sc.background = C(L.bg); sc.fog = new T.Fog(C(L.bg), 20, 52); sc.environmentIntensity = L.env; EXP = L.exp;
       /* үстелге түсетін жарық шоғы — айналасы күңгірттеу, реакция анық көрінеді (процесс сахналарындағыдай) */
       var sp = new T.SpotLight(C(L.spot), 1.0, 28, .55, .85, 1); sp.position.set(.4, 9, 3.5); sp.target.position.set(.4, 0, -.2); holder.add(sp); holder.add(sp.target);
-      sc.traverse(function (o) { if (o.isHemisphereLight) { o.color = C(L.hemi[0]); o.groundColor = C(L.hemi[1]); o.intensity = L.hemi[2]; } else if (o.isDirectionalLight && o.castShadow) { o.color = C(L.key[0]); o.intensity = L.key[1]; } });
+      sc.traverse(function (o) { if (o.isHemisphereLight) { o.color = C(L.hemi[0]); o.groundColor = C(L.hemi[1]); o.intensity = L.hemi[2]; } else if (o.isDirectionalLight && o.castShadow) { o.color = C(L.key[0]); o.intensity = L.key[1]; var sc2 = o.shadow.camera; sc2.left = -7.5; sc2.right = 8; sc2.top = 4.5; sc2.bottom = -4.5; sc2.far = 24; sc2.updateProjectionMatrix(); } });
       lastK = "#"; window.L3LOC.cur = k; try { localStorage.setItem("l3loc", k); } catch (e) {}
       updUI();
     }
@@ -180,6 +184,84 @@
     setTimeout(ui, 0);
   };
 
+  /* ================= Майнкрафттағыдай таңдау жолағы (9 ұяшық) + «Толық көру» ================= */
+  var TOOLS3 = [["burner", "Спирт шамы", "#ff9f43"], ["stirrer", "Магнитті араластырғыш", "#9aa6ae"], ["balance", "Таразы", "#c9ced3"], ["ph", "pH-метр", "#2b8cf0"], ["titr", "Титрлеу қондырғысы", "#8aa0b4"], ["photo", "Спектрофотометр", "#e58a2b"], ["therm", "Термометр", "#2fa36b"], ["funnel", "Сүзгі воронкасы", "#d9d4c4"], ["litmus", "Лакмус қағазы", "#8e6bbf"], ["unip", "Индикатор қағазы", "#f2c14e"]];
+  function catalog() {
+    var S = [], V = window.L3VES || {}, R = window.L3R || {}, O = window.L3ORDER || [], SOL = window.L3SOL || [], EX = window.L3EXP || [];
+    S.push(["Ыдыстар", ["tube", "beaker", "flask", "rflask", "vflask", "cyl", "evap"].filter(function (t) { return V[t]; }).map(function (t) { return { k: "vessel", id: t, n: V[t].n, s: V[t].cap + " мл-ге дейін", c: "#cfe8f2" }; })]);
+    S.push(["Құралдар", TOOLS3.map(function (t) { return { k: "tool", id: t[0], n: t[1], c: t[2] }; })]);
+    function rg(f) { return O.filter(function (i) { return R[i] && f(R[i], i); }).map(function (i) { var r = R[i]; return { k: "reg", id: i, n: (r.g === "ind" || i === "s_DMG") ? r.n : r.s, s: r.g === "ind" ? "индикатор" : r.n, c: r.col }; }); }
+    S.push(["Реактивтер", rg(function (r) { return r.g === "main" || r.g === "ind"; })]);
+    S.push(["Катиондар", rg(function (r) { return r.g === "cat"; })]);
+    S.push(["Аниондар", rg(function (r) { return r.g === "an"; })]);
+    S.push(["Арнайы реагенттер", rg(function (r) { return r.g === "sp"; })]);
+    S.push(["Элементтер", SOL.map(function (s) { return { k: "sol", id: s.s, n: s.s === "I" ? "I₂" : s.s, s: s.n, c: s.col }; })]);
+    S.push(["Тәжірибелер", EX.map(function (e, i) { return { k: "exp", id: String(i), n: (i + 1) + ". " + e.t, s: e.steps.length + " қадам", c: "#0f766e" }; })]);
+    return S;
+  }
+  function findItem(k, id) { var r = null; catalog().some(function (s) { return s[1].some(function (it) { if (it.k === k && it.id === id) { r = it; return true; } }); }); return r; }
+  function ico(it) {
+    var c = it.c || "#ccc", k = it.k, id = it.id;
+    if (k === "vessel") { var p = { tube: "M17 5v22a5 5 0 0 0 10 0V5", beaker: "M10 7v22a3 3 0 0 0 3 3h18a3 3 0 0 0 3-3V7", flask: "M18 5h8v9l8 16a2 2 0 0 1-2 3H12a2 2 0 0 1-2-3l8-16z", rflask: "M19 5h6v9a10 10 0 1 1-6 0z", vflask: "M20 4h4v14a9 7 0 1 1-4 0z", cyl: "M15 5v25h14V5M12 32h20", evap: "M7 20h30a15 9 0 0 1-30 0z" }[id] || "M10 7v22h24V7"; return '<svg viewBox="0 0 44 40" aria-hidden="true"><path d="' + p + '" fill="rgba(200,230,245,.25)" stroke="#e8f4fa" stroke-width="2" stroke-linejoin="round"/></svg>'; }
+    if (k === "reg") return '<svg viewBox="0 0 44 40" aria-hidden="true"><rect x="18" y="3" width="8" height="5" rx="1" fill="#2b2f33"/><path d="M15 8h14v5c4 2 6 5 6 9v13a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3V22c0-4 2-7 6-9z" fill="rgba(240,246,250,.92)"/><path d="M10 24h24v11a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3z" fill="' + c + '"/></svg>';
+    if (k === "sol") return '<svg viewBox="0 0 44 40" aria-hidden="true"><rect x="10" y="6" width="24" height="5" rx="2" fill="#2b2f33"/><rect x="11" y="11" width="22" height="26" rx="3" fill="rgba(220,235,242,.35)" stroke="#e8f4fa" stroke-width="1.5"/><g fill="' + c + '" stroke="rgba(0,0,0,.25)" stroke-width=".6"><path d="M14 33l4-6 5 3-2 4z"/><path d="M22 34l3-7 6 2-1 5z"/><path d="M17 27l3-5 4 2-1 4z"/></g></svg>';
+    if (k === "exp") return '<svg viewBox="0 0 44 40" aria-hidden="true"><path d="M18 4h8v10l9 17a3 3 0 0 1-3 5H12a3 3 0 0 1-3-5l9-17z" fill="rgba(15,118,110,.35)" stroke="#e8f4fa" stroke-width="2"/><text x="22" y="31" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">' + (+id + 1) + '</text></svg>';
+    return '<svg viewBox="0 0 44 40" aria-hidden="true"><circle cx="22" cy="20" r="14" fill="' + c + '"/><circle cx="22" cy="20" r="14" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="2"/><text x="22" y="25" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">' + E(it.n.slice(0, 2)) + '</text></svg>';
+  }
+  function E(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  var HOT = null, HSEL = 0, ALLB = '<button type="button" class="l3h-all" aria-expanded="false" title="Барлық заттар"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Толық көру</span></button>';
+  function loadHot() { if (HOT) return HOT; try { HOT = JSON.parse(localStorage.getItem("l3hot") || "null"); } catch (e) {} if (!Array.isArray(HOT) || HOT.length !== 9) HOT = [null, null, null, null, null, null, null, null, null]; return HOT; }
+  function saveHot() { try { localStorage.setItem("l3hot", JSON.stringify(HOT)); } catch (e) {} }
+  function useItem(it) {
+    var A = window.L3APP; if (!A || !it) return;
+    try {
+      if (it.k === "exp") { var ex = (window.L3EXP || [])[+it.id]; if (ex && A.startExp) A.startExp(ex); return; }
+      if (it.k === "reg" || it.k === "sol") {
+        var S = A.S, vs = S.items.filter(function (i) { return i.kind === "vessel"; }), ves = (S.sel && S.sel.kind === "vessel") ? S.sel : (S.lastVes && vs.indexOf(S.lastVes) >= 0 ? S.lastVes : (vs.length === 1 ? vs[0] : null));
+        if (!vs.length) { A.toast("Алдымен ыдыс қойыңыз — реактив соған қосылады.", "err"); return; }
+        if (!ves) { A.toast("Қай ыдысқа қосу керек? Үстелдегі ыдысты басып таңдаңыз.", "err"); return; }
+        if (ves.busy) { A.toast("Ыдыс бос емес: алдыңғы әрекет аяқталсын.", "err"); return; }
+        var src = A.spawn(it.k, it.id); if (src) { A.pourFrom(src, ves); S.sel = ves; S.lastVes = ves; A.refresh && A.refresh(); } return;
+      }
+      A.spawn(it.k, it.id);
+    } catch (e) { try { A.toast("Бұл затты қосу мүмкін болмады.", "err"); } catch (x) {} }
+  }
+  function drawHot(bar) {
+    loadHot();
+    bar.innerHTML = ALLB + HOT.map(function (s, i) { var it = s && findItem(s.k, s.id); return '<div class="l3h-s' + (i === HSEL ? " on" : "") + '" data-i="' + i + '"><button type="button" class="l3h-b" data-i="' + i + '" aria-label="' + (i + 1) + '-ұяшық: ' + (it ? E(it.n) + ' — қолдану' : 'бос, зат таңдау') + '" title="' + (it ? E(it.n) + (it.s ? " — " + E(it.s) : "") : "Бос ұяшық — «Толық көру»-ден зат қосыңыз") + '"><span class="l3h-n">' + (i + 1) + '</span>' + (it ? ico(it) + '<span class="l3h-t">' + E(it.n) + '</span>' : '<span class="l3h-plus" aria-hidden="true">+</span>') + '</button>' + (it ? '<button type="button" class="l3h-x" data-x="' + i + '" aria-label="' + (i + 1) + '-ұяшықты босату" title="Босату">×</button>' : '') + '</div>'; }).join("") +
+      '';
+  }
+  function drawInvPanel(pan, q) {
+    q = (q || "").trim().toLowerCase();
+    var h = '<div class="l3i-h"><b>Барлық заттар</b><button type="button" class="l3i-c" aria-label="Жабу">×</button></div><input class="l3i-q" type="search" placeholder="Іздеу: HCl, колба, темір…" aria-label="Зат іздеу" value="' + E(q) + '"><p class="l3i-tip">Затты басыңыз — ' + (HSEL + 1) + '-ұяшыққа қойылады. Ұяшықты басқанда зат үстелге шығады.</p><div class="l3i-sc">';
+    catalog().forEach(function (sec) { var its = sec[1].filter(function (it) { return !q || (it.n + " " + (it.s || "")).toLowerCase().indexOf(q) >= 0; }); if (!its.length) return; h += '<h4>' + sec[0] + '</h4><div class="l3i-g">' + its.map(function (it) { return '<button type="button" class="l3i-it" draggable="true" data-k="' + it.k + '" data-id="' + E(it.id) + '" title="' + E(it.n + (it.s ? " — " + it.s : "")) + '">' + ico(it) + '<span>' + E(it.n) + '</span></button>'; }).join("") + '</div>'; });
+    pan.innerHTML = h + '</div>';
+  }
+  function hotbar(host) {
+    if (host.querySelector(".l3h")) return;
+    var bar = document.createElement("div"); bar.className = "l3h"; bar.setAttribute("role", "toolbar"); bar.setAttribute("aria-label", "Таңдау жолағы: 1–9");
+    var pan = document.createElement("div"); pan.className = "l3i"; pan.hidden = true; pan.setAttribute("role", "dialog"); pan.setAttribute("aria-label", "Барлық заттар");
+    host.appendChild(bar); host.appendChild(pan); drawHot(bar);
+    function fit() { var w = host.clientWidth || 600, hs = Math.max(44, Math.min(58, Math.floor((w - 66) / 10))); bar.style.setProperty("--hs", hs + "px"); bar.classList.toggle("sm", hs < 50); }
+    fit(); try { new ResizeObserver(fit).observe(host); } catch (e) { window.addEventListener("resize", fit); }
+    var root = host.closest(".l3"); if (root) root.classList.add("l3-hot");
+    function openInv(on) { pan.hidden = !on; var b = bar.querySelector(".l3h-all"); if (b) b.setAttribute("aria-expanded", on ? "true" : "false"); if (on) { drawInvPanel(pan); var i = pan.querySelector(".l3i-q"); if (i) i.focus(); } }
+    function put(k, id) { loadHot(); var i = HOT[HSEL] ? HOT.indexOf(null) : HSEL; if (i < 0) i = HSEL; HOT[i] = { k: k, id: id }; HSEL = i; saveHot(); drawHot(bar); var it = findItem(k, id); try { window.L3APP.toast((i + 1) + "-ұяшыққа қойылды: " + (it ? it.n : id), ""); } catch (e) {} }
+    bar.addEventListener("click", function (e) {
+      var x = e.target.closest("[data-x]"); if (x) { HOT[+x.getAttribute("data-x")] = null; saveHot(); drawHot(bar); return; }
+      if (e.target.closest(".l3h-all")) { openInv(pan.hidden); return; }
+      var b = e.target.closest(".l3h-b"); if (!b) return; var i = +b.getAttribute("data-i"); HSEL = i;
+      var s = HOT[i]; if (s) { useItem(findItem(s.k, s.id)); drawHot(bar); } else { drawHot(bar); openInv(true); }
+    });
+    bar.addEventListener("dragover", function (e) { if (e.target.closest(".l3h-s")) e.preventDefault(); });
+    bar.addEventListener("drop", function (e) { var s = e.target.closest(".l3h-s"); if (!s) return; e.preventDefault(); var d = (e.dataTransfer.getData("text/plain") || "").split("|"); if (d.length === 2) { HSEL = +s.getAttribute("data-i"); HOT[HSEL] = null; put(d[0], d[1]); } });
+    pan.addEventListener("click", function (e) { if (e.target.closest(".l3i-c")) { openInv(false); return; } var it = e.target.closest(".l3i-it"); if (it) put(it.getAttribute("data-k"), it.getAttribute("data-id")); });
+    pan.addEventListener("dragstart", function (e) { var it = e.target.closest(".l3i-it"); if (it) e.dataTransfer.setData("text/plain", it.getAttribute("data-k") + "|" + it.getAttribute("data-id")); });
+    pan.addEventListener("input", function (e) { if (e.target.classList.contains("l3i-q")) { var v = e.target.value, pos = e.target.selectionStart; drawInvPanel(pan, v); var i = pan.querySelector(".l3i-q"); i.focus(); try { i.setSelectionRange(pos, pos); } catch (x) {} } });
+    pan.addEventListener("keydown", function (e) { if (e.key === "Escape") { openInv(false); bar.querySelector(".l3h-all").focus(); } });
+    document.addEventListener("keydown", function (e) { if (!host.isConnected) return; if (e.target.closest && e.target.closest("input,textarea,select,[contenteditable]")) return; if (e.key >= "1" && e.key <= "9" && !e.ctrlKey && !e.metaKey && !e.altKey) { var r = host.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return; HSEL = +e.key - 1; var s = HOT[HSEL]; drawHot(bar); if (s) useItem(findItem(s.k, s.id)); } else if ((e.key === "e" || e.key === "у") && !e.ctrlKey) { var r2 = host.getBoundingClientRect(); if (r2.bottom < 0 || r2.top > innerHeight) return; openInv(pan.hidden); } });
+  }
+
   /* локация ауыстыру: «Локация» батырмасы → суретті карталар */
   var ICON = {
     lab: '<svg viewBox="0 0 120 72" aria-hidden="true"><rect width="120" height="72" fill="#e6ede9"/><rect y="52" width="120" height="20" fill="#c3c8cb"/><g fill="#fff" stroke="#c9cfd2"><rect x="8" y="6" width="20" height="10"/><rect x="50" y="6" width="20" height="10"/><rect x="92" y="6" width="20" height="10"/></g><rect x="4" y="22" width="16" height="22" fill="#cfe7f6" stroke="#fff" stroke-width="2"/><rect x="28" y="38" width="64" height="5" fill="#eceeef"/><rect x="30" y="43" width="60" height="14" fill="#e4e8ea"/><rect x="34" y="24" width="2" height="14" fill="#fff"/><rect x="84" y="24" width="2" height="14" fill="#fff"/><rect x="34" y="28" width="52" height="2" fill="#fff"/><rect x="38" y="20" width="4" height="8" fill="#7a4a1c"/><rect x="60" y="20" width="4" height="8" fill="#d9e8ee"/><rect y="18" width="120" height="1.5" fill="#f2c230"/><rect x="98" y="26" width="16" height="30" fill="#f4f5f5" stroke="#d6dadc"/></svg>',
@@ -187,7 +269,7 @@
   };
   function updUI() { var b = document.querySelector(".l3lc-b"); if (b && window.L3LOC.cur) b.querySelector("span").textContent = LOC[window.L3LOC.cur].n; [].forEach.call(document.querySelectorAll(".l3lc-c"), function (c) { c.setAttribute("aria-pressed", c.getAttribute("data-loc") === window.L3LOC.cur ? "true" : "false"); }); }
   function ui() {
-    var cv = document.querySelector("#lbp canvas"); if (!cv) return; var host = cv.parentNode; if (host.querySelector(".l3lc")) { updUI(); return; }
+    var cv = document.querySelector("#lbp canvas"); if (!cv) return; var host = cv.parentNode; if (host.querySelector(".l3lc")) { updUI(); hotbar(host); return; }
     if (getComputedStyle(host).position === "static") host.style.position = "relative";
     var d = document.createElement("div"); d.className = "l3lc";
     d.innerHTML = '<button type="button" class="l3lc-b" aria-expanded="false" aria-haspopup="true" title="Локацияны ауыстыру"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.3-7-11.5A7 7 0 0 1 19 9.5C19 14.7 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span></span></button>' +
@@ -198,8 +280,8 @@
     pan.onclick = function (e) { var c = e.target.closest("[data-loc]"); if (!c) return; open(false); if (c.getAttribute("data-loc") !== window.L3LOC.cur) window.L3LOC.set(c.getAttribute("data-loc")); btn.focus(); };
     d.addEventListener("keydown", function (e) { if (e.key === "Escape") { open(false); btn.focus(); } });
     document.addEventListener("click", function (e) { if (!d.contains(e.target)) open(false); });
-    host.appendChild(d); updUI();
+    host.appendChild(d); updUI(); hotbar(host);
   }
-  try { var st = document.createElement("style"); st.textContent = '.l3lc{position:absolute;left:10px;top:10px;z-index:5}.l3lc-b{display:flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;border:0;border-radius:10px;background:rgba(255,255,255,.92);color:#1b2730;font:inherit;font-size:13px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.15);cursor:pointer}.l3lc-p{position:absolute;left:0;top:44px;width:min(300px,80vw);padding:10px;border-radius:14px;background:#fff;color:#1b2730;box-shadow:0 10px 30px rgba(0,0,0,.22);display:flex;flex-direction:column;gap:8px}.l3lc-p[hidden]{display:none}.l3lc-p>b{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:#6b7b85}.l3lc-c{display:flex;gap:10px;align-items:center;padding:6px;border:2px solid transparent;border-radius:12px;background:#f4f6f7;color:inherit;font:inherit;text-align:left;cursor:pointer}.l3lc-c svg{width:96px;height:58px;border-radius:8px;flex:none}.l3lc-c strong{display:block;font-size:14px}.l3lc-c small{display:block;font-size:12px;color:#5b6b73;margin-top:2px}.l3lc-c[aria-pressed="true"]{border-color:#0f766e;background:#e8f4f2}.l3lc-b:focus-visible,.l3lc-c:focus-visible{outline:3px solid #7fe0ff}.l3-setp label:has(.l3-bgsel){display:none}'; document.head.appendChild(st); } catch (e) {}
+  try { var st = document.createElement("style"); st.textContent = '.l3lc{position:absolute;left:10px;top:10px;z-index:5}.l3lc-b{display:flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;border:0;border-radius:10px;background:rgba(255,255,255,.92);color:#1b2730;font:inherit;font-size:13px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.15);cursor:pointer}.l3lc-p{position:absolute;left:0;top:44px;width:min(300px,80vw);padding:10px;border-radius:14px;background:#fff;color:#1b2730;box-shadow:0 10px 30px rgba(0,0,0,.22);display:flex;flex-direction:column;gap:8px}.l3lc-p[hidden]{display:none}.l3lc-p>b{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:#6b7b85}.l3lc-c{display:flex;gap:10px;align-items:center;padding:6px;border:2px solid transparent;border-radius:12px;background:#f4f6f7;color:inherit;font:inherit;text-align:left;cursor:pointer}.l3lc-c svg{width:96px;height:58px;border-radius:8px;flex:none}.l3lc-c strong{display:block;font-size:14px}.l3lc-c small{display:block;font-size:12px;color:#5b6b73;margin-top:2px}.l3lc-c[aria-pressed="true"]{border-color:#0f766e;background:#e8f4f2}.l3lc-b:focus-visible,.l3lc-c:focus-visible{outline:3px solid #7fe0ff}.l3-setp label:has(.l3-bgsel){display:none}.l3h{position:absolute;left:50%;bottom:58px;transform:translateX(-50%);z-index:5;display:flex;gap:4px;padding:5px;border-radius:12px;background:rgba(18,22,28,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:calc(100% - 16px);overflow-x:auto}.l3h-s{position:relative;flex:none}.l3h-b{position:relative;width:var(--hs,58px);height:var(--hs,58px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px;border:2px solid rgba(255,255,255,.16);border-radius:9px;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03));color:#fff;font:inherit;cursor:pointer}.l3h-b svg{width:34px;height:30px}.l3h-s.on .l3h-b{border-color:#ffd54a;box-shadow:0 0 0 2px rgba(255,213,74,.35) inset}.l3h-n{position:absolute;left:4px;top:2px;font-size:10px;font-weight:700;opacity:.7}.l3h-t{font-size:9.5px;line-height:1.1;max-width:54px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.l3h-plus{font-size:20px;opacity:.35}.l3h-x{position:absolute;right:-4px;top:-4px;width:20px;height:20px;border:0;border-radius:50%;background:#d23b2b;color:#fff;font-size:13px;line-height:1;cursor:pointer;opacity:0}.l3h-s:hover .l3h-x,.l3h-x:focus-visible{opacity:1}.l3h-all{position:sticky;left:0;z-index:1;flex:none;background:rgba(40,36,20,.96)!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:calc(var(--hs,58px) + 12px);height:var(--hs,58px);padding:2px 6px;border:2px solid rgba(255,213,74,.6);border-radius:9px;background:rgba(255,213,74,.14);color:#ffe58a;font:inherit;font-size:11px;font-weight:700;cursor:pointer}.l3h-b:focus-visible,.l3h-all:focus-visible,.l3i-it:focus-visible{outline:3px solid #7fe0ff;outline-offset:1px}.l3i{position:absolute;right:8px;top:8px;bottom:8px;width:min(360px,calc(100% - 16px));z-index:6;display:flex;flex-direction:column;border-radius:14px;background:rgba(20,25,31,.94);color:#eef3f6;box-shadow:0 12px 40px rgba(0,0,0,.45);padding:10px}.l3i[hidden]{display:none}.l3i-h{display:flex;justify-content:space-between;align-items:center}.l3i-c{width:36px;height:36px;border:0;border-radius:9px;background:rgba(255,255,255,.1);color:#fff;font-size:20px;cursor:pointer}.l3i-q{margin:8px 0 4px;min-height:40px;padding:6px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:14px}.l3i-tip{margin:0 0 6px;font-size:12px;opacity:.7}.l3i-sc{overflow:auto;flex:1;padding-right:2px}.l3i h4{margin:10px 0 6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.65}.l3i-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}.l3i-it{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:74px;padding:6px 4px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:rgba(255,255,255,.05);color:inherit;font:inherit;font-size:11.5px;line-height:1.15;text-align:center;cursor:pointer}.l3i-it:hover{background:rgba(255,213,74,.14);border-color:rgba(255,213,74,.5)}.l3i-it svg{width:40px;height:34px}.l3-hot .l3-inv,.l3-hot [data-bar=inv]{display:none!important}.l3h.sm .l3h-t{display:none}.l3h.sm .l3h-b svg{width:26px;height:22px}.l3h.sm .l3h-all span{display:none}.l3h.sm{gap:3px;padding:4px}'; document.head.appendChild(st); } catch (e) {}
   setTimeout(function () { if (window.L3LOC.cur == null && document.querySelector("#lbp canvas") && /^#labs(\/bench)?$/.test(location.hash || "") && typeof window.chbRR === "function") window.chbRR(); }, 0);
 })(0);
