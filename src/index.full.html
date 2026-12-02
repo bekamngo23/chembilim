@@ -11192,12 +11192,11 @@ var h=(location.hash||"").replace(/^#/,"").split("/")[0];if((h==="about"||h==="s
 
   /* ---------- кесте: баспа стилі ---------- */
   try {
-    var css = "#main .pt .el{background:var(--surface,#fff);border:1px solid var(--line,#d9dee2);border-radius:3px;box-shadow:inset 0 -4px 0 hsl(var(--h) 38% 46%);color:var(--ink,#1a2a33);transition:transform .12s ease,box-shadow .12s ease,background-color .12s}" +
-      "#main .pt .el i{font:600 9.5px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink3,#6b7b85);padding:2px 0 0 1px}#main .pt .el b{font-family:var(--f-serif,Georgia,'Times New Roman',serif);font-weight:700;font-size:18px;letter-spacing:-.01em}#main .pt .el small{font:500 9px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink3,#6b7b85);padding-bottom:5px}" +
-      "#main .pt .el:hover{transform:translateY(-1px);background:var(--surface2,#f4f6f7);box-shadow:inset 0 -4px 0 hsl(var(--h) 45% 40%),0 3px 10px rgba(16,34,43,.12);border-color:var(--ink3,#6b7b85)}" +
-      "#main .pt .el.sel{outline:2px solid var(--ink,#1a2a33);outline-offset:1px}" +
-      ".ptl-gh{display:grid;grid-template-columns:repeat(18,minmax(40px,1fr));gap:3px;min-width:790px;margin:2px 0 3px}.ptl-gh span{text-align:center;font:600 10.5px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink3,#6b7b85);border-bottom:1px solid var(--line,#d9dee2);padding-bottom:3px}.ptl-gh span small{display:block;font-size:9px;opacity:.75}" +
-      "@media (prefers-color-scheme:dark){#main .pt .el{box-shadow:inset 0 -4px 0 hsl(var(--h) 40% 55%)}}";
+    var css = "#main .pt .el{background:var(--surface,#fff);border:1px solid var(--line,#dde2e5);border-radius:6px;box-shadow:none;color:var(--ink,#1a2a33);transition:border-color .15s,background-color .15s}" +
+      "#main .pt .el i{font-style:normal;font-size:9.5px;color:var(--ink3,#7a8790);padding:2px 0 0 2px}#main .pt .el b{font-weight:600;font-size:17px;color:var(--ink,#1a2a33)}#main .pt .el small{font-size:9px;color:var(--ink3,#7a8790);padding-bottom:3px}" +
+      "#main .pt .el:hover{background:var(--surface2,#f3f5f6);border-color:var(--pa,#0f766e)}" +
+      "#main .pt .el.sel{outline:2px solid var(--pa,#0f766e);outline-offset:1px}" +
+      ".ptl-gh{display:grid;grid-template-columns:repeat(18,minmax(40px,1fr));gap:3px;min-width:790px;margin:2px 0 4px}.ptl-gh span{text-align:center;font-size:10.5px;font-weight:600;line-height:1.3;color:var(--ink3,#7a8790)}.ptl-gh span small{display:none}";
     var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
     var RN = ["IA", "IIA", "IIIB", "IVB", "VB", "VIB", "VIIB", "VIIIB", "VIIIB", "VIIIB", "IB", "IIB", "IIIA", "IVA", "VA", "VIA", "VIIA", "VIIIA"];
     var addHead = function () { var pt = document.querySelector("#main .pt"); if (!pt || pt.querySelector(".el[data-z]") == null || pt.previousElementSibling && pt.previousElementSibling.classList.contains("ptl-gh")) return; var cs = getComputedStyle(pt); if (cs.display !== "grid" || cs.gridTemplateColumns.split(" ").length !== 18 || pt.querySelectorAll(".el").length < 100) return; var h = document.createElement("div"); h.className = "ptl-gh"; h.setAttribute("aria-hidden", "true"); h.innerHTML = RN.map(function (r, i) { return "<span>" + (i + 1) + "<small>" + r + "</small></span>"; }).join(""); pt.parentNode.insertBefore(h, pt); };
