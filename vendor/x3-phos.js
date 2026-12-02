@@ -99,6 +99,7 @@
       K.pipe([[7.4, 6.0, .3], [8.6, 7.2, -1.6], [8.6, 7.4, -3]], .14, gM, "gas");
       var flare = K.cyl(.15, .2, 7.2, mt.steel, 8.6, 3.6, -3, 12); s.add(flare); var fl = H.glowSprite(ctx, 0xffa040, 1.6, .9); fl.position.set(8.6, 7.6, -3); s.add(fl); K.vis([fl], "ext real");
       K.frame(function (dt, t) { var q = 1 + .2 * Math.sin(t * 9) + .1 * Math.sin(t * 23); fl.scale.set(1.4 * q, 1.8 * q, 1); });
+      K.smoke(8.6, 8.3, -3, { n: 18, op: .35, h: 3.5, size: .8, col: 0xb0aca6 });
       K.info(flare, "CO алауы", "Конденсацияланбаған CO жағылады не отын ретінде пайдаланылады.");
       /* су шашырату тамшылары (конденсаторда) */
       var DN = 140, drp = H.pts(DN, .06, ctx.glow, true); drp.userData.keep = 1; s.add(drp); var DD = []; for (var di = 0; di < DN; di++) DD.push({ k: rnd(di * 2.3), c: di % 2, a: P0 + rnd(di + 4) * PL, r: rnd(di + 9) * .45 });
@@ -128,5 +129,6 @@
   };
   try { (window.X3LIST || []).forEach(function (l) { if (l[0] === "phos") { l[1] = "Сары фосфор"; l[2] = "Фосфорит + кварцит + кокс → P₄"; } }); } catch (e) {}
   X.phos.v2 = 1;
+  if (window.X3INNER) window.X3INNER("phos", { name: "Фосфор пешінің ішінде", steps: [1, 2, 3, 4], c: [-1.5, 2, 0], r: 3.5, by: [0, 10] });
   setTimeout(function () { var c = window.X3CUR; if (c && c.key === "phos" && !c.v2 && c.box && c.box.isConnected && typeof window.chbRR === "function") window.chbRR(); }, 0);
 })();

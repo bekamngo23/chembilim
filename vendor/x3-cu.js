@@ -151,7 +151,9 @@
       K.frame(function (dt, t) { cvb.rotation.x = .18 * Math.sin(t * .2); });
       K.pipe([[2.6, 2.8, 0], [2.6, 4.2, 0], [2.6, 6.8, -3], [1.0, 6.8, -6.5]], .3, K.m.steel, "so2");
       var hood = K.box(1.4, .5, 1.2, K.m.steel, 2.6, 2.8, 0); s.add(hood);
-      K.smoke(2.6, 3.1, 0, { n: 30, op: .18, h: .8, spread: .5, drift: 0, col: 0xf0f0c0, bright: .5 });
+      K.smoke(2.6, 3.1, 0, { n: 16, op: .4, h: 1.1, spread: .5, drift: .1, size: .45, col: 0xe6dfb8 });
+      /* анод пешінің мұржасы */
+      s.add(K.shadow(K.cyl(.14, .16, 1.6, K.m.steel, 6.6, 2.6, -3, 12))); K.smoke(6.6, 3.4, -3, { n: 14, op: .4, h: 2.2, size: .55, spread: .8, drift: .5, col: 0xb8b4ae });
 
       /* ===== 6. Анод пеші және құю дөңгелегі ===== */
       var af = K.grp(5.6, 1.2, -3); var afb = K.cyl(.9, .9, 2.6, shM, 0, 0, 0, 32, af); afb.rotation.z = Math.PI / 2; [-1, 1].forEach(function (x) { K.box(.4, .9, 1.4, K.m.conc, x * 1.0, -.75, 0, af); });
@@ -197,6 +199,8 @@
 
       /* ===== 8. Күкірт қышқылы цехы ===== */
       var ac = K.grp(0, 0, -6.5); K.cyl(1.0, 1.0, 6, M({ color: 0xc9b98a, metalness: .3, roughness: .5 }), 0, 3, 0, 32, ac); K.cyl(.8, .8, 4, M({ color: 0xc9b98a, metalness: .3, roughness: .5 }), 2.4, 2, 0, 32, ac); K.cyl(1.2, 1.2, 1.4, M({ color: 0x9aa0a6, metalness: .4, roughness: .5 }), -2.6, .7, 0, 32, ac);
+      var cst = K.cyl(.28, .34, 8.4, K.m.steel, 3.9, 4.2, -1.2, 16, ac); K.info(cst, "Мұржа", "Күкірт қышқылы цехынан тазартылған газ шығады.");
+      K.smoke(3.9, 8.5, -7.7, { n: 22, op: .4, h: 5, size: 1, col: 0xd6d6d6 });
       K.info(K.shadow(ac), "Күкірт қышқылы цехы", "SO₂ газы тазартылып, катализатормен SO₃-ке тотығады, сосын сіңіріліп H₂SO₄ алынады.");
       /* Рентген */
       var ht = K.heatTex([[0, "#ffffff"], [.4, "#ff3b30"], [1, "#ffb020"]]);
@@ -208,5 +212,6 @@
   };
   try { (window.X3LIST || []).forEach(function (l) { if (l[0] === "cu") { l[1] = "Мыс өндірісі"; l[2] = "Кен → флотация → штейн → катод мыс"; } }); } catch (e) {}
   X.cu.v2 = 1;
+  if (window.X3INNER) window.X3INNER("cu", { name: "Мыс электролизі: ванна", steps: [6, 7, 8], c: [9.5, 1, 0], r: 3, by: [0, 6] });
   setTimeout(function () { var c = window.X3CUR; if (c && c.key === "cu" && !c.v2 && c.box && c.box.isConnected && typeof window.chbRR === "function") window.chbRR(); }, 0);
 })();

@@ -93,7 +93,7 @@
       K.pipe([[FX + 1.2, 3.4, -.6], [FX + 1.6, 5.6, -2], [FX + 3, 5.6, -5]], .22, M({ color: 0x8a8f94, metalness: .5 }), "gas");
       var bag = K.grp(FX + 4, 0, -5); K.box(2.6, 3.2, 1.6, M({ color: 0xa0a8b0, metalness: .5, roughness: .45 }), 0, 3.0, 0, bag); for (var h = 0; h < 4; h++) K.cyl(.35, .1, .7, M({ color: 0xa0a8b0 }), -.95 + h * .63, 1.05, 0, 4, bag); [[-1.2, -.7], [1.2, -.7], [-1.2, .7], [1.2, .7]].forEach(function (q) { K.box(.12, 1.4, .12, mt.blue, q[0], .7, q[1], bag); });
       K.info(K.shadow(bag), "Қапшықты сүзгі", "Газ мата қапшықтардан өтеді — шаң ұсталады.");
-      K.smoke(FX + 5.6, 5.0, -5, { n: 30, op: .1, h: 2.4, bright: .4 });
+      K.smoke(FX + 5.6, 5.0, -5, { n: 22, op: .45, h: 4, size: .95, col: 0xb4b0aa });
       K.worker(function (t) { var u = .5 + .5 * Math.sin(t * .2); return [-8 + u * 18, 0, 4.0]; }, 0xe86a1c);
       K.worker(function (t) { var a = t * .2; return [FX + 2.8 * Math.cos(a), 6.7, 2.8 * Math.sin(a)]; }, 0x2f6db5, { title: "Оператор", text: "Шихтаның берілуін және электродтардың орнын бақылайды." });
       var ht = K.heatTex([[0, "#ffd60a"], [.5, "#ff3b30"], [1, "#ffffff"]]);
@@ -105,5 +105,6 @@
   };
   try { (window.X3LIST || []).forEach(function (l) { if (l[0] === "ferro") { l[1] = "Ферохром"; l[2] = "Хромит + кокс → Fe–Cr қорытпасы"; } }); } catch (e) {}
   X.ferro.v2 = 1;
+  if (window.X3INNER) window.X3INNER("ferro", { name: "Ферохром пешінің ішінде", steps: [1, 2, 3, 4], c: [0, 2, 0], r: 3.5, by: [0, 10] });
   setTimeout(function () { var c = window.X3CUR; if (c && c.key === "ferro" && !c.v2 && c.box && c.box.isConnected && typeof window.chbRR === "function") window.chbRR(); }, 0);
 })();

@@ -143,7 +143,8 @@
       var prec = K.cyl(.7, .6, 1.4, M({ color: 0x8a9aa8, metalness: .4, roughness: .45 }), 15.2, .7, -2.4, 24, plant); var agit = K.grp(15.2, 1.6, -2.4, plant); K.cyl(.03, .03, 1.0, mt.steel, 0, -.4, 0, 8, agit); K.box(.5, .06, .1, mt.dark, 0, -.85, 0, agit); K.spin(agit, "y", 3); K.box(.3, .3, .3, M({ color: 0x3f6fa8 }), 15.2, 1.75, -2.4, plant);
       K.info(prec, "Тұндыру ыдысы", "Элюатқа сутек асқын тотығы (не аммиак) қосылып, уран тұнбаға түседі.");
       var press = K.box(1.6, .8, .6, M({ color: 0x5a6670, metalness: .4 }), 15.4, .45, -.9, plant); for (var pp = 0; pp < 8; pp++) K.box(.06, .7, .55, M({ color: 0xd8c070 }), 14.8 + pp * .16, .5, -.9, plant); K.info(press, "Сүзгі-пресс", "Тұнбаны судан бөледі.");
-      var dryer = K.cyl(.45, .45, 1.6, M({ color: 0x9aa3ab, metalness: .5 }), 13.4, .9, .6, 24, plant); dryer.rotation.z = Math.PI / 2; K.info(dryer, "Кептіргіш", "Тұнба кептіріледі — сары ұнтақ («сары кек») шығады.");
+      var dryer = K.cyl(.45, .45, 1.6, M({ color: 0x9aa3ab, metalness: .5 }), 13.4, .9, .6, 24, plant); dryer.rotation.z = Math.PI / 2; K.cyl(.08, .08, 1.1, mt.steel, 13.9, 1.75, .6, 10, plant); K.smoke(13.9, 2.3, .6, { n: 12, op: .4, h: 1.8, size: .45, spread: .6, drift: .3, col: 0xf0f0f0 });
+      K.info(dryer, "Кептіргіш", "Тұнба кептіріледі — сары ұнтақ («сары кек») шығады.");
       var drums = K.grp(15.4, 0, 1.4); for (var d = 0; d < 6; d++) { var dr = K.cyl(.22, .22, .55, M({ color: 0xf2c418, metalness: .3, roughness: .5 }), (d % 3) * .5, .28 + Math.floor(d / 3) * .58, 0, 20, drums); }
       K.info(drums, "«Сары кек» бөшкелері", "≈80 % U₃O₈ (пероксидті өнім). Конверсия мен байыту зауыттарына жіберіледі.");
       K.shadow(plant);
@@ -169,5 +170,6 @@
   };
   try { (window.X3LIST || []).forEach(function (l) { if (l[0] === "uran") { l[1] = "Уранды жерасты шаймалау"; l[2] = "Ұңғымалар, қышқыл ерітінді, ион алмасу"; } }); } catch (e) {}
   X.uran.v2 = 1;
+  if (window.X3INNER) window.X3INNER("uran", { name: "Жер асты: ұңғымалар мен кен", steps: [0, 1, 2, 3, 4], c: [-1.5, -2.5, 1], r: 4, by: [-6, 4] });
   setTimeout(function () { var c = window.X3CUR; if (c && c.key === "uran" && !c.v2 && c.box && c.box.isConnected && typeof window.chbRR === "function") window.chbRR(); }, 0);
 })();

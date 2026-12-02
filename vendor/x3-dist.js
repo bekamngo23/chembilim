@@ -13,7 +13,7 @@
 (function () {
   if (window.X3PROC) return;
   window.X3PROC = function (ctx, S) {
-    var F = S.free; if (!F) return null;
+    S = ctx.innerS || S; var F = S.free; if (!F) return null; var INN = !!S.inner;
     var T = ctx.T, C = ctx.R.domElement, host = null, tries = 0;
     function findHost() { return (ctx.box && ctx.box.closest && ctx.box.closest(".x3")) || (C.closest && C.closest(".x3")); }
     function cs() { return ctx.cs; }
@@ -25,18 +25,31 @@
     var sch = null, schOn = false, schEls = [], schSvg = null;
     function init() {
       host = findHost(); if (!host) { if (tries++ < 50) setTimeout(init, 20); return; }
-      host.classList.add("x3-free", "x3-proc");
+      host.classList.add("x3-proc"); if (!INN) host.classList.add("x3-free");
       var bar = host.querySelector(".x3-bar");
       var go = document.createElement("button"); go.type = "button"; go.className = "x3-go";
       go.innerHTML = "<span>Ақпарат алу</span><small>" + S.steps.length + " кезең · әр бөлікте не болатыны</small>";
-      if (bar) bar.appendChild(go);
+      if (bar && !INN) bar.appendChild(go);
+      /* екі көрініс: «Технологиялық» (бүкіл қондырғы) · «Негізгі аппарат» (ішінде не болады) */
+      var base = INN ? S.base : ctx.key, ik = base + "_in", XD = window.X3D, qb = host.querySelector(".x3-q");
+      if (XD && XD[ik] && qb) {
+        var vw = document.createElement("div"); vw.className = "x3-vw"; vw.setAttribute("role", "group"); vw.setAttribute("aria-label", "Көрініс");
+        [[base, "Технологиялық", "Бүкіл қондырғы: шикізаттан өнімге дейін"], [ik, XD[ik].short || "Негізгі аппарат", "Негізгі аппараттың ішінде не болатыны"]].forEach(function (o) {
+          var b = document.createElement("button"); b.type = "button"; b.textContent = o[1]; b.title = o[2]; var on = o[0] === (INN ? ik : base); b.setAttribute("aria-pressed", on ? "true" : "false");
+          b.onclick = function () { if (on) return; try { sessionStorage.setItem("x3sw", "1"); } catch (e) {} location.hash = "#explore/" + o[0]; };
+          vw.appendChild(b);
+        });
+        qb.appendChild(vw); qb.classList.add("x3-qv");
+        try { var pk = document.querySelector('.x3-pick a[href="#explore/' + base + '"]'); if (pk && INN) { pk.classList.add("on"); pk.setAttribute("aria-current", "page"); } } catch (e) {}
+      }
+      try { if (sessionStorage.getItem("x3sw")) { sessionStorage.removeItem("x3sw"); setTimeout(function () { var r = host.getBoundingClientRect(); window.scrollTo(0, Math.max(0, r.top + (window.pageYOffset || 0) - 72)); }, 30); } } catch (e) {}
       go.onclick = function () { host.classList.remove("x3-free"); if (ctx.mode) ctx.mode("real"); if (ctx.go) ctx.go(0); };
       var tools = host.querySelector(".x3-tools");
-      var back = document.createElement("button"); back.type = "button"; back.className = "x3-b x3-txb x3-freeb"; back.textContent = "Еркін қарау"; back.title = "Кезеңдерді жасырып, қондырғыны өзің еркін қара";
+      var back = document.createElement("button"); back.type = "button"; back.className = "x3-b x3-txb x3-freeb"; back.innerHTML = '<span class="x3-ic" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg></span><span class="x3-bt">Еркін қарау</span>'; back.setAttribute("aria-label", "Еркін қарау"); back.title = "Кезеңдерді жасырып, қондырғыны өзің еркін қара";
       back.onclick = function () { host.classList.add("x3-free"); };
-      var sb = document.createElement("button"); sb.type = "button"; sb.className = "x3-b x3-txb x3-schb"; sb.textContent = "Сызбалық ақпарат"; sb.setAttribute("aria-pressed", "false"); sb.title = "Әр бөліктің не екенін көрсететін жазулар";
+      var sb = document.createElement("button"); sb.type = "button"; sb.className = "x3-b x3-txb x3-schb"; sb.innerHTML = '<span class="x3-ic" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="18" r="2.2"/><path d="M6.8 16.4 12 9.5h9"/><path d="M14 5.5h7"/></svg></span><span class="x3-bt">Сызбалық ақпарат</span>'; sb.setAttribute("aria-label", "Сызбалық ақпарат"); sb.setAttribute("aria-pressed", "false"); sb.title = "Әр бөліктің не екенін көрсететін жазулар";
       sb.onclick = function () { schOn = !schOn; sb.setAttribute("aria-pressed", schOn); host.classList.toggle("x3-schon", schOn); if (sch) sch.hidden = !schOn; };
-      if (tools) { tools.insertBefore(back, tools.firstChild); tools.insertBefore(sb, tools.firstChild); }
+      if (tools) { if (!INN) tools.insertBefore(back, tools.firstChild); tools.insertBefore(sb, tools.firstChild); }
       var hint = host.querySelector(".x3-hint"); if (hint) hint.innerHTML = "Тартып айналдыр · <b>оң батырма / Shift + тарту — жылжыту</b> · дөңгелек — меңзерге қарай жақындау · <b>екі рет басу — сол жерге ұшу</b>";
       /* сызбалық жазулар қабаты */
       if (S.tags && S.tags.length && ctx.box) {
@@ -45,7 +58,7 @@
         S.tags.forEach(function (q) { var d = document.createElement("div"); d.className = "x3-sc"; d.style.setProperty("--c", q.c || "#ffd54a"); d.innerHTML = "<b>" + q.t + "</b>" + (q.u ? "<small>" + q.u + "</small>" : ""); sch.appendChild(d); schEls.push({ q: q, el: d, v: new T.Vector3().fromArray(q.p) }); });
         ctx.box.appendChild(sch);
       }
-      setTimeout(overview, 0);
+      if (!INN) setTimeout(overview, 0);
       host.addEventListener("keydown", function (e) { if (e.target.closest && e.target.closest("input,select,textarea")) return; var k = (e.key || "").toLowerCase(), d = 40; if (k === "w" || k === "ц") panBy(0, d); else if (k === "s" || k === "ы") panBy(0, -d); else if (k === "a" || k === "ф") panBy(d, 0); else if (k === "d" || k === "в") panBy(-d, 0); else if (k === "e" || k === "у") { var c = cs(); if (c) { c.goal = null; c.tg.y += .4; clampTg(c.tg); } } else if (k === "q" || k === "й") { var c2 = cs(); if (c2) { c2.goal = null; c2.tg.y -= .4; clampTg(c2.tg); } } });
     }
     init();
@@ -112,9 +125,45 @@
 /* X3K — «Процесс» сахналарына ортақ құрылыс жинағы (V195): материалдар, құбыр (ағынымен), жұмысшы, айналатындар,
    түтін, кезең белгілері (белдеу/шеңбер), ағынды ерекшелеу, режимдер бойынша көріну, Рентген температура тегтері. */
 (function () {
+  /* түтін/бу: жұмсақ спрайттар — ұлғайып, жоғары көтеріліп, біртіндеп сейіледі */
+  window.X3SMOKE = function (ctx, x, y, z, opt) {
+    opt = opt || {}; var T = ctx.T, N = Math.min(opt.n || 22, 36), g = new T.Group(), D = [];
+    if (!window.X3SMOKE.tex || window.X3SMOKE.T !== T) {
+      var c = document.createElement("canvas"); c.width = c.height = 128; var q = c.getContext("2d");
+      for (var j = 0; j < 12; j++) { var cx = 64 + Math.sin(j * 2.3) * 16, cy = 64 + Math.cos(j * 1.7) * 16, r = 22 + (j * 13) % 22, gr = q.createRadialGradient(cx, cy, 0, cx, cy, r); gr.addColorStop(0, "rgba(255,255,255,.32)"); gr.addColorStop(1, "rgba(255,255,255,0)"); q.fillStyle = gr; q.fillRect(0, 0, 128, 128); }
+      var t0 = new T.CanvasTexture(c); t0.encoding = T.sRGBEncoding; window.X3SMOKE.tex = t0; window.X3SMOKE.T = T;
+    }
+    var col = new T.Color(opt.col || 0xc9c9c9), sz = opt.size || 1, op = opt.op != null ? opt.op : .5;
+    for (var i = 0; i < N; i++) { var m = new T.SpriteMaterial({ map: window.X3SMOKE.tex, color: col, transparent: true, depthWrite: false, opacity: 0 }); m.rotation = i * 1.3; var sp = new T.Sprite(m); sp.userData.keep = 1; sp.raycast = function () {}; g.add(sp); D.push({ sp: sp, k: i / N, x: Math.sin(i * 12.9898 + x) * .5, z: Math.cos(i * 78.233 + z) * .5, r: (i % 2 ? 1 : -1) * (.1 + (i % 5) * .04) }); }
+    g.userData.keep = 1; g.renderOrder = 3; ctx.scene.add(g);
+    var spread = opt.spread != null ? opt.spread : 1.6, drift = opt.drift != null ? opt.drift : 1.2, h = opt.h || 4, v = opt.v || .07;
+    function update(dt) { if (!g.visible) return; dt = Math.min(dt || 0, .1); for (var i = 0; i < N; i++) { var d = D[i]; d.k += dt * v; if (d.k > 1) d.k -= 1; var k = d.k, e = Math.sqrt(k);
+      d.sp.position.set(x + d.x * (.15 + e * spread) + k * drift, y + k * h, z + d.z * (.15 + e * spread));
+      var sc = sz * (.35 + 2.2 * e); d.sp.scale.set(sc, sc, 1); d.sp.material.rotation += dt * d.r;
+      d.sp.material.opacity = op * (k < .1 ? k / .1 : Math.pow(1 - (k - .1) / .9, 1.3)); } }
+    update(0); return { obj: g, update: update };
+  };
+  /* «Негізгі аппарат» көрінісі: сол модель, бірақ камера мен кезеңдер негізгі аппараттың ішіне арналған */
+  window.X3INNER = function (key, o) {
+    var X = window.X3D, B = X && X[key]; if (!B || X[key + "_in"]) return;
+    var D = {}; for (var k in B) D[k] = B[k];
+    var idx = o.steps, map = {}; idx.forEach(function (si, j) { map[si] = j; });
+    D.inner = 1; D.base = key; D.q = o.name; D.short = o.short || "Негізгі аппарат"; D.mode0 = "real"; D.v2 = 1;
+    D.steps = idx.map(function (si) { return B.steps[si]; });
+    D.labels = (B.labels || []).filter(function (l) { return (l.s || []).some(function (q) { return q in map; }); }).map(function (l) { var c = {}; for (var k2 in l) c[k2] = l[k2]; c.s = l.s.filter(function (q) { return q in map; }).map(function (q) { return map[q]; }); return c; });
+    var C = o.c, R = o.r;
+    D.tags = (B.tags || []).filter(function (t) { var dx = t.p[0] - C[0], dz = t.p[2] - C[2]; return Math.sqrt(dx * dx + dz * dz) < R * 1.6; });
+    var bt = o.by || [B.free.by[0], B.free.by[1]];
+    D.free = { az: B.steps[idx[0]].cam[0], el: B.steps[idx[0]].cam[1], d: B.steps[idx[0]].cam[2], tg: C, bx: [C[0] - R * 2, C[0] + R * 2], bz: [C[2] - R * 2, C[2] + R * 2], by: bt };
+    if (o.dmax) D.dmax = o.dmax;
+    D.build = function (ctx) { ctx.innerS = D; return B.build(ctx); };
+    X[key + "_in"] = D;
+    /* бет «_in» кілтімен тікелей ашылса — модель анықталған соң қайта саламыз */
+    setTimeout(function () { var c = window.X3CUR; if (/^#explore\/\w+_in\b/.test(location.hash) && location.hash.split("/")[1].split(/[?#]/)[0] === key + "_in" && (!c || c.key !== key + "_in") && typeof window.chbRR === "function") window.chbRR(); }, 0);
+  };
   if (window.X3K) return;
   window.X3K = function (ctx, S, o) {
-    o = o || {}; var T = ctx.T, s = ctx.scene, H = window.X3H, M = H.M, rep2 = H.rep2, rnd = H.rnd, cl = H.cl, K = { T: T, s: s, H: H, M: M, rep2: rep2, rnd: rnd, cl: cl };
+    S = ctx.innerS || S; o = o || {}; var T = ctx.T, s = ctx.scene, H = window.X3H, M = H.M, rep2 = H.rep2, rnd = H.rnd, cl = H.cl, K = { T: T, s: s, H: H, M: M, rep2: rep2, rnd: rnd, cl: cl };
     s.environment = H.envMap(ctx.R, o.envTop || 0xb9a48c, o.envBot || 0x1c1612, [[10, 14, 8, 14, 8, 0xfff1dc], [-12, 6, -6, 10, 6, 0x9fb4d8]]);
     s.fog = new T.Fog(o.fogC || 0x16110e, o.fog0 || 34, o.fog1 || 80);
     s.add(new T.HemisphereLight(o.sky || 0xffe2c4, o.gnd || 0x2a2018, o.hemi || .55));
@@ -172,12 +221,7 @@
     var spinners = []; K.spin = function (ob, axis, sp) { spinners.push([ob, axis, sp]); };
     var frames = []; K.frame = function (fn) { frames.push(fn); };
     var VIS = []; K.vis = function (obs, modes) { VIS.push([[].concat(obs), modes]); };
-    K.smoke = function (x, y, z, opt) {
-      opt = opt || {}; var N = opt.n || 70, sm = H.pts(N, opt.size || 1.0, ctx.glow, false); sm.material.opacity = opt.op || .2; sm.userData.keep = 1; s.add(sm); var D = []; for (var i = 0; i < N; i++) D.push({ k: rnd(i * 3.1 + x), x: rnd(i + y) - .5, z: rnd(i + 9 + z) - .5 });
-      var col = new T.Color(opt.col || 0xffffff);
-      frames.push(function (dt) { if (!sm.visible) return; var p = sm.geometry.attributes.position.array, c = sm.geometry.attributes.color.array; for (var i = 0; i < N; i++) { var d = D[i]; d.k += dt * (opt.v || .08); if (d.k > 1) d.k -= 1; p[i * 3] = x + d.x * (.3 + d.k * (opt.spread || 2.2)) + d.k * (opt.drift || 1.6); p[i * 3 + 1] = y + d.k * (opt.h || 5); p[i * 3 + 2] = z + d.z * (.3 + d.k * (opt.spread || 2.2)); var g = (opt.bright || .5) * (1 - d.k); c[i * 3] = col.r * g; c[i * 3 + 1] = col.g * g; c[i * 3 + 2] = col.b * g; } sm.geometry.attributes.position.needsUpdate = true; sm.geometry.attributes.color.needsUpdate = true; });
-      VIS.push([[sm], "ext real"]); return sm;
-    };
+    K.smoke = function (x, y, z, opt) { var o = window.X3SMOKE(ctx, x, y, z, opt); frames.push(o.update); VIS.push([[o.obj], "ext real"]); return o.obj; };
     K.xtag = function (text, pos, col) { var c = document.createElement("canvas"); c.width = 256; c.height = 64; var x = c.getContext("2d"); x.fillStyle = "rgba(10,14,20,.75)"; if (x.roundRect) { x.beginPath(); x.roundRect(4, 8, 248, 48, 24); x.fill(); } else x.fillRect(4, 8, 248, 48); x.fillStyle = col || "#ffd60a"; x.font = "700 30px system-ui,sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(text, 128, 33); var t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; var sp = new T.Sprite(new T.SpriteMaterial({ map: t, transparent: true, depthTest: false })); sp.scale.set(2.2, .55, 1); sp.position.fromArray(pos); sp.userData.keep = 1; sp.renderOrder = 6; sp.visible = false; s.add(sp); VIS.push([[sp], "xray"]); return sp; };
     K.heatTex = function (stops) { var cv = document.createElement("canvas"); cv.width = 4; cv.height = 256; var g = cv.getContext("2d"), gr = g.createLinearGradient(0, 0, 0, 256); stops.forEach(function (q) { gr.addColorStop(q[0], q[1]); }); g.fillStyle = gr; g.fillRect(0, 0, 4, 256); var t = new T.CanvasTexture(cv); t.encoding = T.sRGBEncoding; return t; };
 
@@ -484,7 +528,7 @@
       var fLight = new T.PointLight(0xff7a30, 6, 5, 1); fLight.position.set(0, 1.3, .2); fu.add(fLight);
       info(shadow(fu), "Құбырлы пеш", "Түбіндегі жанарғылардың жалыны пеш қабырғасындағы иілген құбырларды (радиант бөлік) қыздырады. Жоғарыдағы конвекция бөлігінде түтін газының жылуы да пайдаланылады. Мұнай құбыр ішінде 330–370 °C-қа дейін қызады.");
       /* мұржа түтіні */
-      var SMN = 90, smoke = H.pts(SMN, .9, ctx.glow, false); smoke.material.opacity = .22; smoke.material.color = new T.Color(0x8d8a86); smoke.userData.keep = 1; s.add(smoke); var SM = []; for (var sm = 0; sm < SMN; sm++) SM.push({ k: rnd(sm * 3.1), x: rnd(sm) - .5, z: rnd(sm + 9) - .5 });
+      var SMK = window.X3SMOKE(ctx, -5.2, 8.4, -.2, { n: 26, op: .5, h: 5.5, size: 1.1, col: 0xa8a6a2 }), smoke = SMK.obj;
 
       /* ================= 6. Ректификациялық колонна (қалыңдығы бар кесінді) ================= */
       var col = new T.Group(); s.add(col);
@@ -665,7 +709,7 @@
       var xtags = [tag("120–130 °C", Y.top - .2, "#9fc4ff"), tag("190–200 °C", Y.ke, "#ffe27a"), tag("280–300 °C", Y.di, "#ffb070"), tag("340–350 °C", Y.flash - .9, "#ff7a6a")];
 
       /* ---- кезең белгісі: колоннадағы фракция белдеуі және жабдық астындағы жұмсақ шеңбер ---- */
-      var STEPS = X.dist.steps, HLs = [];
+      var STEPS = (ctx.innerS || X.dist).steps, HLs = [];
       STEPS.forEach(function (st, si) {
         var g = new T.Group(); g.visible = false; g.userData.keep = 1; s.add(g); var mats = [];
         (st.band || []).forEach(function (b) {
@@ -710,9 +754,7 @@
           fLight.intensity = 5 + 1.6 * Math.sin(t * 17) + .8 * Math.sin(t * 7.3);
           var bl2 = (Math.sin(t * 3) > .6); beacon.material.emissiveIntensity = bl2 ? 3 : .2; redL.material.emissiveIntensity = bl2 ? .2 : 3;
           /* түтін */
-          var sp3 = smoke.geometry.attributes.position.array, sc3 = smoke.geometry.attributes.color.array;
-          for (var k = 0; k < SMN; k++) { var d = SM[k]; d.k += dt * .09; if (d.k > 1) d.k -= 1; var yy3 = 8.3 + d.k * 5; sp3[k * 3] = -5.2 + d.x * (.3 + d.k * 2.2) + d.k * 1.6; sp3[k * 3 + 1] = yy3; sp3[k * 3 + 2] = -.2 + d.z * (.3 + d.k * 2.2); var gco = .55 * (1 - d.k); sc3[k * 3] = sc3[k * 3 + 1] = sc3[k * 3 + 2] = gco; }
-          smoke.geometry.attributes.position.needsUpdate = true; smoke.geometry.attributes.color.needsUpdate = true;
+          SMK.update(dt);
           /* жұмысшылар */
           workers.forEach(function (w) { w.t += dt * w.v; var p = w.f(w.t), p2 = w.f(w.t + .05), dx = p2[0] - p[0], dz = p2[2] - p[2], mv = Math.hypot(dx, dz) > 1e-4; w.g.position.set(p[0], p[1], p[2]); if (mv) w.g.rotation.y = Math.atan2(dx, dz) - Math.PI / 2; var sw = mv ? Math.sin(w.t * 7) * .55 : 0; w.legs[0].rotation.z = sw; w.legs[1].rotation.z = -sw; w.arms[0].rotation.z = -sw * .7; w.arms[1].rotation.z = sw * .7; });
           /* құбыр ағыны */
@@ -728,6 +770,7 @@
   /* Таңдау тізіміндегі атауы */
   try { (window.X3LIST || []).forEach(function (l) { if (l[0] === "dist") { l[1] = "Мұнай фракциялары"; l[2] = "Атмосфералық айдау: пеш, колонна, стриппинг, өнімдер"; } }); } catch (e) {}
   X.dist.v2 = 1;
+  if (window.X3INNER) window.X3INNER("dist", { name: "Ректификациялық колонна", steps: [4, 5, 7, 8, 9, 10, 11], c: [0.5, 6, 0], r: 4, by: [0, 13] });
   /* бет бұрын (ескі сахнамен) салынып қойған болса — қайта саламыз */
   setTimeout(function () { var c = window.X3CUR; if (c && c.key === "dist" && !c.v2 && c.box && c.box.isConnected && typeof window.chbRR === "function") window.chbRR(); }, 0);
 })();

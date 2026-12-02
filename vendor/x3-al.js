@@ -181,7 +181,7 @@
       var scr = K.grp(14.5, 0, -6);
       K.cyl(1.2, 1.2, 3.6, gasM, 0, 2.6, 0, 32, scr); K.cyl(1.2, .4, 1, gasM, 0, .5, 0, 32, scr); K.cyl(.35, .4, 4, M({ color: 0x8b8580, roughness: .9 }), 1.8, 4.6, 0, 20, scr);
       K.info(K.shadow(scr), "Құрғақ скруббер", "Ванналардан жиналған газдағы фторидтер (HF) глинозем бетіне сіңеді. Сол глинозем кейін ваннаға қайта беріледі — фтор жоғалмайды.");
-      K.smoke(16.3, 6.7, -6, { n: 50, op: .15, h: 4, bright: .4 });
+      K.smoke(16.3, 6.8, -6, { n: 22, op: .45, h: 4.5, size: 1, col: 0xbfbfbf });
 
       /* ================= Анод алмастырғыш кран ================= */
       var crane = K.grp(0, 0, 0);
@@ -226,5 +226,6 @@
   };
   try { (window.X3LIST || []).forEach(function (l) { if (l[0] === "al") { l[1] = "Алюминий электролизі"; l[2] = "Глинозем + криолит → алюминий"; } }); } catch (e) {}
   X.al.v2 = 1;
+  if (window.X3INNER) window.X3INNER("al", { name: "Электролиз ваннасы", steps: [2, 3, 4, 5, 6, 8], c: [-1.8, 1, 0], r: 3, by: [0, 6] });
   setTimeout(function () { var c = window.X3CUR; if (c && c.key === "al" && !c.v2 && c.box && c.box.isConnected && typeof window.chbRR === "function") window.chbRR(); }, 0);
 })();

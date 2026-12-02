@@ -335,7 +335,7 @@
       var DN = 120, drips = H.pts(DN, .1, ctx.glow, true); drips.userData.keep = 1; s.add(drips); var DD = []; for (var di = 0; di < DN; di++) DD.push({ k: rnd(di * 4.1), a: P0 + rnd(di + 2) * PL, r: .3 + rnd(di + 8) * 1.3 });
       var dcA = drips.geometry.attributes.color.array; for (var dq = 0; dq < DN; dq++) { var sl2 = dq % 4 === 0; dcA[dq * 3] = 1; dcA[dq * 3 + 1] = sl2 ? .85 : .62; dcA[dq * 3 + 2] = sl2 ? .45 : .2; } drips.geometry.attributes.color.needsUpdate = true;
       /* мұржа түтіні */
-      var SMN = 70, smoke = H.pts(SMN, 1.1, ctx.glow, false); smoke.material.opacity = .2; smoke.userData.keep = 1; s.add(smoke); var SM = []; for (var sm = 0; sm < SMN; sm++) SM.push({ k: rnd(sm * 3.1), x: rnd(sm) - .5, z: rnd(sm + 9) - .5 });
+      var SMK = window.X3SMOKE(ctx, -12.5, 16.3, 0, { n: 26, op: .5, h: 6, size: 1.3, drift: 1.6, col: 0xa9a7a4 }), smoke = SMK.obj;
       /* Рентген: температура градиенті */
       var gcv = document.createElement("canvas"); gcv.width = 4; gcv.height = 256; var gx = gcv.getContext("2d"), gg = gx.createLinearGradient(0, 0, 0, 256);
       gg.addColorStop(0, "#3d7bff"); gg.addColorStop(.25, "#7ee0b8"); gg.addColorStop(.55, "#ffd60a"); gg.addColorStop(.8, "#ff3b30"); gg.addColorStop(.88, "#ffffff"); gg.addColorStop(1, "#ff7a30"); gx.fillStyle = gg; gx.fillRect(0, 0, 4, 256);
@@ -346,7 +346,7 @@
       var xtags = [tag("≈200 °C", 11.0, "#9fc4ff"), tag("200–700 °C", 9.4, "#7ee0b8"), tag("≈850 °C", 7.7, "#ffe27a"), tag("≤1200 °C", 6.0, "#ffb070"), tag("≤2000 °C", YT, "#ff6a5a"), tag("≈1500 °C", 1.2, "#ffb070")];
 
       /* ---- кезең белгілері ---- */
-      var STEPS = X.domna.steps, HLs = [];
+      var STEPS = (ctx.innerS || X.domna).steps, HLs = [];
       STEPS.forEach(function (st) {
         var g = new T.Group(); g.visible = false; g.userData.keep = 1; s.add(g); var mats = [];
         (st.band || []).forEach(function (b) {
@@ -400,7 +400,7 @@
           /* құбыр ағыны */
           if (flow.visible) { var fp = flow.geometry.attributes.position.array, v3 = new T.Vector3(); for (var l3 = 0; l3 < LINES.length; l3++) { var Ln = LINES[l3]; for (var pk2 = 0; pk2 < PER; pk2++) { var u2 = ((pk2 / PER) + t * .9 / Ln.L) % 1; Ln.c.getPointAt(u2, v3); var jj = (l3 * PER + pk2) * 3; fp[jj] = v3.x; fp[jj + 1] = v3.y; fp[jj + 2] = v3.z; } } flow.geometry.attributes.position.needsUpdate = true; }
           /* түтін */
-          var s3 = smoke.geometry.attributes.position.array, c3 = smoke.geometry.attributes.color.array; for (var k3 = 0; k3 < SMN; k3++) { var dd = SM[k3]; dd.k += dt * .08; if (dd.k > 1) dd.k -= 1; s3[k3 * 3] = -12.5 + dd.x * (.4 + dd.k * 2.4) + dd.k * 2; s3[k3 * 3 + 1] = 16.2 + dd.k * 5; s3[k3 * 3 + 2] = dd.z * (.4 + dd.k * 2.4); var gco = .5 * (1 - dd.k); c3[k3 * 3] = c3[k3 * 3 + 1] = c3[k3 * 3 + 2] = gco; } smoke.geometry.attributes.position.needsUpdate = true; smoke.geometry.attributes.color.needsUpdate = true;
+          SMK.update(dt);
           /* жұмысшылар */
           workers.forEach(function (w) { w.t += dt; var p = w.f(w.t), p2 = w.f(w.t + .05), dx = p2[0] - p[0], dz = p2[2] - p[2], mv = Math.hypot(dx, dz) > 1e-4; w.g.position.set(p[0], p[1], p[2]); if (mv) w.g.rotation.y = Math.atan2(dx, dz) - Math.PI / 2; var sw = mv ? Math.sin(w.t * 7) * .55 : 0; w.legs[0].rotation.z = sw; w.legs[1].rotation.z = -sw; w.arms[0].rotation.z = -sw * .7; w.arms[1].rotation.z = sw * .7; });
         }
@@ -409,5 +409,6 @@
   };
   try { (window.X3LIST || []).forEach(function (l) { if (l[0] === "domna") { l[1] = "Домна пеші"; l[2] = "Кен, кокс, әктас → шойын мен шлак"; } }); } catch (e) {}
   X.domna.v2 = 1;
+  if (window.X3INNER) window.X3INNER("domna", { name: "Домна пешінің ішінде", steps: [1, 3, 4, 5, 6, 7, 8], c: [0, 6, 0], r: 4, by: [0, 16] });
   setTimeout(function () { var c = window.X3CUR; if (c && c.key === "domna" && !c.v2 && c.box && c.box.isConnected && typeof window.chbRR === "function") window.chbRR(); }, 0);
 })();

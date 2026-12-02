@@ -94,7 +94,7 @@
       var wb = K.grp(-5.4, 0, 0); var wbs = K.cyl(.8, .8, 2.6, vesM, 0, 1.3, 0, 32, wb); wbs.rotation.z = Math.PI / 2; var drum = K.cyl(.4, .4, 2.2, M({ color: 0xb0b4b8, metalness: .5 }), 0, 2.8, 0, 24, wb); drum.rotation.z = Math.PI / 2;
       [-.9, .9].forEach(function (x) { K.box(.12, 1.4, .12, mt.dark, x, 2.1, 0, wb); K.box(.4, .6, 1.2, mt.conc, x, .3, 0, wb); });
       K.info(K.shadow(wb), "Қазандық-утилизатор", "Ыстық SO₂ газы құбырлар арасынан өтіп суиды, ал құбырлардағы су буға айналады.");
-      K.smoke(-5.4, 3.3, 0, { n: 24, op: .12, h: 1.4, spread: .6, drift: .3, bright: .6 });
+      K.smoke(-5.4, 3.3, 0, { n: 14, op: .4, h: 1.6, spread: .7, drift: .3, size: .5, col: 0xf2f2f2 });
       K.pipe([[-7.5, 1.5, 0], [-6.7, 1.5, 0]], .25, vesM, "so2");
       K.pipe([[-4.1, 1.3, 0], [-3.4, 1.3, 0], [-3.4, 9.6, 0], [CVX - .6, 9.6, 0], [CVX, CV1 + .2, 0]], .22, vesM, "so2");
       /* ===== 5. Түйіспелі аппарат (кесінді, 4 қабат) ===== */
@@ -133,7 +133,7 @@
       K.pipe([[CVX, CV0 + .2, 1.4], [CVX, .4, 2.0], [7.2, .4, 1.4], [8.6, 1.0, 1.0]], .2, vesM, "so3");
       K.pipe([[8.6, 8.0, 0], [8.6, 8.6, -2.4], [8.6, 9.4, -2.4]], .2, vesM, null);
       var stk = K.cyl(.5, .6, 6, M({ color: 0x8b8580, roughness: .9, map: rep2(H.texConcrete(), 1, 4) }), 8.6, 9, -2.4, 24); s.add(stk); K.info(stk, "Мұржа", "Тазартылған газ шығады — SO₂ өте аз.");
-      K.smoke(8.6, 12.2, -2.4, { n: 40, op: .1, h: 3, bright: .4 });
+      K.smoke(8.6, 12.3, -2.4, { n: 20, op: .35, h: 4.5, size: 1, col: 0xdedede });
       /* ===== 7. Қышқыл айналымы және өнім ===== */
       [[6.9, 2.2], [10.3, 2.2]].forEach(function (q) { var tk = K.cyl(.6, .6, 1.0, M({ color: 0x7a8a9a, metalness: .4 }), q[0], .5, q[1], 24); s.add(tk); K.info(tk, "Қышқыл айналым ыдысы", "Сіңіргіштен аққан қышқыл осында жиналып, суытылып, қайта мұнараға айдалады; шамадан тыс бөлігі өнімге кетеді."); var pmp = K.box(.5, .4, .4, M({ color: 0x3f6fa8 }), q[0] + .9, .2, q[1], s); });
       K.pipe([[10.3, 1.0, 2.2], [10.3, 7.0, 1.2], [8.9, 7.0, .3]], .07, M({ color: 0x8ac8a8 }), "acid", null, .6);
@@ -153,5 +153,6 @@
   };
   try { (window.X3LIST || []).forEach(function (l) { if (l[0] === "sulf") { l[1] = "Күкірт қышқылы"; l[2] = "Түйіспелі әдіс: S → SO₂ → SO₃ → H₂SO₄"; } }); } catch (e) {}
   X.sulf.v2 = 1;
+  if (window.X3INNER) window.X3INNER("sulf", { name: "Түйіспелі аппарат", steps: [4, 5, 6], c: [1.5, 5, 0], r: 3.5, by: [0, 11] });
   setTimeout(function () { var c = window.X3CUR; if (c && c.key === "sulf" && !c.v2 && c.box && c.box.isConnected && typeof window.chbRR === "function") window.chbRR(); }, 0);
 })();

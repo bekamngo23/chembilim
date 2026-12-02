@@ -124,7 +124,7 @@
       K.pipe([[-4, 3.8, -6.4], [-4, 4.2, -6.4], [0, 4.2, -6.4], [0, 2.6, -6.4]], .08, mt.steel, "gas", null, .6);
       var gh = K.grp(0, 0, -6.4); var ghb = new T.Mesh(new T.SphereGeometry(1.3, 32, 16), M({ color: 0xe8e8e4, roughness: .6 })); ghb.position.y = 1.4; ghb.scale.y = .85; gh.add(ghb); K.info(K.shadow(gh), "Газ ұстағыш", "Биогаз жиналады; оны жылу мен электр алуға жағады.");
       K.pipe([[1.2, 1.4, -6.4], [3.2, 1.4, -6.4], [3.2, 3.2, -6.4]], .06, mt.steel, "gas", null, .5);
-      var fl2 = H.glowSprite(ctx, 0xffa040, 1.2, .9); fl2.position.set(3.2, 3.5, -6.4); s.add(fl2); K.vis([fl2], "ext real"); K.frame(function (dt, t) { var q = 1 + .2 * Math.sin(t * 9); fl2.scale.set(q, 1.4 * q, 1); });
+      var fl2 = H.glowSprite(ctx, 0xffa040, 1.2, .9); fl2.position.set(3.2, 3.5, -6.4); s.add(fl2); K.smoke(3.2, 4.1, -6.4, { n: 12, op: .28, h: 2.2, size: .5, spread: .7, drift: .4, col: 0xbdb8b0 }); K.vis([fl2], "ext real"); K.frame(function (dt, t) { var q = 1 + .2 * Math.sin(t * 9); fl2.scale.set(q, 1.4 * q, 1); });
       K.worker(function (t) { var u = .5 + .5 * Math.sin(t * .15); return [-14 + u * 24, 0, 3.4]; }, 0xe86a1c, { title: "Оператор", text: "Станцияны аралап, судың түсін, иісін, оттек мөлшерін тексереді." });
       K.worker(function (t) { return [1.8, 0, -1.2 + .2 * Math.sin(t * .4), 0, 1]; }, 0x2f6db5, { title: "Зертханашы", text: "Аэротенктен сынама алып, оттек пен лай мөлшерін өлшейді." });
       K.worker(function (t) { var a = t * .12; return [6.4 + 3.2 * Math.cos(a), 0, 3.2 * Math.sin(a)]; }, 0xe86a1c);
@@ -138,5 +138,6 @@
   };
   try { (window.X3LIST || []).forEach(function (l) { if (l[0] === "kariz") { l[1] = "Кәріз суын тазарту"; l[2] = "Тор, тұндырғыш, аэротенк, УК, биогаз"; } }); } catch (e) {}
   X.kariz.v2 = 1;
+  if (window.X3INNER) window.X3INNER("kariz", { name: "Аэротенктің ішінде", steps: [4, 5, 6], c: [1, 0.5, 0], r: 4, by: [0, 6] });
   setTimeout(function () { var c = window.X3CUR; if (c && c.key === "kariz" && !c.v2 && c.box && c.box.isConnected && typeof window.chbRR === "function") window.chbRR(); }, 0);
 })();

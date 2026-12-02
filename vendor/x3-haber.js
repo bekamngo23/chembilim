@@ -89,7 +89,7 @@
       K.vis(flames, "real ext");
       K.frame(function (dt, t) { flames.forEach(function (f, i) { var q = .85 + .25 * Math.sin(t * 13 + i * 2); f.scale.set(1, q, 1); f.position.y = .55 + .25 * q; }); });
       var rfL = new T.PointLight(0xff7030, 3, 5, 1); rfL.position.set(0, 2, .3); rf.add(rfL);
-      K.cyl(.35, .4, 4.5, M({ color: 0x8b8580, roughness: .9 }), 1.2, 6.2, -.8, 20, rf); K.smoke(-7.4, 8.5, -.8, { n: 50, op: .16, h: 4 });
+      K.cyl(.35, .4, 4.5, M({ color: 0x8b8580, roughness: .9 }), 1.2, 6.2, -.8, 20, rf); K.smoke(-7.4, 8.6, -.8, { n: 24, op: .45, h: 5.5, size: 1.1, col: 0xc4c4c4 });
       K.info(K.shadow(rf), "Бірінші риформинг пеші", "Ұзын пеште жүздеген катализатор түтігі тұрады, сыртынан газ жанарғылары қыздырады.");
       K.pipe([[-8.6, 4.0, 0], [-8.6, 4.6, 0], [-5.6, 4.6, 0], [-5.6, 4.1, 0]], .16, mt.steel, "syn");
 
@@ -176,5 +176,6 @@
   };
   try { (window.X3LIST || []).forEach(function (l) { if (l[0] === "haber") { l[1] = "Аммиак синтезі"; l[2] = "Габер–Бош: N₂ + 3H₂ ⇌ 2NH₃"; } }); } catch (e) {}
   X.haber.v2 = 1;
+  if (window.X3INNER) window.X3INNER("haber", { name: "Синтез колоннасы", steps: [6, 7, 8, 9], c: [6.5, 4.6, 0], r: 3.5, by: [0, 10] });
   setTimeout(function () { var c = window.X3CUR; if (c && c.key === "haber" && !c.v2 && c.box && c.box.isConnected && typeof window.chbRR === "function") window.chbRR(); }, 0);
 })();

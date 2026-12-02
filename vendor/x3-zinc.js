@@ -81,7 +81,9 @@
       var bl = K.grp(-13.2, 0, -1.6); K.box(.9, .8, .8, M({ color: 0x3f6fa8, metalness: .4 }), 0, .4, 0, bl); K.info(bl, "Ауа үрлеуіш", "Пештің астына ауа айдайды.");
       K.pipe([[-12.8, .5, -1.4], [-11.6, .5, -1.1], [-11.2, .6, -.6]], .1, mt.steel, "air");
       K.pipe([[-11, 4.8, 0], [-11, 7.2, 0], [-11, 7.2, -3], [-11, 3.0, -3]], .25, mt.steel, "so2");
-      var ap = K.grp(-11, 0, -3.6); K.cyl(.7, .7, 3.0, M({ color: 0xc9b98a, metalness: .3 }), 0, 1.5, 0, 24, ap); K.cyl(.5, .5, 2.4, M({ color: 0xc9b98a, metalness: .3 }), 1.4, 1.2, 0, 24, ap); K.info(K.shadow(ap), "Күкірт қышқылы цехы", "Күйдіруден шыққан SO₂ күкірт қышқылына айналады — ол шаймалауға жұмсалады.");
+      var ap = K.grp(-11, 0, -3.6); K.cyl(.7, .7, 3.0, M({ color: 0xc9b98a, metalness: .3 }), 0, 1.5, 0, 24, ap); K.cyl(.5, .5, 2.4, M({ color: 0xc9b98a, metalness: .3 }), 1.4, 1.2, 0, 24, ap); var zst = K.cyl(.22, .26, 6.4, mt.steel, -1.4, 3.2, 0, 14, ap); K.info(zst, "Мұржа", "Күкірт қышқылы цехынан тазартылған газ шығады.");
+      K.smoke(-12.4, 6.5, -3.6, { n: 22, op: .4, h: 4.5, size: .95, col: 0xd6d6d6 });
+      K.info(K.shadow(ap), "Күкірт қышқылы цехы", "Күйдіруден шыққан SO₂ күкірт қышқылына айналады — ол шаймалауға жұмсалады.");
       K.pipe([[-9.5, 1.0, 0], [-8.4, 1.0, 0], [-7.8, 1.6, 0]], .1, mt.steel, "sol", null, .5);
       /* ===== Шаймалау резервуарлары ===== */
       var agits = [];
@@ -144,5 +146,6 @@
   };
   try { (window.X3LIST || []).forEach(function (l) { if (l[0] === "zinc") { l[1] = "Мырыш электролизі"; l[2] = "Күйдіру → шаймалау → тазарту → электролиз"; } }); } catch (e) {}
   X.zinc.v2 = 1;
+  if (window.X3INNER) window.X3INNER("zinc", { name: "Мырыш электролизі: ванна", steps: [5, 6, 7], c: [6, 1, 1], r: 3, by: [0, 6] });
   setTimeout(function () { var c = window.X3CUR; if (c && c.key === "zinc" && !c.v2 && c.box && c.box.isConnected && typeof window.chbRR === "function") window.chbRR(); }, 0);
 })();
