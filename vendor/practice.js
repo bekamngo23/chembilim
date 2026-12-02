@@ -28,6 +28,7 @@
       { h: "#train/fc", i: "card", t: "Флеш-карталар", d: "10 картаны жаттап шық" }
     ].filter(Boolean);
     var h = pageHead("Практика", "Практика", "Білгеніңді бекіт: күн сайын аз-аздан қайталау ең тиімді.");
+    h += '<section class="cc" aria-label="Химиялық калькулятор"></section>';
     h += '<section class="prh-today" aria-labelledby="prh-t"><div class="prh-th"><div><h2 id="prh-t">Бүгінгі жаттығу</h2><p>≈10 минут: қателер, әлсіз тақырып және карталар — бәрі бір жерде.</p></div><div class="prh-st"><span class="prh-fire">' + ic("fire") + '<b>' + st + '</b> күн қатарынан</span><span><b>' + xp + '</b> ұпай</span></div></div>' +
       '<ol class="prh-acts">' + acts.map(function (a, i) { return '<li><a href="' + a.h + '"' + (a.tt ? ' data-tt="' + a.tt + '"' : '') + ' class="prh-a"><span class="prh-n">' + (i + 1) + '</span>' + ic(a.i) + '<span><b>' + E(a.t) + '</b><small>' + E(a.d) + '</small></span></a></li>'; }).join("") + '</ol>' +
       '<a class="prh-go" href="' + acts[0].h + '"' + (acts[0].tt ? ' data-tt="' + acts[0].tt + '"' : '') + '>Бастау →</a></section>';
@@ -40,6 +41,7 @@
       grp("Ойнап үйрен", "Қайталаудың қызықты жолы", [["#play", "game", "Ойындар", "Теңдеу, элементтер, иондар"], ["#missions", "hist", "Тарихи миссиялар", "Ғалымның орнында мәселе шеш"]]) + '</div>';
     h += '<p class="prh-calc">' + ic("calc") + '<span>Калькуляторлар енді <a href="#ref">Анықтамалықта</a> — есептің жауабын тексеру үшін <a href="#calc">ашу</a>.</span></p>';
     main.innerHTML = h;
+    try { var ccs = main.querySelector(".cc"); if (ccs && window.CHEMCALC) window.CHEMCALC(ccs); } catch (e) {}
     [].forEach.call(main.querySelectorAll("[data-tt]"), function (a) { a.addEventListener("click", function () { try { sessionStorage.setItem("chb_tt", a.getAttribute("data-tt")); } catch (e) {} }); });
   };
 
