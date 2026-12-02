@@ -602,16 +602,25 @@
     if (!t || !t.sol) return oRun.apply(this, arguments);
     a = a || {};
     var s = t.sol, done = false, hl = 0, shown = -1;
-    var h = '<div class="tkh"><span class="tkt">' + (window.TKN && TKN[t.t] || "") + "</span>" + (a.tag ? '<span class="tkl l' + t.level + '">' + a.tag + "</span>" : "") + '</div><p class="tkq">' + F(t.q) + "</p>" +
-      '<div class="tkin"><label class="inp"><span>Жауап' + (t.unit ? " (" + t.unit + ")" : "") + '</span><input type="text" inputmode="decimal" id="ra1" autocomplete="off" placeholder="мысалы: 2,87 немесе 1,8e-10"></label><button type="button" class="btn pri" id="rck">' + (a.exam ? "Жауапты сақтау" : "Тексеру") + "</button></div>" +
+    var KB = ["·", "²", "³", "√", "lg", "→", "⇌", "⁺", "⁻", "₂", "₃", "×10^", "≈"], key = "t2d:" + String(t.q).slice(0, 80);
+    var h = '<div class="tkh"><span class="tkt">' + (window.TKN && TKN[t.t] || "") + "</span>" + (a.tag ? '<span class="tkl l' + t.level + '">' + a.tag + "</span>" : "") + "</div>" +
+      '<div class="t2-task"><div class="t2-lb">Есеп</div><p class="tkq">' + F(t.q) + "</p></div>" +
+      '<div class="t2-nb"><div class="t2-nbg"><div class="t2-lb">Берілгені</div><dl>' + (s.given || []).map(function (g) { return "<div><dt>" + F(g[0]) + "</dt><dd>" + F(g[1]) + "</dd></div>"; }).join("") + '</dl><div class="t2-fd"><span>Табу керек</span>' + F(s.find) + "</div></div>" +
+      '<div class="t2-nbs"><div class="t2-lb">Шешуі</div><div class="t2-kb" role="group" aria-label="Белгі қою">' + KB.map(function (k) { return '<button type="button" data-k="' + k + '">' + k + "</button>"; }).join("") + '</div><textarea id="t2w" rows="6" spellcheck="false" aria-label="Шешімді жазатын орын" placeholder="Шешіміңді осында жаз: формула → сан қою → есептеу. Бұл жазба тек өзіңе көрінеді."></textarea>' +
+      '<div class="tkin"><label class="inp"><span>Жауап' + (t.unit ? " (" + t.unit + ")" : "") + '</span><input type="text" inputmode="decimal" id="ra1" autocomplete="off" placeholder="мысалы: 2,87 немесе 1,8e-10"></label><button type="button" class="btn pri" id="rck">' + (a.exam ? "Жауапты сақтау" : "Тексеру") + "</button></div></div></div>" +
       (a.exam ? "" : '<div class="row t2-bar"><button type="button" class="btn" id="rhn">Кеңес <small>0/' + s.hints.length + '</small></button><button type="button" class="btn" id="rst">Қадамдап шешу</button><button type="button" class="btn" id="rsh">Шешуін көру</button></div><div id="t2h"></div>') +
       '<div id="rfb1" aria-live="polite"></div><div class="t2-sol" id="t2s"></div>';
     A.innerHTML = h;
+    var ta = A.querySelector("#t2w");
+    try { ta.value = sessionStorage.getItem(key) || ""; } catch (e) {}
+    function grow() { ta.style.height = "auto"; ta.style.height = Math.max(150, ta.scrollHeight + 2) + "px"; }
+    ta.addEventListener("input", function () { grow(); try { sessionStorage.setItem(key, ta.value); } catch (e) {} }); grow();
+    A.querySelector(".t2-kb").onclick = function (e) { var b = e.target.closest("button"); if (!b) return; var k = b.getAttribute("data-k"), p0 = ta.selectionStart == null ? ta.value.length : ta.selectionStart, p1 = ta.selectionEnd == null ? p0 : ta.selectionEnd; ta.value = ta.value.slice(0, p0) + k + ta.value.slice(p1); ta.focus(); ta.selectionStart = ta.selectionEnd = p0 + k.length; ta.dispatchEvent(new Event("input")); };
     var fb = A.querySelector("#rfb1"), so = A.querySelector("#t2s"), inp = A.querySelector("#ra1");
     function draw(upto) {
       shown = upto;
       var n = s.steps.length, all = upto >= n;
-      so.innerHTML = '<div class="t2-wrap">' + givenH(s) + '<ol class="t2-st">' + s.steps.slice(0, Math.max(0, upto)).map(stepH).join("") + "</ol>" + (all ? tailH(t) : '<div class="row"><button type="button" class="btn pri" id="t2nx">Келесі қадам <small>' + (upto + 1) + "/" + n + '</small></button><button type="button" class="btn" id="t2all">Барлығын көрсету</button></div>') + "</div>";
+      so.innerHTML = '<div class="t2-wrap"><div class="t2-lb">Үлгі шешім</div><p class="t2-idea"><b>Идея.</b> ' + F(s.idea) + '</p><ol class="t2-st">' + s.steps.slice(0, Math.max(0, upto)).map(stepH).join("") + "</ol>" + (all ? tailH(t) : '<div class="row"><button type="button" class="btn pri" id="t2nx">Келесі қадам <small>' + (upto + 1) + "/" + n + '</small></button><button type="button" class="btn" id="t2all">Барлығын көрсету</button></div>') + "</div>";
       var nx = so.querySelector("#t2nx"); if (nx) { nx.onclick = function () { draw(shown + 1); var li = so.querySelectorAll(".t2-li"); if (li.length) li[li.length - 1].scrollIntoView({ block: "nearest", behavior: "smooth" }); }; so.querySelector("#t2all").onclick = function () { draw(n); }; }
       var rst = A.querySelector("#rst"); if (rst) rst.disabled = all;
     }
@@ -644,7 +653,13 @@
       ".t2-h{font-weight:700;margin:3px 0 4px}.t2-fm{font-family:var(--f-serif,Georgia,serif);font-size:16.5px;padding:6px 10px;border-left:3px solid var(--pa,#0f766e);background:var(--pa-soft,rgba(15,118,110,.07));border-radius:0 8px 8px 0;overflow-wrap:anywhere}.t2-cl{margin-top:6px;font-size:15.5px;overflow-wrap:anywhere}.t2-cl b{color:var(--pa,#0f766e)}.t2-w{margin-top:4px;font-size:13.5px;line-height:1.5;color:var(--ink2,#41505a)}" +
       ".t2-ans{display:flex;align-items:baseline;gap:12px;margin:14px 0 6px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--pa,#0f766e)}.t2-ans span{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3,#6b7b85)}.t2-ans b{font-size:20px}.t2-chk{margin:8px 0;line-height:1.55}.t2-mis{margin-top:8px;font-size:14px}.t2-mis ul{margin:6px 0 0;padding-left:20px;line-height:1.55}" +
       ".t2-diag{margin-top:8px;padding:10px 14px;border-radius:12px;border:1px solid #e7b36a;background:#fff6e8;color:#5c3b0b;line-height:1.5}" +
-      "@media (prefers-color-scheme:dark){.t2-diag{background:#3a2a12;color:#f5ddb4;border-color:#8a6524}}" +
+      ".t2-lb{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3,#6b7b85);margin-bottom:6px}.t2-task{margin:6px 0 14px}.t2-task .tkq{margin:0;font-size:17px;line-height:1.65}" +
+      ".t2-nb{display:grid;grid-template-columns:minmax(200px,260px) 1fr;border:1px solid var(--line,#dfe4e7);border-radius:16px;overflow:hidden;background:var(--surface,#fff)}.t2-nbg{padding:14px 16px;border-right:2px solid var(--pa,#0f766e);background:var(--surface2,rgba(127,127,127,.05))}.t2-nbg dl{margin:0;display:grid;gap:7px}.t2-nbg dl div{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;line-height:1.4}.t2-nbg dt{font-weight:700}.t2-nbg dt::after{content:' ='}.t2-nbg dd{margin:0;overflow-wrap:anywhere}.t2-fd{margin-top:12px;padding-top:10px;border-top:1px solid var(--line,#dfe4e7)}.t2-fd span{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--pa,#0f766e);margin-bottom:3px}" +
+      ".t2-nbs{padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}.t2-kb{display:flex;flex-wrap:wrap;gap:4px}.t2-kb button{min-width:36px;height:32px;padding:0 8px;border:1px solid var(--line,#dfe4e7);border-radius:8px;background:var(--surface,#fff);color:inherit;font:inherit;font-size:14px;cursor:pointer}.t2-kb button:hover{border-color:var(--pa,#0f766e);color:var(--pa,#0f766e)}" +
+      ".t2-nbs textarea{width:100%;box-sizing:border-box;min-height:150px;resize:vertical;padding:4px 12px;border:1px solid var(--line,#dfe4e7);border-radius:10px;font:16px/28px var(--f-serif,Georgia,serif);color:inherit;background-color:var(--surface,#fff);background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 27px,var(--line,#e3e7ea) 27px,var(--line,#e3e7ea) 28px);background-attachment:local;background-position:0 4px}.t2-nbs textarea:focus{outline:2px solid var(--pa,#0f766e);outline-offset:1px}.t2-nbs .tkin{margin:0}" +
+      "@media (max-width:700px){.t2-nb{grid-template-columns:1fr}.t2-nbg{border-right:0;border-bottom:2px solid var(--pa,#0f766e)}}" +
+      
+"@media (prefers-color-scheme:dark){.t2-diag{background:#3a2a12;color:#f5ddb4;border-color:#8a6524}}" +
       "@media (max-width:600px){.t2-wrap{padding:12px}.t2-fm{font-size:15px}.t2-g dl{grid-template-columns:1fr}}@media (prefers-reduced-motion:reduce){.t2-li{animation:none}}";
     var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
   } catch (e) {}

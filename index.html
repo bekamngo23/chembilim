@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ChemBilim">
-<style>/* V188: сайт ашылғанша төменгі блоктарды жасыру — бет секірмейді (CLS) */body:not(:has(#main)) .chb-fb,body:not(:has(#main)) .chb-copy{display:none}</style><link rel="stylesheet" href="app.css?v=2026120302181"></head><body><noscript><div style="max-width:760px;margin:24px auto;padding:0 16px;font:17px/1.6 sans-serif"><h1>chembilim — қазақ тіліндегі интерактивті химия</h1><p>Сабақтар, 3D түсіндірмелер, виртуалды зертхана, сапалық реакциялар анықтамалығы, есептер мен тесттер. Интерактив бөліктер JavaScript қосулы кезде ашылады.</p><p><a href="learn/index.html">Барлық сабақтардың мәтіндік нұсқасы</a> · <a href="learn/reactions.html">Сапалық реакциялар</a> · <a href="learn/glossary.html">Терминдер сөздігі</a></p></div></noscript><title>ChemBilim</title>
+<style>/* V188: сайт ашылғанша төменгі блоктарды жасыру — бет секірмейді (CLS) */body:not(:has(#main)) .chb-fb,body:not(:has(#main)) .chb-copy{display:none}</style><link rel="stylesheet" href="app.css?v=2026120302464"></head><body><noscript><div style="max-width:760px;margin:24px auto;padding:0 16px;font:17px/1.6 sans-serif"><h1>chembilim — қазақ тіліндегі интерактивті химия</h1><p>Сабақтар, 3D түсіндірмелер, виртуалды зертхана, сапалық реакциялар анықтамалығы, есептер мен тесттер. Интерактив бөліктер JavaScript қосулы кезде ашылады.</p><p><a href="learn/index.html">Барлық сабақтардың мәтіндік нұсқасы</a> · <a href="learn/reactions.html">Сапалық реакциялар</a> · <a href="learn/glossary.html">Терминдер сөздігі</a></p></div></noscript><title>ChemBilim</title>
 <link rel="icon" type="image/png" href="img/c3371644534723.png">
 <meta name="author" content="Uazkhanov Beksultan">
 <meta name="copyright" content="© 2026 Uazkhanov Beksultan. All rights reserved.">
@@ -25,7 +25,7 @@ var VID={chem:"img/6a7eb32f1ed566.mp4",chemP:"img/d66402d666f9f2.png",mach:"img/
 <div class="chb-fb"><b>Сайтты бірге жақсартайық!</b><span>Не ұнады, не жетіспейді? 3 минуттық сауалнамаға жауап беріңіз.</span><a href="https://docs.google.com/forms/d/e/1FAIpQLScVq45pWZ3y6Bqnei0GzQh9sJPkVVzdJ4TQHjbfVKMyrE5fEQ/viewform" target="_blank" rel="noopener" class="btn pri">💬 Ұсыныс беру</a></div>
 <div class="chb-copy">© 2026 Uazkhanov Beksultan · chembilim. Барлық құқықтар қорғалған. Материалдарды автордың жазбаша рұқсатынсыз көшіруге, өзгертуге және таратуға тыйым салынады.</div>
 <script>(function(){var done=false,U="three-bc19a884e4.js";function run(t){if(done)return;done=true;(0,eval)(t);}function sync(){if(done)return;var x=new XMLHttpRequest();x.open("GET",U,false);x.send();run(x.responseText);}["THREE","MeshoptDecoder"].forEach(function(k){Object.defineProperty(window,k,{configurable:true,get:function(){delete window[k];sync();return window[k];},set:function(v){Object.defineProperty(window,k,{value:v,writable:true,configurable:true,enumerable:true});}});});function lazy(){if(done)return;fetch(U).then(function(r){return r.text();}).then(function(t){setTimeout(function(){run(t);},0);}).catch(function(){});}if(document.readyState==="complete")setTimeout(lazy,2500);else addEventListener("load",function(){setTimeout(lazy,2500);});})();</script>
-<script src="app.js?v=2026120302181"></script>
+<script src="app.js?v=2026120302464"></script>
 <style>
 .pwa-bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:99999;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:#0f2533;color:#fff;box-shadow:0 12px 40px rgba(0,0,0,.35);font:500 14px/1.35 system-ui,-apple-system,sans-serif;max-width:520px;margin:0 auto;animation:pwaIn .35s ease}
 .pwa-bar img{width:40px;height:40px;border-radius:10px;flex:0 0 40px}.pwa-bar b{display:block;font-size:15px}.pwa-bar small{opacity:.75}
@@ -1778,6 +1778,23 @@ var h=(location.hash||"").replace(/^#/,"").split("/")[0];if((h==="about"||h==="s
     var fm = shaderMat(FS, 0xffb547), fl = add(g, new T.PlaneGeometry(.17, .3).translate(0, .15, 0), fm, 0, .488); fl.castShadow = false; fl.visible = false; fl.userData.noPick = 1; fl.renderOrder = 6; billboard(fl);
     var hm = shaderMat(FSH, 0xffb547), ha = add(g, new T.PlaneGeometry(.5, .56).translate(0, .24, 0), hm, 0, .44); ha.castShadow = false; ha.visible = false; ha.userData.noPick = 1; ha.renderOrder = 5; billboard(ha);
     var lt = new T.PointLight(0xffa040, 0, 2.6); lt.position.y = .62; g.add(lt);
+    /* жалын сынағы: банканың орнына нихром сым ілмегі */
+    var loop = new T.Group(), wireM = mat("#b9b4ab", .9, .35), dir = new T.Vector3(.62, .3, .5).normalize(), L = .5;
+    var wire = new T.Mesh(new T.CylinderGeometry(.004, .004, L, 6), wireM); wire.position.copy(dir.clone().multiplyScalar(L / 2)); wire.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), dir); loop.add(wire);
+    var hd = new T.Mesh(new T.CylinderGeometry(.018, .02, .34, 12), mat("#7a4a2a", 0, .7)); hd.position.copy(dir.clone().multiplyScalar(L + .16)); hd.quaternion.copy(wire.quaternion); loop.add(hd);
+    var ring2 = new T.Mesh(new T.TorusGeometry(.026, .004, 6, 20), wireM); ring2.rotation.y = Math.atan2(dir.x, dir.z); loop.add(ring2);
+    var beadM = mat("#cccccc", .2, .6), bead = new T.Mesh(new T.SphereGeometry(.02, 12, 10), beadM); bead.scale.set(1, .7, 1); loop.add(bead);
+    loop.position.set(0, .6, 0); loop.visible = false; g.add(loop);
+    var hidden = null, prb = new T.Mesh(new T.BoxGeometry(.01, .01, .01), new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false, transparent: true, opacity: 0 })); prb.frustumCulled = false; prb.userData.noPick = 1; g.add(prb);
+    prb.onBeforeRender = function () {
+      var A = window.L3APP, act = null; if (!A || !A.S) return;
+      var me = A.S.items.filter(function (i) { return i.g === g; })[0]; if (!me) return;
+      A.S.items.forEach(function (i) { if (i.kind === "sol" && i.busy && i.sol) { var dx = i.g.position.x - g.position.x, dz = i.g.position.z - g.position.z; if (dx * dx + dz * dz < 1.2 && i.g.position.y > g.position.y + .25) act = i; } });
+      function show(it, v) { it.g.children.forEach(function (c) { c.visible = v; }); }
+      if (act) { if (hidden !== act) { if (hidden) show(hidden, true); hidden = act; var so = (L3SOL || []).filter(function (x) { return x.s === act.sol.s; })[0]; if (so) beadM.color.copy(l3c(so.col)); } show(act, false); loop.visible = true; }
+      else { if (hidden) { show(hidden, true); hidden = null; } loop.visible = (me.fT || 0) > .05 && !!me.fcol; }
+      if (loop.visible) loop.position.y = .6 + Math.sin(performance.now() / 333) * .004;
+    };
     /* жалын сынағы түсін гало да қайталайды */
     var oc = fm.color; hm.uniforms.uCol.value = oc;
     return { g: g, flame: fl, core: ha, fm: fm, fm2: hm, light: lt, top: .8, r: .5 };
@@ -2479,16 +2496,25 @@ var h=(location.hash||"").replace(/^#/,"").split("/")[0];if((h==="about"||h==="s
     if (!t || !t.sol) return oRun.apply(this, arguments);
     a = a || {};
     var s = t.sol, done = false, hl = 0, shown = -1;
-    var h = '<div class="tkh"><span class="tkt">' + (window.TKN && TKN[t.t] || "") + "</span>" + (a.tag ? '<span class="tkl l' + t.level + '">' + a.tag + "</span>" : "") + '</div><p class="tkq">' + F(t.q) + "</p>" +
-      '<div class="tkin"><label class="inp"><span>Жауап' + (t.unit ? " (" + t.unit + ")" : "") + '</span><input type="text" inputmode="decimal" id="ra1" autocomplete="off" placeholder="мысалы: 2,87 немесе 1,8e-10"></label><button type="button" class="btn pri" id="rck">' + (a.exam ? "Жауапты сақтау" : "Тексеру") + "</button></div>" +
+    var KB = ["·", "²", "³", "√", "lg", "→", "⇌", "⁺", "⁻", "₂", "₃", "×10^", "≈"], key = "t2d:" + String(t.q).slice(0, 80);
+    var h = '<div class="tkh"><span class="tkt">' + (window.TKN && TKN[t.t] || "") + "</span>" + (a.tag ? '<span class="tkl l' + t.level + '">' + a.tag + "</span>" : "") + "</div>" +
+      '<div class="t2-task"><div class="t2-lb">Есеп</div><p class="tkq">' + F(t.q) + "</p></div>" +
+      '<div class="t2-nb"><div class="t2-nbg"><div class="t2-lb">Берілгені</div><dl>' + (s.given || []).map(function (g) { return "<div><dt>" + F(g[0]) + "</dt><dd>" + F(g[1]) + "</dd></div>"; }).join("") + '</dl><div class="t2-fd"><span>Табу керек</span>' + F(s.find) + "</div></div>" +
+      '<div class="t2-nbs"><div class="t2-lb">Шешуі</div><div class="t2-kb" role="group" aria-label="Белгі қою">' + KB.map(function (k) { return '<button type="button" data-k="' + k + '">' + k + "</button>"; }).join("") + '</div><textarea id="t2w" rows="6" spellcheck="false" aria-label="Шешімді жазатын орын" placeholder="Шешіміңді осында жаз: формула → сан қою → есептеу. Бұл жазба тек өзіңе көрінеді."></textarea>' +
+      '<div class="tkin"><label class="inp"><span>Жауап' + (t.unit ? " (" + t.unit + ")" : "") + '</span><input type="text" inputmode="decimal" id="ra1" autocomplete="off" placeholder="мысалы: 2,87 немесе 1,8e-10"></label><button type="button" class="btn pri" id="rck">' + (a.exam ? "Жауапты сақтау" : "Тексеру") + "</button></div></div></div>" +
       (a.exam ? "" : '<div class="row t2-bar"><button type="button" class="btn" id="rhn">Кеңес <small>0/' + s.hints.length + '</small></button><button type="button" class="btn" id="rst">Қадамдап шешу</button><button type="button" class="btn" id="rsh">Шешуін көру</button></div><div id="t2h"></div>') +
       '<div id="rfb1" aria-live="polite"></div><div class="t2-sol" id="t2s"></div>';
     A.innerHTML = h;
+    var ta = A.querySelector("#t2w");
+    try { ta.value = sessionStorage.getItem(key) || ""; } catch (e) {}
+    function grow() { ta.style.height = "auto"; ta.style.height = Math.max(150, ta.scrollHeight + 2) + "px"; }
+    ta.addEventListener("input", function () { grow(); try { sessionStorage.setItem(key, ta.value); } catch (e) {} }); grow();
+    A.querySelector(".t2-kb").onclick = function (e) { var b = e.target.closest("button"); if (!b) return; var k = b.getAttribute("data-k"), p0 = ta.selectionStart == null ? ta.value.length : ta.selectionStart, p1 = ta.selectionEnd == null ? p0 : ta.selectionEnd; ta.value = ta.value.slice(0, p0) + k + ta.value.slice(p1); ta.focus(); ta.selectionStart = ta.selectionEnd = p0 + k.length; ta.dispatchEvent(new Event("input")); };
     var fb = A.querySelector("#rfb1"), so = A.querySelector("#t2s"), inp = A.querySelector("#ra1");
     function draw(upto) {
       shown = upto;
       var n = s.steps.length, all = upto >= n;
-      so.innerHTML = '<div class="t2-wrap">' + givenH(s) + '<ol class="t2-st">' + s.steps.slice(0, Math.max(0, upto)).map(stepH).join("") + "</ol>" + (all ? tailH(t) : '<div class="row"><button type="button" class="btn pri" id="t2nx">Келесі қадам <small>' + (upto + 1) + "/" + n + '</small></button><button type="button" class="btn" id="t2all">Барлығын көрсету</button></div>') + "</div>";
+      so.innerHTML = '<div class="t2-wrap"><div class="t2-lb">Үлгі шешім</div><p class="t2-idea"><b>Идея.</b> ' + F(s.idea) + '</p><ol class="t2-st">' + s.steps.slice(0, Math.max(0, upto)).map(stepH).join("") + "</ol>" + (all ? tailH(t) : '<div class="row"><button type="button" class="btn pri" id="t2nx">Келесі қадам <small>' + (upto + 1) + "/" + n + '</small></button><button type="button" class="btn" id="t2all">Барлығын көрсету</button></div>') + "</div>";
       var nx = so.querySelector("#t2nx"); if (nx) { nx.onclick = function () { draw(shown + 1); var li = so.querySelectorAll(".t2-li"); if (li.length) li[li.length - 1].scrollIntoView({ block: "nearest", behavior: "smooth" }); }; so.querySelector("#t2all").onclick = function () { draw(n); }; }
       var rst = A.querySelector("#rst"); if (rst) rst.disabled = all;
     }
@@ -2521,10 +2547,203 @@ var h=(location.hash||"").replace(/^#/,"").split("/")[0];if((h==="about"||h==="s
       ".t2-h{font-weight:700;margin:3px 0 4px}.t2-fm{font-family:var(--f-serif,Georgia,serif);font-size:16.5px;padding:6px 10px;border-left:3px solid var(--pa,#0f766e);background:var(--pa-soft,rgba(15,118,110,.07));border-radius:0 8px 8px 0;overflow-wrap:anywhere}.t2-cl{margin-top:6px;font-size:15.5px;overflow-wrap:anywhere}.t2-cl b{color:var(--pa,#0f766e)}.t2-w{margin-top:4px;font-size:13.5px;line-height:1.5;color:var(--ink2,#41505a)}" +
       ".t2-ans{display:flex;align-items:baseline;gap:12px;margin:14px 0 6px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--pa,#0f766e)}.t2-ans span{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3,#6b7b85)}.t2-ans b{font-size:20px}.t2-chk{margin:8px 0;line-height:1.55}.t2-mis{margin-top:8px;font-size:14px}.t2-mis ul{margin:6px 0 0;padding-left:20px;line-height:1.55}" +
       ".t2-diag{margin-top:8px;padding:10px 14px;border-radius:12px;border:1px solid #e7b36a;background:#fff6e8;color:#5c3b0b;line-height:1.5}" +
-      "@media (prefers-color-scheme:dark){.t2-diag{background:#3a2a12;color:#f5ddb4;border-color:#8a6524}}" +
+      ".t2-lb{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3,#6b7b85);margin-bottom:6px}.t2-task{margin:6px 0 14px}.t2-task .tkq{margin:0;font-size:17px;line-height:1.65}" +
+      ".t2-nb{display:grid;grid-template-columns:minmax(200px,260px) 1fr;border:1px solid var(--line,#dfe4e7);border-radius:16px;overflow:hidden;background:var(--surface,#fff)}.t2-nbg{padding:14px 16px;border-right:2px solid var(--pa,#0f766e);background:var(--surface2,rgba(127,127,127,.05))}.t2-nbg dl{margin:0;display:grid;gap:7px}.t2-nbg dl div{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;line-height:1.4}.t2-nbg dt{font-weight:700}.t2-nbg dt::after{content:' ='}.t2-nbg dd{margin:0;overflow-wrap:anywhere}.t2-fd{margin-top:12px;padding-top:10px;border-top:1px solid var(--line,#dfe4e7)}.t2-fd span{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--pa,#0f766e);margin-bottom:3px}" +
+      ".t2-nbs{padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}.t2-kb{display:flex;flex-wrap:wrap;gap:4px}.t2-kb button{min-width:36px;height:32px;padding:0 8px;border:1px solid var(--line,#dfe4e7);border-radius:8px;background:var(--surface,#fff);color:inherit;font:inherit;font-size:14px;cursor:pointer}.t2-kb button:hover{border-color:var(--pa,#0f766e);color:var(--pa,#0f766e)}" +
+      ".t2-nbs textarea{width:100%;box-sizing:border-box;min-height:150px;resize:vertical;padding:4px 12px;border:1px solid var(--line,#dfe4e7);border-radius:10px;font:16px/28px var(--f-serif,Georgia,serif);color:inherit;background-color:var(--surface,#fff);background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 27px,var(--line,#e3e7ea) 27px,var(--line,#e3e7ea) 28px);background-attachment:local;background-position:0 4px}.t2-nbs textarea:focus{outline:2px solid var(--pa,#0f766e);outline-offset:1px}.t2-nbs .tkin{margin:0}" +
+      "@media (max-width:700px){.t2-nb{grid-template-columns:1fr}.t2-nbg{border-right:0;border-bottom:2px solid var(--pa,#0f766e)}}" +
+      
+"@media (prefers-color-scheme:dark){.t2-diag{background:#3a2a12;color:#f5ddb4;border-color:#8a6524}}" +
       "@media (max-width:600px){.t2-wrap{padding:12px}.t2-fm{font-size:15px}.t2-g dl{grid-template-columns:1fr}}@media (prefers-reduced-motion:reduce){.t2-li{animation:none}}";
     var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
   } catch (e) {}
   setTimeout(function () { if (/^#(practice|train|tasks)\b/.test(location.hash || "") && document.querySelector("#ra1") && typeof window.chbRR === "function") window.chbRR(); }, 0);
 })(0);
-/* T2-END */</script></body></html>
+/* T2-END */</script><script>/* PTL-BEGIN */
+/* chembilim · Периодтық кесте: баспа-оқулық стилі және әр элементтің өз 3D үлгісі (V221).
+   1) Кесте: қағаз түсті ұяшықтар, санат — астыңғы жолақ (күңгірт сия түстері), топ нөмірлері, анық типографика.
+   2) «Постер 360°»: r3build ауыстырылады — 20-ға жуық пішін түрі (разряд түтігі, керосиндегі металл, Дьюар ыдысы,
+      құйма, кристалды өзек, висмуттың сатылы кристалы, электролиттік қабыршақ, дендрит, түйіршік, ампула, кремний
+      пластинасы, анодталған ниобий, вольфрам спиралі, галлий, селен, радиоактивті үлгі, синтезделген элемент т.б.).
+   Модельдер — шартты көрнекілік, нақты фотосурет емес (постердегі ескерту сақталады). */
+(function boot(n) {
+  if (window.CHB_PTL) return;
+  if (!window.THREE || typeof window.r3build !== "function" || typeof window.r3mat !== "function" || typeof window.r3f !== "function") { if ((n || 0) < 400) setTimeout(function () { boot((n || 0) + 1); }, 60); return; }
+  window.CHB_PTL = 1;
+  var T = THREE, oBuild = window.r3build;
+
+  /* ---------- көмекшілер ---------- */
+  var CMOFF = !(T.ColorManagement && T.ColorManagement.enabled);
+  function C(c) { var x = new T.Color(c); if (CMOFF && x.convertSRGBToLinear) x.convertSRGBToLinear(); return x; }
+  function H(a, b, c) { return r3h(a, b, c); }
+  function M(c, m, r, x) { var cc = C(c), lum = cc.r * .3 + cc.g * .59 + cc.b * .11; var o = new T.MeshPhysicalMaterial({ color: cc, metalness: m, roughness: r, envMapIntensity: m > .5 ? .95 : lum < .1 ? .1 : .32 }); if (lum < .1 && m <= .5 && r < .45 && !(x && x.keepGloss)) o.roughness = .5; if (x) for (var k in x) o[k] = x[k]; return o; }
+  function mesh(g, m, p, r, s) { var o = new T.Mesh(g, m); if (p) o.position.set(p[0], p[1], p[2]); if (r) o.rotation.set(r[0], r[1], r[2]); if (s) o.scale.set(s[0], s[1], s[2]); return o; }
+  function glass(op) { return new T.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: .03, transparent: true, opacity: op || .2, envMapIntensity: 1.8, clearcoat: 1, clearcoatRoughness: 0, side: T.DoubleSide, depthWrite: false }); }
+  /* бұдыр: радиус бойымен шу (seed — элементке тән) */
+  function rockG(r, det, amp, seed, sc, flat) {
+    var g = new T.IcosahedronGeometry(r, det), p = g.attributes.position, v = new T.Vector3();
+    for (var i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); var l = v.length() || 1, k = 1 + amp * (r3f(v.x / l * 1.6 + seed, v.y / l * 1.6 + seed * 1.7, v.z / l * 1.6 + seed * .6, 4) - .5) * 2; v.multiplyScalar(k); if (sc) { v.x *= sc[0]; v.y *= sc[1]; v.z *= sc[2]; } p.setXYZ(i, v.x, v.y, v.z); }
+    if (flat) g.computeVertexNormals(); else r3smooth(g); return g;
+  }
+  function mergeV(g) { try { if (T.BufferGeometryUtils && T.BufferGeometryUtils.mergeVertices) return T.BufferGeometryUtils.mergeVertices(g); } catch (e) {} try { return r3smooth(g); } catch (e) { return g; } }
+  function lathe(pts, seg) { return new T.LatheGeometry(pts.map(function (p) { return new T.Vector2(p[0], p[1]); }), seg || 48); }
+  var glowTex = null;
+  function glowT() { if (glowTex) return glowTex; var c = document.createElement("canvas"); c.width = c.height = 128; var x = c.getContext("2d"), g = x.createRadialGradient(64, 64, 2, 64, 64, 62); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(.35, "rgba(255,255,255,.45)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 128, 128); glowTex = new T.CanvasTexture(c); return glowTex; }
+  function glow(col, s, op) { var m = new T.SpriteMaterial({ map: glowT(), color: C(col), transparent: true, opacity: op || .8, blending: T.AdditiveBlending, depthWrite: false }); var sp = new T.Sprite(m); sp.scale.set(s, s, 1); return sp; }
+  function base(g, w, d) { g.add(mesh(new T.BoxGeometry(w || 2.6, .12, d || 1.1), M("#3b2f27", 0, .62), [0, -1.05, 0])); }
+
+  /* ---------- пішін түрлері ---------- */
+  var A = {};
+  /* 1. Газ-разряд түтігі */
+  A.tube = function (g, col) {
+    var gl = glass(.16), core = new T.MeshBasicMaterial({ color: C(col), transparent: true, opacity: .95 });
+    g.add(mesh(new T.CapsuleGeometry(.2, 2.2, 8, 32), gl, [0, 0, 0], [0, 0, Math.PI / 2]));
+    var c = mesh(new T.CylinderGeometry(.07, .07, 2.0, 24), core, [0, 0, 0], [0, 0, Math.PI / 2]); g.add(c);
+    [-1, 1].forEach(function (s) { g.add(mesh(new T.CylinderGeometry(.13, .13, .26, 24), M("#b9bcc0", 1, .3), [s * 1.33, 0, 0], [0, 0, Math.PI / 2])); g.add(mesh(new T.CylinderGeometry(.02, .02, .4, 8), M("#9a9ea3", 1, .35), [s * 1.33, -.32, 0])); });
+    var gw = glow(col, 2.6, .28); g.add(gw); g.scale.setScalar(1.15);
+    base(g, 3.1, .8); g.children[g.children.length - 1].position.y = -.55;
+    c.userData.tick = function (t) { var f = .82 + .1 * Math.sin(t * 37) * Math.sin(t * 13) + .06 * Math.sin(t * 5); core.opacity = f; gw.material.opacity = .22 * f + .06; };
+  };
+  /* 2. Керосин/вазелин астындағы металл */
+  A.oil = function (g, crust, cut, oilC, n, w, floatOn) {
+    var gl = glass(.2); g.add(mesh(lathe([[0, -1], [.95, -1], [1, -.94], [1, .55], [.88, .7], [.88, .85], [0, .85]]), gl));
+    g.add(mesh(new T.CylinderGeometry(.9, .9, .2, 48), M("#2a2d31", .2, .45), [0, .95, 0]));
+    var oil = new T.MeshPhysicalMaterial({ color: C(oilC), transparent: true, opacity: .32, roughness: .05, depthWrite: false }); g.add(mesh(new T.CylinderGeometry(.95, .95, 1.25, 48), oil, [0, -.36, 0]));
+    for (var i = 0; i < n; i++) { var s = w * (.75 + .5 * H(i, 2, 7)), m = mesh(rockG(s, 1, .12, i + 3, [1.25, .8, 1], true), M(crust, .35, .72, { flatShading: true }), [(H(i, 3, 1) - .5) * 1.2, floatOn ? .2 - s * .3 : -.98 + s * .7 + (i > 2 ? s : 0), (H(i, 4, 1) - .5) * 1.1], [H(i, 5, 1), H(i, 6, 1) * 6, 0]); g.add(m);
+      if (i === 0) g.add(mesh(new T.CircleGeometry(s * .55, 24), M(cut, 1, .1), [m.position.x, m.position.y, m.position.z + s * .82])); }
+  };
+  /* 3. Дьюар ыдысындағы сұйытылған газ */
+  A.dewar = function (g, liq) {
+    g.add(mesh(lathe([[0, -1.1], [.82, -1.1], [.9, -1], [.9, .9], [.78, 1], [.7, .95], [.7, -.85], [0, -.85]]), M("#c7ccd1", 1, .18)));
+    g.add(mesh(new T.CircleGeometry(.69, 48), new T.MeshPhysicalMaterial({ color: C(liq), roughness: .02, metalness: 0, transparent: true, opacity: .85 }), [0, .55, 0], [-Math.PI / 2, 0, 0]));
+    var fog = [], fm = new T.SpriteMaterial({ map: glowT(), color: 0xffffff, transparent: true, opacity: .35, depthWrite: false });
+    for (var i = 0; i < 9; i++) { var f = new T.Sprite(fm.clone()); f.userData.o = H(i, 1, 9); g.add(f); fog.push(f); }
+    fog[0].userData.tick = function (t) { fog.forEach(function (f) { var k = (t * .25 + f.userData.o) % 1; f.position.set(Math.sin(f.userData.o * 20 + t * .7) * .35 + (k - .3) * .9, .6 + k * 1.3, Math.cos(f.userData.o * 13) * .3); var s = .5 + k * 1.4; f.scale.set(s, s, 1); f.material.opacity = .32 * (1 - k); }); };
+  };
+  /* 4. Түсті газ толтырылған колба */
+  A.gas = function (g, col, op) {
+    var gl = glass(.18); g.add(mesh(new T.SphereGeometry(1.05, 64, 48), gl, [0, -.15, 0])); g.add(mesh(new T.CylinderGeometry(.26, .3, .8, 32, 1, true), gl, [0, 1.15, 0]));
+    g.add(mesh(new T.CylinderGeometry(.24, .2, .32, 24), M("#e9e2d2", 0, .9), [0, 1.62, 0]));
+    var gm = new T.MeshBasicMaterial({ color: C(col), transparent: true, opacity: op || .4, depthWrite: false }); g.add(mesh(new T.SphereGeometry(1.0, 48, 32), gm, [0, -.15, 0]));
+    g.add(mesh(new T.TorusGeometry(1.0, .04, 8, 48), M("#7c6a55", 0, .8), [0, -1.2, 0], [Math.PI / 2, 0, 0]));
+  };
+  /* 5. Құйма */
+  A.ingot = function (g, col, m, r, w, stack) {
+    function bar(wd, p, ry) { var geo = new T.BoxGeometry(wd, .62, wd * .45, 24, 8, 12), q = geo.attributes.position; for (var i = 0; i < q.count; i++) { var x = q.getX(i), y = q.getY(i), z = q.getZ(i), k = 1 - .14 * (y + .31) / .62; q.setXYZ(i, x * k + (r3f(x * 3, y * 3, z * 3, 3) - .5) * .02, y, z * k); } geo.computeVertexNormals(); return mesh(geo, M(col, m, r, { clearcoat: r < .25 ? .3 : 0 }), p, [0, ry || 0, 0]); }
+    g.add(bar(w || 2, [0, -.55, 0], .35)); if (stack) { g.add(bar((w || 2) * .8, [.1, .08, .05], -.2)); }
+  };
+  /* 6. Кристалды өзек (ван Аркел әдісі) */
+  A.bar = function (g, col) {
+    var rod = new T.Group(); rod.add(mesh(new T.CylinderGeometry(.26, .26, 2.6, 32), M(col, 1, .35)));
+    var n = 420, im = new T.InstancedMesh(new T.OctahedronGeometry(.07, 0), M(col, 1, .22, { flatShading: true }), n), o = new T.Object3D();
+    for (var i = 0; i < n; i++) { var a = H(i, 1, 3) * 6.283, y = (H(i, 2, 3) - .5) * 2.5, s = .6 + H(i, 3, 3) * 1.4; o.position.set(Math.cos(a) * .29, y, Math.sin(a) * .29); o.rotation.set(H(i, 4, 3) * 3, a, H(i, 5, 3) * 3); o.scale.set(s, s * (1 + H(i, 6, 3)), s); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }
+    rod.add(im); rod.rotation.set(0, 0, 1.15); g.add(rod);
+  };
+  /* 7. Висмуттың сатылы (hopper) кристалы — ирризация */
+  A.hopper = function (g) {
+    var mt = M("#e2d6dc", .85, .12, { iridescence: 1, iridescenceIOR: 2.2, iridescenceThicknessRange: [250, 950] });
+    for (var k = 0; k < 8; k++) { var s = .55 + k * .2, y = -.8 + k * .16, th = .1; [[0, s], [0, -s], [s, 0], [-s, 0]].forEach(function (p, j) { var horiz = j < 2; g.add(mesh(new T.BoxGeometry(horiz ? 2 * s + th : th, .12, horiz ? th : 2 * s + th), mt, [p[0], y, p[1]])); }); }
+    g.add(mesh(new T.BoxGeometry(1.0, .12, 1.0), mt, [0, -.86, 0])); g.rotation.set(.55, .6, 0); g.scale.setScalar(.62);
+  };
+  /* 8. Электролиттік қабыршақтар */
+  A.flakes = function (g, col, m, r, seed) { for (var i = 0; i < 13; i++) g.add(mesh(rockG(.42 + .2 * H(i, seed, 2), 1, .3, seed + i, [1.3, .16, 1], true), M(col, m, r, { flatShading: true }), [(H(i, 1, seed) - .5) * 2, -.7 + (H(i, 2, seed)) * .8, (H(i, 3, seed) - .5) * 1.3], [(H(i, 4, seed) - .5) * 1.2, H(i, 5, seed) * 6, (H(i, 6, seed) - .5) * 1.2])); };
+  /* 9. Бөлшек (сынған кесек) */
+  A.chunk = function (g, col, m, r, seed, flat, n) { n = n || 1; for (var i = 0; i < n; i++) { var s = i ? .45 : .95; g.add(mesh(rockG(s, flat ? 2 : 4, flat ? .28 : .24, seed + i * 3, [1.15, .85, 1], flat), M(col, m, r, { flatShading: !!flat }), i ? [1.15 * (i % 2 ? 1 : -1), -.6, .4] : [0, -.1, 0], [H(i, seed, 1), H(seed, i, 2) * 6, 0])); } };
+  /* 10. Дендрит (айдалған кристалдар) */
+  A.dendrite = function (g, col, seed) {
+    g.add(mesh(rockG(.6, 3, .3, seed, [1.4, .45, 1.1]), M(col, .9, .4), [0, -.75, 0]));
+    var n = 150, im = new T.InstancedMesh(new T.ConeGeometry(.05, .5, 5), M(col, 1, .2, { flatShading: true }), n), o = new T.Object3D(), up = new T.Vector3(0, 1, 0);
+    for (var i = 0; i < n; i++) { var a = H(i, seed, 1) * 6.283, r = Math.sqrt(H(i, 2, seed)) * .75, d = new T.Vector3(Math.cos(a) * .7, 1, Math.sin(a) * .7).normalize().lerp(new T.Vector3(H(i, 3, seed) - .5, 1, H(i, 4, seed) - .5).normalize(), .5); o.position.set(Math.cos(a) * r, -.6 + H(i, 5, seed) * .25, Math.sin(a) * r); o.quaternion.setFromUnitVectors(up, d.normalize()); var s = .5 + H(i, 6, seed) * 1.6; o.scale.set(s * .8, s, s * .8); o.translateY(.25 * s); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }
+    g.add(im);
+  };
+  /* 11. Түйіршіктер / дәндер */
+  A.granules = function (g, col, m, r, seed, shape) {
+    var n = 34; for (var i = 0; i < n; i++) { var a = H(i, seed, 2) * 6.283, d = Math.sqrt(H(i, 2, seed)) * 1.15, s = .2 + .1 * H(i, 3, seed), geo = shape === "ball" ? new T.SphereGeometry(s, 24, 16) : rockG(s, 2, .35, seed + i, [1, shape === "drop" ? 1.35 : .8, 1], shape === "flat"); g.add(mesh(geo, M(col, m, r, { flatShading: shape === "flat" }), [Math.cos(a) * d, -.85 + s + (1.15 - d) * .45 * H(i, 4, seed), Math.sin(a) * d], [H(i, 5, seed) * 3, H(i, 6, seed) * 3, 0], shape === "ball" ? [1, .82, 1] : null)); }
+  };
+  /* 12. Ампула (инертті газ астында) */
+  A.ampoule = function (g, col, m, r, liquid) {
+    var gl = glass(.2), amp = new T.Group();
+    amp.add(mesh(new T.CapsuleGeometry(.42, 1.6, 8, 32), gl)); amp.add(mesh(new T.ConeGeometry(.42, .9, 32, 1, true), gl, [0, 1.65, 0])); amp.add(mesh(new T.CylinderGeometry(.04, .05, .5, 12), gl, [0, 2.3, 0]));
+    if (liquid) amp.add(mesh(new T.SphereGeometry(.38, 48, 32), M(col, m, r), [0, -.82, 0], 0, [1, .55, 1]));
+    else amp.add(mesh(rockG(.32, 3, .25, 7, [1, 1.3, 1]), M(col, m, r), [0, -.75, 0]));
+    amp.rotation.set(0, 0, 1.25); amp.position.y = -.2; g.add(amp);
+    g.add(mesh(new T.BoxGeometry(2.8, .1, .9), M("#d9d4c8", 0, .8), [0, -.82, 0]));
+  };
+  /* 13. Кремний пластинасы */
+  A.wafer = function (g) {
+    var w = mesh(new T.CylinderGeometry(1.25, 1.25, .05, 96), M("#3b4352", 1, .06, { iridescence: .8, iridescenceIOR: 2.0, iridescenceThicknessRange: [250, 500] }), [0, -.25, 0], [.5, 0, 0]); g.add(w);
+    g.add(mesh(rockG(.55, 2, .3, 4, [1.1, .8, 1], true), M("#5a5f6a", .85, .3, { flatShading: true }), [1.05, -.7, .65]));
+  };
+  /* 14. Анодталған ниобий пластиналары */
+  A.anod = function (g) { g.scale.setScalar(1.45); [[160, 0], [300, 1], [420, 2], [560, 3], [700, 4]].forEach(function (c, i) { g.add(mesh(new T.BoxGeometry(1.5, .04, .55), M("#8c8f96", 1, .2, { iridescence: 1, iridescenceIOR: 2.2, iridescenceThicknessRange: [c[0], c[0] + 60] }), [0, -.6 + i * .08, 0], [0, -.5 + i * .25, 0])); }); };
+  /* 15. Вольфрам/молибден спиралі */
+  A.coil = function (g, col) { var pts = []; for (var i = 0; i <= 600; i++) { var a = i / 600 * 6.283 * 14; pts.push(new T.Vector3(Math.cos(a) * .32, i / 600 * 2.4 - 1.2, Math.sin(a) * .32)); } var c = mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 1400, .045, 8, false), M(col, 1, .25)); c.rotation.z = 1.2; g.add(c); g.add(mesh(new T.CylinderGeometry(.1, .1, 2.8, 24), M(col, 1, .3), [.2, -.75, .6], [0, .3, 1.5])); };
+  /* 16. Галлий: қолда еритін металл */
+  A.melt = function (g, col) { g.add(mesh(rockG(.75, 4, .2, 3, [1.1, .9, 1]), M(col, 1, .08), [-.35, -.2, 0])); g.add(mesh(new T.SphereGeometry(.9, 64, 32), M(col, 1, .03), [.6, -.88, .4], 0, [1.1, .12, .9])); };
+  /* 17. Селен: шыны тәрізді қара түйіршіктер + қызыл ұнтақ */
+  A.selen = function (g) { A.granules(g, "#1c1d20", .2, .12, 5, "ball"); var h = new T.ConeGeometry(.7, .55, 48); g.add(mesh(h, M("#a8322a", 0, .95), [1.0, -.6, .7])); };
+  /* 18. Радиоактивті үлгі (қорғасын контейнерде) */
+  A.rad = function (g, col, metal) {
+    g.add(mesh(lathe([[0, -1], [.85, -1], [.85, .2], [.55, .2], [.55, -.6], [0, -.6]]), M("#5b6066", .8, .5)));
+    var s = mesh(metal ? rockG(.4, 3, .2, 9) : new T.SphereGeometry(.36, 32, 24), M(metal || "#cfd3d6", metal ? .7 : 0, .35, { emissive: C(col), emissiveIntensity: .9 }), [0, .05, 0]); g.add(s);
+    var gw = glow(col, 2.2, .55); gw.position.y = -.1; g.add(gw);
+    g.add(mesh(new T.CylinderGeometry(.9, .9, .25, 48), M("#4d5258", .8, .5), [1.25, -.88, .5], [0, 0, 0]));
+    s.userData.tick = function (t) { var f = .5 + .15 * Math.sin(t * 2.2); s.material.emissiveIntensity = f + .4; gw.material.opacity = .35 + .2 * Math.sin(t * 2.2); };
+  };
+  /* 19. Синтезделген элемент: тек бірнеше атом */
+  A.synth = function (g, z) {
+    var core = new T.Group(), np = Math.min(60, 18 + Math.round(z / 4)); for (var i = 0; i < np; i++) { var u = H(i, z, 1) * 2 - 1, a = H(i, 2, z) * 6.283, r = .45 * Math.cbrt(H(i, 3, z)); core.add(mesh(new T.SphereGeometry(.09, 16, 12), M(i % 2 ? "#e2574c" : "#e8c45a", 0, .4), [r * Math.sqrt(1 - u * u) * Math.cos(a), r * u, r * Math.sqrt(1 - u * u) * Math.sin(a)])); }
+    g.add(core); var sh = mesh(new T.SphereGeometry(1.35, 48, 32), new T.MeshBasicMaterial({ color: 0x7fb7ff, transparent: true, opacity: .07, depthWrite: false, side: T.BackSide })); g.add(sh);
+    var gw = glow("#9fd0ff", 2.4, .35); g.add(gw);
+    var tr = []; for (var k = 0; k < 6; k++) { var pts = [], ang = k * 1.05; for (var j = 0; j <= 30; j++) { var tt = j / 30; pts.push(new T.Vector3(Math.cos(ang) * tt * 1.6, (tt * tt - .2) * Math.sin(ang * 2) * .8, Math.sin(ang) * tt * 1.6)); } var m = mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 40, .012, 6), new T.MeshBasicMaterial({ color: 0x9fd0ff, transparent: true, opacity: .6 })); g.add(m); tr.push(m); }
+    core.userData.tick = function (t) { core.rotation.y = t * .5; var f = (t * .6) % 1; tr.forEach(function (m, i) { m.material.opacity = .65 * (1 - ((f + i / 6) % 1)); }); gw.material.opacity = .25 + .12 * Math.sin(t * 3); };
+  };
+  /* 20. Магний таспасы */
+  A.ribbon = function (g, col) { var pos = [], idx = [], N = 900, h = .34; for (var i = 0; i <= N; i++) { var t = i / N, a = t * 6.283 * 9, r = .25 + .9 * t, x = r * Math.cos(a), z = r * Math.sin(a); pos.push(x, -h / 2, z, x, h / 2, z); if (i < N) { var k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); } } var geo = new T.BufferGeometry(); geo.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals(); g.add(mesh(geo, M(col, 1, .28, { side: T.DoubleSide }), [0, -.6, 0], [.35, 0, 0])); };
+  /* 21. Темір: шойын кесек + шегелер */
+  A.iron = function (g) { g.add(mesh(rockG(.7, 4, .24, 11, [1.15, .85, 1]), M("#55585c", .9, .55), [-.2, -.25, -.2])); var nm = M("#7d8186", 1, .3); for (var i = 0; i < 4; i++) { var L = 1.6, geo = lathe([[0, -L / 2], [.03, -L / 2 + .06], [.06, -L / 2 + .22], [.06, L / 2 - .06], [.16, L / 2 - .05], [.16, L / 2], [0, L / 2]], 16); g.add(mesh(geo, nm, [-.4 + i * .35, -.85, .9], [Math.PI / 2, 0, 1.3 + i * .2])); } };
+  /* 22. Фосфор, т.б. ескісі сақталады */
+
+  /* ---------- элемент → пішін ---------- */
+  var L = {
+    H: ["tube", "#ff8fd0"], He: ["tube", "#ffb27a"], Ne: ["tube", "#ff4a1c"], Ar: ["tube", "#b06cff"], Kr: ["tube", "#e9e1ff"], Xe: ["tube", "#76a6ff"],
+    N: ["dewar", "#eef4f8"], O: ["dewar", "#8fb6e8"], F: ["gas", "#f1f2a0", .35], Cl: ["gas", "#c6e04a", .5],
+    Li: ["oil", "#7d7b76", "#e2e3e5", "#f1ece0", 6, .32, 1], Na: ["oil", "#8f8c84", "#eceef0", "#f1e6b4", 3, .5], K: ["oil", "#77737f", "#e8e9ee", "#f1e6b4", 3, .46], Rb: ["ampoule", "#d9dadc", 1, .12, 0], Cs: ["ampoule", "#e7c35a", 1, .08, 1], Sr: ["oil", "#cfc8a6", "#eae6da", "#f1e6b4", 4, .38], Ba: ["ampoule", "#bfc1b6", .9, .35, 0], Ca: ["granules", "#bdb8ab", .3, .7, 4, "rock"],
+    Be: ["chunk", "#a9aeb3", .9, .38, 5, true, 2], Mg: ["ribbon", "#d2d5d9"], Al: ["ingot", "#e3e7eb", 1, .16, 2.4, true], Si: ["wafer"], Fe: ["iron"], Ni: ["granules", "#c2c0b6", 1, .22, 6, "ball"], Co: ["flakes", "#8c95a3", 1, .32, 7], Cr: ["flakes", "#c9d1da", 1, .14, 3],
+    Mn: ["chunk", "#9b9ba3", .8, .55, 13, true, 3], Ti: ["bar", "#aab1b7"], V: ["dendrite", "#9ea6ad", 4], Sc: ["dendrite", "#c9ccc8", 8], Zn: ["granules", "#8e9caf", .9, .45, 13, "flat"], Ga: ["melt", "#cdd4dc"], Ge: ["chunk", "#8e939a", 1, .2, 6, true, 2], As: ["chunk", "#7d7f84", .7, .45, 9, true, 3],
+    Se: ["selen"], B: ["chunk", "#2e2621", .2, .3, 4, true, 3], Y: ["dendrite", "#c4c7c5", 3], Zr: ["bar", "#b7bcbf"], Nb: ["anod"], Mo: ["chunk", "#a4a9ae", 1, .25, 16, true, 2], Ru: ["granules", "#b9bcc0", 1, .3, 5, "ball"], Rh: ["granules", "#dfe1e3", 1, .12, 8, "ball"], Pd: ["ingot", "#cfd2d4", 1, .18, 1.6, true],
+    Ag: ["ingot", "#e6e8ea", 1, .12, 1.8, true], Cd: ["ingot", "#b9c1c8", 1, .3, 1.7, false], In: ["ingot", "#c9ccd0", 1, .35, 1.5, false], Sn: ["granules", "#cdd1d5", 1, .2, 7, "drop"], Sb: ["chunk", "#b8bcc2", 1, .18, 10, true, 2], Te: ["chunk", "#a9adb3", 1, .2, 12, true, 3],
+    Hf: ["bar", "#9fa6ab"], Ta: ["ingot", "#8d9399", 1, .3, 1.9, false], W: ["coil", "#8a9097"], Re: ["granules", "#b5b9bd", 1, .28, 9, "ball"], Os: ["chunk", "#8a9cb3", 1, .15, 14, true, 3], Ir: ["granules", "#dadde0", 1, .12, 10, "ball"], Pt: ["ingot", "#dfe2e4", 1, .1, 1.7, true],
+    Tl: ["ampoule", "#b6b9bc", .9, .4, 0], Pb: ["ingot", "#6f757c", .9, .55, 2.0, true], Bi: ["hopper"],
+    La: ["chunk", "#c2c4bf", .8, .4, 3, false, 2], Ce: ["chunk", "#b9b6aa", .8, .45, 5, false, 2], Pr: ["chunk", "#b7b8a2", .75, .45, 7, true, 2], Nd: ["ingot", "#aaa9a2", .9, .4, 1.8, false], Sm: ["dendrite", "#c8c6bc", 9], Eu: ["ampoule", "#c9c4b3", .8, .5, 0], Gd: ["ingot", "#bcbfbd", .95, .3, 1.7, false],
+    Tb: ["dendrite", "#c3c5c2", 12], Dy: ["chunk", "#c0c2c0", .9, .3, 11, true, 2], Ho: ["dendrite", "#c6c8c5", 15], Er: ["ingot", "#c9cbc8", .95, .28, 1.6, true], Tm: ["dendrite", "#bfc1bf", 18], Yb: ["dendrite", "#d6d7d1", 21], Lu: ["chunk", "#c7c9c7", .95, .25, 17, false, 1],
+    Th: ["ingot", "#7c7f80", .85, .45, 1.8, false], U: ["ingot", "#4a4d50", .8, .5, 1.9, false], Pu: ["rad", "#ff7a2a", "#6b5a4a"], Ra: ["rad", "#7fc8ff"], Ac: ["rad", "#8fd0ff"], Po: ["rad", "#a9d6ff"], Tc: ["rad", "#9fe0c8", "#9aa0a6"], Pm: ["rad", "#a8ffb0", "#b9bbb6"],
+    At: ["rad", "#d8b0ff"], Rn: ["tube", "#ff6b6b"], Fr: ["rad", "#ffd38a"], Pa: ["rad", "#b8e0ff", "#a0a6ab"], Np: ["rad", "#b0ffd0", "#8c9196"], Am: ["rad", "#9fe7ff"], Cm: ["rad", "#c7b3ff"]
+  };
+  var KEEP = { Au: 1, Cu: 1, Hg: 1, Br: 1, P: 1, S: 1, I: 1, C: 1 };
+  window.r3build = function (el) {
+    var s = el.s, spec = L[s];
+    if (KEEP[s] || (!spec && el.z < 95)) { var g0 = oBuild(el); return g0; }
+    var g = new T.Group();
+    try {
+      if (!spec) A.synth(g, el.z);
+      else { var f = A[spec[0]]; f.apply(null, [g].concat(spec.slice(1))); }
+    } catch (e) { return oBuild(el); }
+    return g;
+  };
+
+  /* ---------- кесте: баспа стилі ---------- */
+  try {
+    var css = "#main .pt .el{background:var(--surface,#fff);border:1px solid var(--line,#d9dee2);border-radius:3px;box-shadow:inset 0 -4px 0 hsl(var(--h) 38% 46%);color:var(--ink,#1a2a33);transition:transform .12s ease,box-shadow .12s ease,background-color .12s}" +
+      "#main .pt .el i{font:600 9.5px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink3,#6b7b85);padding:2px 0 0 1px}#main .pt .el b{font-family:var(--f-serif,Georgia,'Times New Roman',serif);font-weight:700;font-size:18px;letter-spacing:-.01em}#main .pt .el small{font:500 9px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink3,#6b7b85);padding-bottom:5px}" +
+      "#main .pt .el:hover{transform:translateY(-1px);background:var(--surface2,#f4f6f7);box-shadow:inset 0 -4px 0 hsl(var(--h) 45% 40%),0 3px 10px rgba(16,34,43,.12);border-color:var(--ink3,#6b7b85)}" +
+      "#main .pt .el.sel{outline:2px solid var(--ink,#1a2a33);outline-offset:1px}" +
+      ".ptl-gh{display:grid;grid-template-columns:repeat(18,minmax(40px,1fr));gap:3px;min-width:790px;margin:2px 0 3px}.ptl-gh span{text-align:center;font:600 10.5px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink3,#6b7b85);border-bottom:1px solid var(--line,#d9dee2);padding-bottom:3px}.ptl-gh span small{display:block;font-size:9px;opacity:.75}" +
+      "@media (prefers-color-scheme:dark){#main .pt .el{box-shadow:inset 0 -4px 0 hsl(var(--h) 40% 55%)}}";
+    var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
+    var RN = ["IA", "IIA", "IIIB", "IVB", "VB", "VIB", "VIIB", "VIIIB", "VIIIB", "VIIIB", "IB", "IIB", "IIIA", "IVA", "VA", "VIA", "VIIA", "VIIIA"];
+    var addHead = function () { var pt = document.querySelector("#main .pt"); if (!pt || pt.querySelector(".el[data-z]") == null || pt.previousElementSibling && pt.previousElementSibling.classList.contains("ptl-gh")) return; var cs = getComputedStyle(pt); if (cs.display !== "grid" || cs.gridTemplateColumns.split(" ").length !== 18 || pt.querySelectorAll(".el").length < 100) return; var h = document.createElement("div"); h.className = "ptl-gh"; h.setAttribute("aria-hidden", "true"); h.innerHTML = RN.map(function (r, i) { return "<span>" + (i + 1) + "<small>" + r + "</small></span>"; }).join(""); pt.parentNode.insertBefore(h, pt); };
+    new MutationObserver(function () { addHead(); }).observe(document.body, { childList: true, subtree: true }); addHead();
+  } catch (e) {}
+})(0);
+/* PTL-END */</script></body></html>

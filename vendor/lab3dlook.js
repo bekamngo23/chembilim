@@ -108,6 +108,23 @@
     var fm = shaderMat(FS, 0xffb547), fl = add(g, new T.PlaneGeometry(.17, .3).translate(0, .15, 0), fm, 0, .488); fl.castShadow = false; fl.visible = false; fl.userData.noPick = 1; fl.renderOrder = 6; billboard(fl);
     var hm = shaderMat(FSH, 0xffb547), ha = add(g, new T.PlaneGeometry(.5, .56).translate(0, .24, 0), hm, 0, .44); ha.castShadow = false; ha.visible = false; ha.userData.noPick = 1; ha.renderOrder = 5; billboard(ha);
     var lt = new T.PointLight(0xffa040, 0, 2.6); lt.position.y = .62; g.add(lt);
+    /* жалын сынағы: банканың орнына нихром сым ілмегі */
+    var loop = new T.Group(), wireM = mat("#b9b4ab", .9, .35), dir = new T.Vector3(.62, .3, .5).normalize(), L = .5;
+    var wire = new T.Mesh(new T.CylinderGeometry(.004, .004, L, 6), wireM); wire.position.copy(dir.clone().multiplyScalar(L / 2)); wire.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), dir); loop.add(wire);
+    var hd = new T.Mesh(new T.CylinderGeometry(.018, .02, .34, 12), mat("#7a4a2a", 0, .7)); hd.position.copy(dir.clone().multiplyScalar(L + .16)); hd.quaternion.copy(wire.quaternion); loop.add(hd);
+    var ring2 = new T.Mesh(new T.TorusGeometry(.026, .004, 6, 20), wireM); ring2.rotation.y = Math.atan2(dir.x, dir.z); loop.add(ring2);
+    var beadM = mat("#cccccc", .2, .6), bead = new T.Mesh(new T.SphereGeometry(.02, 12, 10), beadM); bead.scale.set(1, .7, 1); loop.add(bead);
+    loop.position.set(0, .6, 0); loop.visible = false; g.add(loop);
+    var hidden = null, prb = new T.Mesh(new T.BoxGeometry(.01, .01, .01), new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false, transparent: true, opacity: 0 })); prb.frustumCulled = false; prb.userData.noPick = 1; g.add(prb);
+    prb.onBeforeRender = function () {
+      var A = window.L3APP, act = null; if (!A || !A.S) return;
+      var me = A.S.items.filter(function (i) { return i.g === g; })[0]; if (!me) return;
+      A.S.items.forEach(function (i) { if (i.kind === "sol" && i.busy && i.sol) { var dx = i.g.position.x - g.position.x, dz = i.g.position.z - g.position.z; if (dx * dx + dz * dz < 1.2 && i.g.position.y > g.position.y + .25) act = i; } });
+      function show(it, v) { it.g.children.forEach(function (c) { c.visible = v; }); }
+      if (act) { if (hidden !== act) { if (hidden) show(hidden, true); hidden = act; var so = (L3SOL || []).filter(function (x) { return x.s === act.sol.s; })[0]; if (so) beadM.color.copy(l3c(so.col)); } show(act, false); loop.visible = true; }
+      else { if (hidden) { show(hidden, true); hidden = null; } loop.visible = (me.fT || 0) > .05 && !!me.fcol; }
+      if (loop.visible) loop.position.y = .6 + Math.sin(performance.now() / 333) * .004;
+    };
     /* жалын сынағы түсін гало да қайталайды */
     var oc = fm.color; hm.uniforms.uCol.value = oc;
     return { g: g, flame: fl, core: ha, fm: fm, fm2: hm, light: lt, top: .8, r: .5 };
