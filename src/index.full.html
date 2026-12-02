@@ -9297,12 +9297,91 @@ var h=(location.hash||"").replace(/^#/,"").split("/")[0];if((h==="about"||h==="s
     var probe = new T.Mesh(new T.BoxGeometry(.001, .001, .001), new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); probe.frustumCulled = false; sc.add(probe);
     probe.onBeforeRender = function (r, s2, cam) {
       if (EXP && Math.abs(r.toneMappingExposure - EXP) > .01) r.toneMappingExposure = EXP;
+      try { fxTick(sc); } catch (e) {}
       var p = cam.position, k = (p.x < -XW + .2 ? "l" : p.x > XW - .2 ? "r" : "") + (p.y > CE - .2 ? "c" : "") + (p.z > ZF - .2 ? "f" : "");
       if (k === lastK) return; lastK = k;
       holder.children.forEach(function (o) { if (!o.userData.cz) { var c = new T.Vector3(); new T.Box3().setFromObject(o).getCenter(c); o.userData.cz = c; } var q = o.userData.cz, hide = false; if (o.name !== "bench") { if (k.indexOf("l") >= 0 && q.x < -XW + 2.5) hide = true; if (k.indexOf("r") >= 0 && q.x > XW - 2.5) hide = true; if (k.indexOf("c") >= 0 && q.y > CE - 1.2) hide = true; if (k.indexOf("f") >= 0 && q.z > ZF - 2.5) hide = true; } o.visible = !hide; });
     };
     setTimeout(ui, 0);
   };
+
+  /* ================= Шынайы эффекттер: құю ағыны, тамшы, шашырау, лайлану, сұйықтың түрі ================= */
+  var FX = window.L3FX = { t: performance.now(), streams: [], spray: null, sprayD: [], clouds: new WeakMap(), flowTex: null, drops: [] };
+  function flowTex() { if (FX.flowTex) return FX.flowTex; FX.flowTex = tex(64, 256, function (c, W, H) { c.fillStyle = "rgba(255,255,255,.55)"; c.fillRect(0, 0, W, H); for (var i = 0; i < 60; i++) { var x = Math.random() * W, w = 2 + Math.random() * 6, a = .25 + Math.random() * .7; c.fillStyle = "rgba(255,255,255," + a.toFixed(2) + ")"; c.fillRect(x, 0, w, H); } for (var k = 0; k < 40; k++) { c.fillStyle = "rgba(255,255,255," + (.3 + Math.random() * .7).toFixed(2) + ")"; c.fillRect(Math.random() * W, Math.random() * H, 3 + Math.random() * 10, 6 + Math.random() * 24); } }); FX.flowTex.wrapS = FX.flowTex.wrapT = T.RepeatWrapping; if ("colorSpace" in FX.flowTex) FX.flowTex.colorSpace = T.NoColorSpace || ""; return FX.flowTex; }
+  function sprayMesh(sc) { if (FX.spray && FX.spray.parent === sc) return FX.spray; var n = 160, m = new T.InstancedMesh(new T.SphereGeometry(1, 8, 6), new T.MeshStandardMaterial({ color: 0xffffff, roughness: .05, metalness: 0, transparent: true, opacity: .85, envMapIntensity: .6 }), n); m.instanceMatrix.setUsage(T.DynamicDrawUsage); m.frustumCulled = false; m.userData.noPick = 1; m.count = 0; sc.add(m); FX.spray = m; FX.sprayD = []; return m; }
+  function emitSpray(sc, x, y, z, col, n, sp) { var m = sprayMesh(sc); for (var i = 0; i < n && FX.sprayD.length < 160; i++) { var a = Math.random() * 6.283, v = (.4 + Math.random() * .9) * (sp || 1); FX.sprayD.push({ x: x + Math.cos(a) * .02, y: y, z: z + Math.sin(a) * .02, vx: Math.cos(a) * v * .6, vy: .6 + Math.random() * 1.1 * (sp || 1), vz: Math.sin(a) * v * .6, r: .008 + Math.random() * .016, l: .25 + Math.random() * .35, c: col }); } }
+  var _m4 = new T.Matrix4(), _q = new T.Quaternion(), _v = new T.Vector3(), _s = new T.Vector3(), _c = new T.Color();
+  function fxTick(sc) {
+    var now = performance.now(), dt = Math.min(.05, (now - FX.t) / 1000); FX.t = now; if (dt <= 0) return;
+    var A = window.L3APP;
+    /* 1) жаңа ағындарды табу: қолданбаның жай цилиндрін шынайы ағынмен ауыстырамыз */
+    for (var i = 0; i < sc.children.length; i++) {
+      var o = sc.children[i];
+      if (!o.isMesh || o.userData.fxDone || !o.userData.noPick || !o.geometry || o.geometry.type !== "CylinderGeometry" || !o.material || !o.material.transparent) continue;
+      var gp = o.geometry.parameters; if (!gp || gp.radialSegments !== 12 || gp.height !== 1) continue;
+      o.userData.fxDone = 1; var drop = gp.radiusTop < .02, col = o.material.color.clone();
+      var st = { src: o, drop: drop, col: col, t: 0, last: 0 };
+      if (!drop) {
+        var core = new T.Mesh(new T.CylinderGeometry(.034, .022, 1, 18, 8, true), new T.MeshStandardMaterial({ color: col.clone().lerp(new T.Color(1, 1, 1), .25), transparent: true, opacity: .9, roughness: .04, metalness: 0, envMapIntensity: 1.1, alphaMap: flowTex(), depthWrite: false, side: T.DoubleSide }));
+        core.material.alphaMap = flowTex().clone(); core.material.alphaMap.needsUpdate = true; core.material.alphaMap.repeat.set(1, 2);
+        var inner = new T.Mesh(new T.CylinderGeometry(.018, .012, 1, 12), new T.MeshStandardMaterial({ color: col, transparent: true, opacity: .75, roughness: .1, depthWrite: false }));
+        core.userData.noPick = inner.userData.noPick = 1; core.renderOrder = inner.renderOrder = 5; sc.add(core); sc.add(inner); st.core = core; st.inner = inner;
+      }
+      o.visible = false; FX.streams.push(st);
+    }
+    /* 2) ағындарды анимациялау */
+    FX.streams = FX.streams.filter(function (st) {
+      var o = st.src, alive = !!o.parent; st.t += dt;
+      var top = o.position.y + o.scale.y / 2, bot = o.position.y - o.scale.y / 2, x = o.position.x, z = o.position.z;
+      if (!st.drop) {
+        if (!alive) { st.fade = (st.fade || 0) + dt; }
+        var f = st.fade ? Math.max(0, 1 - st.fade / .25) : Math.min(1, st.t / .12), h = Math.max(.02, (top - bot) * (st.fade ? f : 1));
+        [st.core, st.inner].forEach(function (m, j) { m.position.set(x + Math.sin(st.t * 37 + j) * .0025, top - h / 2, z + Math.cos(st.t * 29) * .0025); m.scale.set(1 + Math.sin(st.t * 40) * .06, h, 1 + Math.cos(st.t * 33) * .06); m.material.opacity = (j ? .75 : .9) * f; });
+        st.core.material.alphaMap.offset.y -= dt * 3.2;
+        if (alive && st.t > .1) { st.last += dt; if (st.last > .03) { st.last = 0; emitSpray(sc, x, bot + .01, z, st.col, 3, 1); } }
+        if (st.fade && st.fade > .3) { [st.core, st.inner].forEach(function (m) { sc.remove(m); m.geometry.dispose(); m.material.dispose(); }); return false; }
+        return true;
+      }
+      /* тамшылап: жеке тамшылар құлайды */
+      if (alive) { st.last += dt; if (st.last > .22) { st.last = 0; var d = new T.Mesh(new T.SphereGeometry(.02, 12, 10), new T.MeshStandardMaterial({ color: st.col.clone().lerp(new T.Color(1, 1, 1), .2), transparent: true, opacity: .92, roughness: .03, envMapIntensity: 1.2 })); d.userData.noPick = 1; d.position.set(x, top, z); d.userData.v = 0; d.userData.bot = bot; d.userData.col = st.col; sc.add(d); FX.drops.push(d); } }
+      return alive;
+    });
+    FX.drops = FX.drops.filter(function (d) { d.userData.v += 9.8 * dt * .6; d.position.y -= d.userData.v * dt; d.scale.set(.85, 1 + Math.min(.8, d.userData.v * .25), .85); if (d.position.y <= d.userData.bot) { emitSpray(sc, d.position.x, d.userData.bot + .01, d.position.z, d.userData.col, 7, .7); sc.remove(d); d.geometry.dispose(); d.material.dispose(); return false; } return true; });
+    /* 3) шашыраған тамшылар (бір InstancedMesh) */
+    if (FX.spray) {
+      var m = FX.spray, n = 0; FX.sprayD = FX.sprayD.filter(function (p) { p.l -= dt; if (p.l <= 0) return false; p.vy -= 9.8 * .55 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; return true; });
+      FX.sprayD.forEach(function (p, k) { _s.setScalar(p.r * Math.min(1, p.l * 4)); _m4.compose(_v.set(p.x, p.y, p.z), _q, _s); m.setMatrixAt(k, _m4); m.setColorAt(k, _c.copy(p.c).lerp(new T.Color(1, 1, 1), .35)); n = k + 1; });
+      m.count = n; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true;
+    }
+    if (!A || !A.S || !A.S.items) return;
+    /* 4) ыдыстағы сұйық: шынайы мөлдірлік, «сүт» сияқты жарқырауды азайту; лайлану бұлты */
+    A.S.items.forEach(function (it) {
+      var vm = it.vm; if (!vm || !vm.liqM || !it.vis) return;
+      var Lm = vm.liqM; Lm.emissiveIntensity = Math.min(Lm.emissiveIntensity, .035); Lm.roughness = .3; Lm.metalness = 0; Lm.envMapIntensity = .18;
+      var view = it.view, hasCol = view && view.col, ppt = view && view.ppt;
+      if (hasCol && !ppt) Lm.opacity = Math.max(Lm.opacity, .72);
+      if (vm.pptM) { vm.pptM.roughness = .9; if (vm.pptM.emissive) vm.pptM.emissive.multiplyScalar(.25); }
+      /* лайлану бұлты: тұнба түзілгенде ыдыс ішінде бөлшектер пайда болып, баяу шөгеді */
+      var cl = FX.clouds.get(it), P = vm.P, g = it.g, sx = g.scale.x || 1;
+      if (ppt && it.turb > 0 && it.vis.dv > 0) {
+        if (!cl) { var N = 90, im = new T.InstancedMesh(new T.IcosahedronGeometry(1, 0), new T.MeshStandardMaterial({ color: 0xffffff, roughness: .9, transparent: true, opacity: .95 }), N); im.instanceMatrix.setUsage(T.DynamicDrawUsage); im.frustumCulled = false; im.userData.noPick = 1; im.renderOrder = 5; sc.add(im); cl = { im: im, p: [], col: null }; for (var q = 0; q < N; q++) cl.p.push({ a: Math.random() * 6.283, r: Math.sqrt(Math.random()), h: Math.random(), v: .03 + Math.random() * .06, s: .006 + Math.random() * .012, w: Math.random() * 6 }); FX.clouds.set(it, cl); }
+        cl.col = new T.Color(ppt); cl.on = 1;
+      }
+      if (!cl) return;
+      if (!(ppt && it.turb > 0)) cl.on = Math.max(0, (cl.on || 0) - dt * .6);
+      if (cl.on <= 0 || !g.parent) { sc.remove(cl.im); cl.im.geometry.dispose(); cl.im.material.dispose(); FX.clouds.delete(it); return; }
+      var yb = P.yb, ly = l3level(it.id, it.vis.dv); cl.im.material.color.copy(cl.col); cl.im.material.opacity = .95 * Math.min(1, cl.on);
+      cl.p.forEach(function (p, k) {
+        p.h = Math.max(0, p.h - p.v * dt * (1 - p.h * .3)); p.w += dt * 1.5;
+        var y = yb + .02 + p.h * Math.max(.02, ly - yb - .04), rr = (window.l3rat ? l3rat(P.p, y) : (P.rad || .3)) - P.ro - .02, a = p.a + Math.sin(p.w) * .15;
+        _v.set(Math.cos(a) * p.r * rr, y, Math.sin(a) * p.r * rr).multiplyScalar(1); _v.x *= sx; _v.z *= sx; _v.y *= (g.scale.y || 1); _v.add(g.position);
+        _s.setScalar(p.s * sx * (p.h > 0 ? 1 : .7)); _q.setFromEuler(new T.Euler(p.w, p.a, 0)); _m4.compose(_v, _q, _s); cl.im.setMatrixAt(k, _m4);
+      });
+      cl.im.instanceMatrix.needsUpdate = true;
+    });
+  }
+  /* Fe³⁺ + SCN⁻: қан-қызыл комплекс түсі басым болуы керек (бұрын сары түспен араласып, қызғылт-сары шығатын) */
+  if (typeof window.evalTube === "function" && !window.evalTube.__fx) { var ET = window.evalTube; window.evalTube = function (t) { var ev = ET.apply(this, arguments); try { if (ev && ev.sol === "FeSCN" && !ev.ppt.length) ev.liq = "#b3121c"; } catch (e) {} return ev; }; window.evalTube.__fx = 1; }
 
   /* ================= Майнкрафттағыдай таңдау жолағы (9 ұяшық) + «Толық көру» ================= */
   var TOOLS3 = [["burner", "Спирт шамы", "#ff9f43"], ["stirrer", "Магнитті араластырғыш", "#9aa6ae"], ["balance", "Таразы", "#c9ced3"], ["ph", "pH-метр", "#2b8cf0"], ["titr", "Титрлеу қондырғысы", "#8aa0b4"], ["photo", "Спектрофотометр", "#e58a2b"], ["therm", "Термометр", "#2fa36b"], ["funnel", "Сүзгі воронкасы", "#d9d4c4"], ["litmus", "Лакмус қағазы", "#8e6bbf"], ["unip", "Индикатор қағазы", "#f2c14e"]];
@@ -9332,14 +9411,13 @@ var h=(location.hash||"").replace(/^#/,"").split("/")[0];if((h==="about"||h==="s
   var HOT = null, HSEL = 0, ALLB = '<button type="button" class="l3h-all" aria-expanded="false" title="Барлық заттар"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Толық көру</span></button>';
   function loadHot() { if (HOT) return HOT; try { HOT = JSON.parse(localStorage.getItem("l3hot") || "null"); } catch (e) {} if (!Array.isArray(HOT) || HOT.length !== 9) HOT = [null, null, null, null, null, null, null, null, null]; return HOT; }
   function saveHot() { try { localStorage.setItem("l3hot", JSON.stringify(HOT)); } catch (e) {} }
-  function useItem(it) {
+  function useItem(it, place) {
     var A = window.L3APP; if (!A || !it) return;
     try {
       if (it.k === "exp") { var ex = (window.L3EXP || [])[+it.id]; if (ex && A.startExp) A.startExp(ex); return; }
       if (it.k === "reg" || it.k === "sol") {
         var S = A.S, vs = S.items.filter(function (i) { return i.kind === "vessel"; }), ves = (S.sel && S.sel.kind === "vessel") ? S.sel : (S.lastVes && vs.indexOf(S.lastVes) >= 0 ? S.lastVes : (vs.length === 1 ? vs[0] : null));
-        if (!vs.length) { A.toast("Алдымен ыдыс қойыңыз — реактив соған қосылады.", "err"); return; }
-        if (!ves) { A.toast("Қай ыдысқа қосу керек? Үстелдегі ыдысты басып таңдаңыз.", "err"); return; }
+        if (place || !vs.length || !ves) { A.spawn(it.k, it.id); if (!place && vs.length > 1 && !ves) A.toast("Бөтелке үстелге қойылды. Құю үшін ыдысты басып таңдаңыз, сосын қайта басыңыз.", ""); return; }
         if (ves.busy) { A.toast("Ыдыс бос емес: алдыңғы әрекет аяқталсын.", "err"); return; }
         var src = A.spawn(it.k, it.id); if (src) { A.pourFrom(src, ves); S.sel = ves; S.lastVes = ves; A.refresh && A.refresh(); } return;
       }
@@ -9353,7 +9431,7 @@ var h=(location.hash||"").replace(/^#/,"").split("/")[0];if((h==="about"||h==="s
   }
   function drawInvPanel(pan, q) {
     q = (q || "").trim().toLowerCase();
-    var h = '<div class="l3i-h"><b>Барлық заттар</b><button type="button" class="l3i-c" aria-label="Жабу">×</button></div><input class="l3i-q" type="search" placeholder="Іздеу: HCl, колба, темір…" aria-label="Зат іздеу" value="' + E(q) + '"><p class="l3i-tip">Затты басыңыз — ' + (HSEL + 1) + '-ұяшыққа қойылады. Ұяшықты басқанда зат үстелге шығады.</p><div class="l3i-sc">';
+    var h = '<div class="l3i-h"><b>Барлық заттар</b><button type="button" class="l3i-c" aria-label="Жабу">×</button></div><input class="l3i-q" type="search" placeholder="Іздеу: HCl, колба, темір…" aria-label="Зат іздеу" value="' + E(q) + '"><p class="l3i-tip">Затты басыңыз — бірден үстелге шығады және ' + (HSEL + 1) + '-ұяшыққа сақталады.</p><div class="l3i-sc">';
     catalog().forEach(function (sec) { var its = sec[1].filter(function (it) { return !q || (it.n + " " + (it.s || "")).toLowerCase().indexOf(q) >= 0; }); if (!its.length) return; h += '<h4>' + sec[0] + '</h4><div class="l3i-g">' + its.map(function (it) { return '<button type="button" class="l3i-it" draggable="true" data-k="' + it.k + '" data-id="' + E(it.id) + '" title="' + E(it.n + (it.s ? " — " + it.s : "")) + '">' + ico(it) + '<span>' + E(it.n) + '</span></button>'; }).join("") + '</div>'; });
     pan.innerHTML = h + '</div>';
   }
@@ -9366,7 +9444,7 @@ var h=(location.hash||"").replace(/^#/,"").split("/")[0];if((h==="about"||h==="s
     fit(); try { new ResizeObserver(fit).observe(host); } catch (e) { window.addEventListener("resize", fit); }
     var root = host.closest(".l3"); if (root) root.classList.add("l3-hot");
     function openInv(on) { pan.hidden = !on; var b = bar.querySelector(".l3h-all"); if (b) b.setAttribute("aria-expanded", on ? "true" : "false"); if (on) { drawInvPanel(pan); var i = pan.querySelector(".l3i-q"); if (i) i.focus(); } }
-    function put(k, id) { loadHot(); var i = HOT[HSEL] ? HOT.indexOf(null) : HSEL; if (i < 0) i = HSEL; HOT[i] = { k: k, id: id }; HSEL = i; saveHot(); drawHot(bar); var it = findItem(k, id); try { window.L3APP.toast((i + 1) + "-ұяшыққа қойылды: " + (it ? it.n : id), ""); } catch (e) {} }
+    function put(k, id) { loadHot(); var i = HOT[HSEL] ? HOT.indexOf(null) : HSEL; if (i < 0) i = HSEL; HOT[i] = { k: k, id: id }; HSEL = i; saveHot(); drawHot(bar); var it = findItem(k, id); if (it) useItem(it, true); }
     bar.addEventListener("click", function (e) {
       var x = e.target.closest("[data-x]"); if (x) { HOT[+x.getAttribute("data-x")] = null; saveHot(); drawHot(bar); return; }
       if (e.target.closest(".l3h-all")) { openInv(pan.hidden); return; }
@@ -9402,7 +9480,7 @@ var h=(location.hash||"").replace(/^#/,"").split("/")[0];if((h==="about"||h==="s
     document.addEventListener("click", function (e) { if (!d.contains(e.target)) open(false); });
     host.appendChild(d); updUI(); hotbar(host);
   }
-  try { var st = document.createElement("style"); st.textContent = '.l3lc{position:absolute;left:10px;top:10px;z-index:5}.l3lc-b{display:flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;border:0;border-radius:10px;background:rgba(255,255,255,.92);color:#1b2730;font:inherit;font-size:13px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.15);cursor:pointer}.l3lc-p{position:absolute;left:0;top:44px;width:min(300px,80vw);padding:10px;border-radius:14px;background:#fff;color:#1b2730;box-shadow:0 10px 30px rgba(0,0,0,.22);display:flex;flex-direction:column;gap:8px}.l3lc-p[hidden]{display:none}.l3lc-p>b{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:#6b7b85}.l3lc-c{display:flex;gap:10px;align-items:center;padding:6px;border:2px solid transparent;border-radius:12px;background:#f4f6f7;color:inherit;font:inherit;text-align:left;cursor:pointer}.l3lc-c svg{width:96px;height:58px;border-radius:8px;flex:none}.l3lc-c strong{display:block;font-size:14px}.l3lc-c small{display:block;font-size:12px;color:#5b6b73;margin-top:2px}.l3lc-c[aria-pressed="true"]{border-color:#0f766e;background:#e8f4f2}.l3lc-b:focus-visible,.l3lc-c:focus-visible{outline:3px solid #7fe0ff}.l3-setp label:has(.l3-bgsel){display:none}.l3h{position:absolute;left:50%;bottom:58px;transform:translateX(-50%);z-index:5;display:flex;gap:4px;padding:5px;border-radius:12px;background:rgba(18,22,28,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:calc(100% - 16px);overflow-x:auto}.l3h-s{position:relative;flex:none}.l3h-b{position:relative;width:var(--hs,58px);height:var(--hs,58px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px;border:2px solid rgba(255,255,255,.16);border-radius:9px;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03));color:#fff;font:inherit;cursor:pointer}.l3h-b svg{width:34px;height:30px}.l3h-s.on .l3h-b{border-color:#ffd54a;box-shadow:0 0 0 2px rgba(255,213,74,.35) inset}.l3h-n{position:absolute;left:4px;top:2px;font-size:10px;font-weight:700;opacity:.7}.l3h-t{font-size:9.5px;line-height:1.1;max-width:54px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.l3h-plus{font-size:20px;opacity:.35}.l3h-x{position:absolute;right:-4px;top:-4px;width:20px;height:20px;border:0;border-radius:50%;background:#d23b2b;color:#fff;font-size:13px;line-height:1;cursor:pointer;opacity:0}.l3h-s:hover .l3h-x,.l3h-x:focus-visible{opacity:1}.l3h-all{position:sticky;left:0;z-index:1;flex:none;background:rgba(40,36,20,.96)!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:calc(var(--hs,58px) + 12px);height:var(--hs,58px);padding:2px 6px;border:2px solid rgba(255,213,74,.6);border-radius:9px;background:rgba(255,213,74,.14);color:#ffe58a;font:inherit;font-size:11px;font-weight:700;cursor:pointer}.l3h-b:focus-visible,.l3h-all:focus-visible,.l3i-it:focus-visible{outline:3px solid #7fe0ff;outline-offset:1px}.l3i{position:absolute;right:8px;top:8px;bottom:8px;width:min(360px,calc(100% - 16px));z-index:6;display:flex;flex-direction:column;border-radius:14px;background:rgba(20,25,31,.94);color:#eef3f6;box-shadow:0 12px 40px rgba(0,0,0,.45);padding:10px}.l3i[hidden]{display:none}.l3i-h{display:flex;justify-content:space-between;align-items:center}.l3i-c{width:36px;height:36px;border:0;border-radius:9px;background:rgba(255,255,255,.1);color:#fff;font-size:20px;cursor:pointer}.l3i-q{margin:8px 0 4px;min-height:40px;padding:6px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:14px}.l3i-tip{margin:0 0 6px;font-size:12px;opacity:.7}.l3i-sc{overflow:auto;flex:1;padding-right:2px}.l3i h4{margin:10px 0 6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.65}.l3i-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}.l3i-it{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:74px;padding:6px 4px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:rgba(255,255,255,.05);color:inherit;font:inherit;font-size:11.5px;line-height:1.15;text-align:center;cursor:pointer}.l3i-it:hover{background:rgba(255,213,74,.14);border-color:rgba(255,213,74,.5)}.l3i-it svg{width:40px;height:34px}.l3-hot .l3-inv,.l3-hot [data-bar=inv]{display:none!important}.l3h.sm .l3h-t{display:none}.l3h.sm .l3h-b svg{width:26px;height:22px}.l3h.sm .l3h-all span{display:none}.l3h.sm{gap:3px;padding:4px}'; document.head.appendChild(st); } catch (e) {}
+  try { var st = document.createElement("style"); st.textContent = '.l3lc{position:absolute;left:10px;top:10px;z-index:5}.l3lc-b{display:flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;border:0;border-radius:10px;background:rgba(255,255,255,.92);color:#1b2730;font:inherit;font-size:13px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.15);cursor:pointer}.l3lc-p{position:absolute;left:0;top:44px;width:min(300px,80vw);padding:10px;border-radius:14px;background:#fff;color:#1b2730;box-shadow:0 10px 30px rgba(0,0,0,.22);display:flex;flex-direction:column;gap:8px}.l3lc-p[hidden]{display:none}.l3lc-p>b{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:#6b7b85}.l3lc-c{display:flex;gap:10px;align-items:center;padding:6px;border:2px solid transparent;border-radius:12px;background:#f4f6f7;color:inherit;font:inherit;text-align:left;cursor:pointer}.l3lc-c svg{width:96px;height:58px;border-radius:8px;flex:none}.l3lc-c strong{display:block;font-size:14px}.l3lc-c small{display:block;font-size:12px;color:#5b6b73;margin-top:2px}.l3lc-c[aria-pressed="true"]{border-color:#0f766e;background:#e8f4f2}.l3lc-b:focus-visible,.l3lc-c:focus-visible{outline:3px solid #7fe0ff}.l3-setp label:has(.l3-bgsel){display:none}@media (max-width:600px){.l3-rx{left:8px!important;right:8px!important;top:auto!important;bottom:118px!important;max-width:none!important;max-height:42%;overflow:auto;font-size:13px}}.l3h{position:absolute;left:50%;bottom:58px;transform:translateX(-50%);z-index:5;display:flex;gap:4px;padding:5px;border-radius:12px;background:rgba(18,22,28,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:calc(100% - 16px);overflow-x:auto}.l3h-s{position:relative;flex:none}.l3h-b{position:relative;width:var(--hs,58px);height:var(--hs,58px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px;border:2px solid rgba(255,255,255,.16);border-radius:9px;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03));color:#fff;font:inherit;cursor:pointer}.l3h-b svg{width:34px;height:30px}.l3h-s.on .l3h-b{border-color:#ffd54a;box-shadow:0 0 0 2px rgba(255,213,74,.35) inset}.l3h-n{position:absolute;left:4px;top:2px;font-size:10px;font-weight:700;opacity:.7}.l3h-t{font-size:9.5px;line-height:1.1;max-width:54px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.l3h-plus{font-size:20px;opacity:.35}.l3h-x{position:absolute;right:-4px;top:-4px;width:20px;height:20px;border:0;border-radius:50%;background:#d23b2b;color:#fff;font-size:13px;line-height:1;cursor:pointer;opacity:0}.l3h-s:hover .l3h-x,.l3h-x:focus-visible{opacity:1}.l3h-all{position:sticky;left:0;z-index:1;flex:none;background:rgba(40,36,20,.96)!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:calc(var(--hs,58px) + 12px);height:var(--hs,58px);padding:2px 6px;border:2px solid rgba(255,213,74,.6);border-radius:9px;background:rgba(255,213,74,.14);color:#ffe58a;font:inherit;font-size:11px;font-weight:700;cursor:pointer}.l3h-b:focus-visible,.l3h-all:focus-visible,.l3i-it:focus-visible{outline:3px solid #7fe0ff;outline-offset:1px}.l3i{position:absolute;right:8px;top:8px;bottom:8px;width:min(360px,calc(100% - 16px));z-index:6;display:flex;flex-direction:column;border-radius:14px;background:rgba(20,25,31,.94);color:#eef3f6;box-shadow:0 12px 40px rgba(0,0,0,.45);padding:10px}.l3i[hidden]{display:none}.l3i-h{display:flex;justify-content:space-between;align-items:center}.l3i-c{width:36px;height:36px;border:0;border-radius:9px;background:rgba(255,255,255,.1);color:#fff;font-size:20px;cursor:pointer}.l3i-q{margin:8px 0 4px;min-height:40px;padding:6px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:14px}.l3i-tip{margin:0 0 6px;font-size:12px;opacity:.7}.l3i-sc{overflow:auto;flex:1;padding-right:2px}.l3i h4{margin:10px 0 6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.65}.l3i-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}.l3i-it{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:74px;padding:6px 4px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:rgba(255,255,255,.05);color:inherit;font:inherit;font-size:11.5px;line-height:1.15;text-align:center;cursor:pointer}.l3i-it:hover{background:rgba(255,213,74,.14);border-color:rgba(255,213,74,.5)}.l3i-it svg{width:40px;height:34px}.l3-hot .l3-inv,.l3-hot [data-bar=inv]{display:none!important}.l3h.sm .l3h-t{display:none}.l3h.sm .l3h-b svg{width:26px;height:22px}.l3h.sm .l3h-all span{display:none}.l3h.sm{gap:3px;padding:4px}'; document.head.appendChild(st); } catch (e) {}
   setTimeout(function () { if (window.L3LOC.cur == null && document.querySelector("#lbp canvas") && /^#labs(\/bench)?$/.test(location.hash || "") && typeof window.chbRR === "function") window.chbRR(); }, 0);
 })(0);
 /* LAB3D-END */</script></body></html>
