@@ -577,7 +577,7 @@
 
   /* ---------- тіркеу ---------- */
   var NEW = { ph: [ph1, ph2, ph3], buf: [buf1, buf2, buf3], hyd: [hyd1, hyd2, hyd3], ksp: [ksp1, ksp2, ksp3], tit: [tit1, tit2, tit3], red: [red1, red2, red3], cpl: [cpl1, cpl2, cpl3], pho: [pho1, pho2, pho3], sol: [sol1, sol2, sol3], ion: [ion1, ion2, ion3], det: [null, null, det3] };
-  window.CHB_T2_GEN = NEW;
+  window.CHB_T2_GEN = NEW; window.CHB_T2_LIB = { T: T, N: N, D: D, c: c, pick: pick, lg: lg };
   window.makeTask = function (topic, level) {
     var lv = Math.max(1, Math.min(3, +level || 1)), tp = topic;
     if (topic === "all") tp = pick(Object.keys(NEW).concat(["qual"]));

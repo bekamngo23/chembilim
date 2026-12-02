@@ -353,13 +353,68 @@
         return '<a class="pl-c g10-c" href="#play/' + g.id + '"><span class="g10-ci">' + icon(g.ic) + '</span><span class="g10-no">' + (k + 1) + "</span><b>" + E(g.t) + "</b><p>" + E(g.d) + '</p><span class="pl-s">' + (b[g.id] != null ? "Рекорд: " + b[g.id] + " · " : "") + E(g.ins) + " →</span></a>";
       }).join("") + "</div>";
       var mh = main.querySelector(".mh"); if (mh && mh.nextSibling) main.insertBefore(sec, mh.nextSibling); else main.insertBefore(sec, main.firstChild);
+      brGames(main, sec);
     } catch (e) {}
     return r;
   };
+  /* V223: «Салалар бойынша ойындар» — әр саланың сабақ ойындары (сұрыптау, жұптастыру, ретке қою) бір жерде, барлық сала тең */
+  var GBR = [["gen", "Жалпы"], ["inorg", "Бейорганикалық"], ["org", "Органикалық"], ["phys", "Физикалық"], ["bio", "Биохимия"], ["tech", "Хим. технология"], ["acbook", "Аналитикалық"]];
+  var GTY = { sort: "Сұрыптау", match: "Жұптастыру", order: "Ретке қою" };
+  /* физикалық химия, биохимия, технология сабақтарына ойындар (бұрын жоқ еді) */
+  var EXG = {
+    f1: { type: "sort", t: "Экзо ме, эндо ма?", cats: ["Экзотермиялық (жылу бөлінеді)", "Эндотермиялық (жылу сіңіріледі)"], items: [["Метанның жануы", 0], ["Әк сөндіру: CaO + H₂O", 0], ["Сутектің жануы", 0], ["Бейтараптану: HCl + NaOH", 0], ["Темірдің тот басуы", 0], ["Әктасты күйдіру: CaCO₃ → CaO + CO₂", 1], ["Судың электролизі", 1], ["Фотосинтез", 1], ["NH₄NO₃-тің суда еруі", 1]] },
+    f2: { type: "order", t: "Гесс заңымен есептеу қадамдары", hint: "Қадамдарды **бірінші қадамнан** бастап ретімен басыңыз.", items: ["Теңдеуді теңестіру", "ΔfH° мәндерін кестеден жазу", "Коэффициенттерге көбейту", "Σ(өнім) − Σ(бастапқы)", "Таңбасы бойынша қорыту"] },
+    f3: { type: "sort", t: "Энтропия артады ма, кемиді ме?", cats: ["ΔS > 0", "ΔS < 0"], items: [["Мұздың еруі", 0], ["Судың булануы", 0], ["CaCO₃ → CaO + CO₂↑", 0], ["NaCl-дың суда еруі", 0], ["2H₂ + O₂ → 2H₂O(с)", 1], ["N₂ + 3H₂ → 2NH₃", 1], ["Будың конденсациясы", 1], ["NH₃(г) + HCl(г) → NH₄Cl(қ)", 1]] },
+    f4: { type: "sort", t: "Реакция жылдамдығы не болады?", cats: ["Артады", "Азаяды"], items: [["Температураны көтеру", 0], ["Катализатор қосу", 0], ["Әрекеттесуші зат концентрациясын арттыру", 0], ["Қатты затты ұнтақтау", 0], ["Газ қоспасының қысымын арттыру", 0], ["Ингибитор қосу", 1], ["Ерітіндіні сұйылту", 1], ["Салқындату", 1]] },
+    f5: { type: "match", t: "Гальваникалық элемент: термин — мағынасы", pairs: [["Анод", "тотығу жүретін электрод"], ["Катод", "тотықсыздану жүретін электрод"], ["Тұзды көпір", "ерітінділерді жалғап, иондарды өткізеді"], ["ЭҚК", "электродтық потенциалдар айырмасы"], ["Сутектік электрод", "потенциалы 0 деп алынған эталон"], ["Даниэль элементі", "Zn | ZnSO₄ || CuSO₄ | Cu"]] },
+    f6: { type: "match", t: "Электролиз өнімдері (инертті электрод)", pairs: [["NaCl ерітіндісі", "катодта H₂, анодта Cl₂"], ["CuSO₄ ерітіндісі", "катодта Cu, анодта O₂"], ["NaCl балқымасы", "катодта Na, анодта Cl₂"], ["Na₂SO₄ ерітіндісі", "катодта H₂, анодта O₂"], ["CuCl₂ ерітіндісі", "катодта Cu, анодта Cl₂"]] },
+    f7: { type: "match", t: "Сәуле не бөлшек — табиғаты", pairs: [["α-сәуле", "гелий-4 ядросы"], ["β⁻-сәуле", "электрондар ағыны"], ["γ-сәуле", "электромагниттік толқын"], ["Нейтрон", "заряды жоқ нуклон"], ["Позитрон", "оң зарядты электрон"]] },
+    b1: { type: "sort", t: "Тағамда не көп?", cats: ["Ақуыз", "Көмірсу", "Май"], items: [["Ет", 0], ["Жұмыртқа ағы", 0], ["Сүзбе", 0], ["Нан", 1], ["Күріш", 1], ["Қант", 1], ["Картоп", 1], ["Сары май", 2], ["Өсімдік майы", 2], ["Жаңғақ", 2]] },
+    b2: { type: "match", t: "Элемент — ағзадағы рөлі", pairs: [["Fe", "гемоглобин: оттек тасымалы"], ["Ca", "сүйек пен тіс"], ["I", "қалқанша без гормондары"], ["K", "жасуша ішіндегі негізгі катион"], ["F", "тіс эмалін нығайтады"], ["Co", "B₁₂ витаминінің құрамы"]] },
+    b3: { type: "sort", t: "Фермент, витамин әлде гормон?", cats: ["Фермент", "Витамин", "Гормон"], items: [["Амилаза", 0], ["Пепсин", 0], ["Каталаза", 0], ["Липаза", 0], ["Аскорбин қышқылы (C)", 1], ["Ретинол (A)", 1], ["Кальциферол (D)", 1], ["Инсулин", 2], ["Адреналин", 2], ["Тироксин", 2]] },
+    b4: { type: "sort", t: "Ыдырау ма, синтез бе?", cats: ["Катаболизм (ыдырау)", "Анаболизм (синтез)"], items: [["Гликолиз", 0], ["Майлардың тотығуы", 0], ["Ақуыздың аминқышқылдарға ыдырауы", 0], ["Гликогеннің ыдырауы", 0], ["Ақуыз биосинтезі", 1], ["Гликоген синтезі", 1], ["ДНҚ репликациясы", 1], ["Фотосинтез", 1]] },
+    b_blood: { type: "match", t: "Қан құрамы — қызметі", pairs: [["Эритроцит", "оттек тасымалдайды"], ["Лейкоцит", "инфекциядан қорғайды"], ["Тромбоцит", "қанның ұюы"], ["Плазма", "қанның сұйық бөлігі"], ["Гидрокарбонат буфері", "pH ≈ 7,4 ұстап тұрады"], ["Альбумин", "плазманың негізгі ақуызы"]] },
+    t1: { type: "match", t: "Өндіріс принципі — мысалы", pairs: [["Қарсы ағын", "домна пешінде шихта төмен, газ жоғары"], ["Циркуляция", "әрекеттеспеген N₂ мен H₂ қайта жіберіледі"], ["Катализ", "SO₂ тотығуында V₂O₅"], ["Жылу алмасу", "реакция жылуы кіретін газды қыздырады"], ["Қайнаған қабат", "пиритті күйдіру пеші"]] },
+    t2: { type: "order", t: "Кеннен болатқа дейін", hint: "Сатыларды **кеннен** бастап ретімен басыңыз.", items: ["Кенді байыту", "Агломерат пен кокс дайындау", "Домна пеші: шойын", "Оттекті конвертер: көміртекті азайту", "Болат құю"] },
+    t3: { type: "match", t: "Тыңайтқыш — формуласы", pairs: [["Аммиак селитрасы", "NH₄NO₃"], ["Карбамид", "(NH₂)₂CO"], ["Аммоний сульфаты", "(NH₄)₂SO₄"], ["Қос суперфосфат", "Ca(H₂PO₄)₂"], ["Калий хлориді", "KCl"]] },
+    t4: { type: "order", t: "Күкірт қышқылы өндірісі", hint: "Сатыларды **шикізаттан** бастап ретімен басыңыз.", items: ["Пиритті күйдіру → SO₂", "Газды тазарту", "SO₂ → SO₃ (V₂O₅)", "SO₃-ті H₂SO₄-ке сіңіру → олеум", "Олеумды сұйылту"] },
+    t5: { type: "match", t: "Мұнай фракциясы — қолданылуы", pairs: [["Газ фракциясы", "тұрмыстық отын"], ["Бензин", "автомобиль отыны"], ["Керосин", "реактивті ұшақ отыны"], ["Дизель отыны", "дизель қозғалтқыштары"], ["Мазут", "қазандық отыны, майлау майлары"], ["Гудрон", "битум, жол асфальты"]] },
+    t6: { type: "sort", t: "Полимер қалай алынады?", cats: ["Полимеризация", "Поликонденсация"], items: [["Полиэтилен", 0], ["Полипропилен", 0], ["Поливинилхлорид", 0], ["Полистирол", 0], ["Лавсан (ПЭТ)", 1], ["Фенолформальдегид шайыры", 1], ["Нейлон-6,6", 1]] },
+    t7: { type: "match", t: "Өнеркәсіптегі электролиз", pairs: [["Алюминий", "Al₂O₃-тің криолиттегі балқымасы"], ["Хлор мен сілті", "NaCl ерітіндісі"], ["Мысты тазарту", "анод — тазаланбаған мыс"], ["Мырыш", "ZnSO₄ ерітіндісі"], ["Гальваника", "бұйымды металл қабатымен қаптау"]] },
+    t8: { type: "sort", t: "Материал түрі", cats: ["Металдар", "Полимерлер", "Керамика, шыны", "Композиттер"], items: [["Болат", 0], ["Дюралюминий", 0], ["Жез", 0], ["Полиэтилен", 1], ["Резеңке", 1], ["Фарфор", 2], ["Кварц шынысы", 2], ["Кірпіш", 2], ["Темірбетон", 3], ["Көміртекті талшықты пластик", 3]] }
+  };
+  try { if (window.LX) for (var gk in EXG) { if (!LX[gk]) LX[gk] = {}; if (!LX[gk].game) LX[gk].game = EXG[gk]; } } catch (e) {}
+  function gmOf(l) { var x = window.LX && LX[l.id]; return x && x.game && x.game.type ? x.game : (l.game && l.game.type ? l.game : (EXG[l.id] || null)); }
+  function brGames(main, after) {
+    if (!window.CRS || typeof window.gameRun !== "function") return;
+    var brs = GBR.filter(function (b) { return CRS[b[0]] && (CRS[b[0]].L || []).some(gmOf); });
+    if (!brs.length) return;
+    var cur = brs[0][0]; try { var sv = localStorage.getItem("chb_gbr"); if (sv && brs.some(function (b) { return b[0] === sv; })) cur = sv; } catch (e) {}
+    var sec = document.createElement("section"); sec.className = "g10-top gbr";
+    sec.innerHTML = '<div class="part-h"><h2>Салалар бойынша ойындар</h2></div><p class="g10-lead">Әр саланың сабақтарындағы ойындар: сұрыптау, жұптастыру, ретке қою.</p><div class="prx-br gbr-br" role="tablist" aria-label="Химия салалары">' + brs.map(function (b) { return '<button type="button" role="tab" data-gb="' + b[0] + '">' + b[1] + '</button>'; }).join("") + '</div><div class="pl-grid gbr-grid"></div><div class="g10-box gbr-box" hidden><div class="gbr-h"><b></b><button type="button" class="btn gbr-x">Жабу</button></div><div class="gm-box"></div></div>';
+    after.parentNode.insertBefore(sec, after.nextSibling);
+    var grid = sec.querySelector(".gbr-grid"), box = sec.querySelector(".gbr-box");
+    function draw() {
+      [].forEach.call(sec.querySelectorAll("[data-gb]"), function (b) { b.setAttribute("aria-selected", String(b.getAttribute("data-gb") === cur)); });
+      var c = CRS[cur];
+      grid.innerHTML = (c.L || []).filter(gmOf).map(function (l) { var g = gmOf(l); return '<button type="button" class="pl-c g10-c gbr-c" data-l="' + E(l.id) + '"><b>' + E(g.t || "Ойын") + '</b><p>' + E(l.t) + '</p><span class="pl-s">' + (GTY[g.type] || "Ойын") + ' →</span></button>'; }).join("");
+      box.hidden = true;
+    }
+    sec.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-gb]"); if (b) { cur = b.getAttribute("data-gb"); try { localStorage.setItem("chb_gbr", cur); } catch (x) {} draw(); return; }
+      var x = e.target.closest(".gbr-x"); if (x) { box.hidden = true; return; }
+      var g = e.target.closest("[data-l]"); if (!g) return;
+      var l = (CRS[cur].L || []).filter(function (q) { return q.id === g.getAttribute("data-l"); })[0]; if (!l) return;
+      var gg = gmOf(l); if (!gg) return; box.hidden = false; box.querySelector(".gbr-h b").textContent = (gg.t || "Ойын") + " · " + l.t;
+      var ob = box.querySelector(".gm-box"), nb = document.createElement("div"); nb.className = "gm-box"; ob.parentNode.replaceChild(nb, ob); try { gameRun(nb, gg, cur); } catch (er) { box.querySelector(".gm-box").textContent = "Ойынды ашу мүмкін болмады."; }
+      box.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    draw();
+  }
   G.forEach(function (g) { var f = g.run; g.run = function (box) { return f.call(g, box); }; });
 
   try {
-    var css = '.g10-top{margin-bottom:8px}.g10-lead{margin:-2px 0 12px;font-size:14px;color:var(--ink3,#6b7b85)}.g10-c{position:relative}.g10-ci{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--pa-soft,rgba(15,118,110,.1));margin-bottom:4px}.g10-ci svg{width:24px;height:24px;fill:none;stroke:var(--pa,#0f766e);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.g10-no{position:absolute;top:14px;right:16px;font:700 13px/1 var(--f-serif,serif);color:var(--ink3,#6b7b85)}' +
+    var css = '.gbr-br{margin:0 0 12px}.gbr-c{text-align:left;font:inherit;color:inherit;cursor:pointer}.gbr-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.gbr-h b{font-size:15.5px}.g10-top{margin-bottom:8px}.g10-lead{margin:-2px 0 12px;font-size:14px;color:var(--ink3,#6b7b85)}.g10-c{position:relative}.g10-ci{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--pa-soft,rgba(15,118,110,.1));margin-bottom:4px}.g10-ci svg{width:24px;height:24px;fill:none;stroke:var(--pa,#0f766e);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.g10-no{position:absolute;top:14px;right:16px;font:700 13px/1 var(--f-serif,serif);color:var(--ink3,#6b7b85)}' +
       '.g10-box{max-width:820px;border:1px solid var(--line,#dfe4e7);border-radius:18px;background:var(--surface,#fff);padding:16px;margin-top:12px}.g10-hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.g10-st{display:flex;flex-direction:column;min-width:78px;padding:6px 12px;border-radius:12px;background:var(--surface2,rgba(127,127,127,.1))}.g10-st small{font-size:11.5px;color:var(--ink3,#6b7b85)}.g10-st b{font-size:18px;font-variant-numeric:tabular-nums}' +
       '.g10-q{margin:6px 0 10px;font-size:15.5px}.g10-q2{margin:14px 0 8px}.g10-fb{min-height:22px;margin:10px 0 0;font-size:14.5px;color:var(--ink2,#41505a)}.g10-fb .btn{margin-left:8px}.g10-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}' +
       '.g10-ok{animation:g10ok .45s}.g10-bad{animation:g10bad .4s}@keyframes g10ok{40%{transform:scale(1.08)}}@keyframes g10bad{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}' +
