@@ -34,7 +34,7 @@
       var base = INN ? S.base : ctx.key, ik = base + "_in", XD = window.X3D, qb = host.querySelector(".x3-q");
       if (XD && XD[ik] && qb) {
         var vw = document.createElement("div"); vw.className = "x3-vw"; vw.setAttribute("role", "group"); vw.setAttribute("aria-label", "Көрініс");
-        [[base, "Технологиялық", "Бүкіл қондырғы: шикізаттан өнімге дейін"], [ik, XD[ik].short || "Негізгі аппарат", "Негізгі аппараттың ішінде не болатыны"]].forEach(function (o) {
+        [[base, "Технологиялық", "Бүкіл қондырғы: шикізаттан өнімге дейін"], [ik, XD[ik].short || "Негізгі ақпарат", "Негізгі ақпарат: процестің қысқаша түсіндірмесі"]].forEach(function (o) {
           var b = document.createElement("button"); b.type = "button"; b.textContent = o[1]; b.title = o[2]; var on = o[0] === (INN ? ik : base); b.setAttribute("aria-pressed", on ? "true" : "false");
           b.onclick = function () { if (on) return; try { sessionStorage.setItem("x3sw", "1"); } catch (e) {} location.hash = "#explore/" + o[0]; };
           vw.appendChild(b);
@@ -147,15 +147,11 @@
   window.X3INNER = function (key, o) {
     var X = window.X3D, B = X && X[key]; if (!B || X[key + "_in"]) return;
     var D = {}; for (var k in B) D[k] = B[k];
-    var idx = o.steps, map = {}; idx.forEach(function (si, j) { map[si] = j; });
-    D.inner = 1; D.base = key; D.q = o.name; D.short = o.short || "Негізгі аппарат"; D.mode0 = "real"; D.v2 = 1;
-    D.steps = idx.map(function (si) { return B.steps[si]; });
-    D.labels = (B.labels || []).filter(function (l) { return (l.s || []).some(function (q) { return q in map; }); }).map(function (l) { var c = {}; for (var k2 in l) c[k2] = l[k2]; c.s = l.s.filter(function (q) { return q in map; }).map(function (q) { return map[q]; }); return c; });
-    var C = o.c, R = o.r;
-    D.tags = (B.tags || []).filter(function (t) { var dx = t.p[0] - C[0], dz = t.p[2] - C[2]; return Math.sqrt(dx * dx + dz * dz) < R * 1.6; });
-    var bt = o.by || [B.free.by[0], B.free.by[1]];
-    D.free = { az: B.steps[idx[0]].cam[0], el: B.steps[idx[0]].cam[1], d: B.steps[idx[0]].cam[2], tg: C, bx: [C[0] - R * 2, C[0] + R * 2], bz: [C[2] - R * 2, C[2] + R * 2], by: bt };
-    if (o.dmax) D.dmax = o.dmax;
+    D.inner = 1; D.base = key; D.q = o.q; D.short = "Негізгі ақпарат"; D.mode0 = "real"; D.v2 = 1;
+    /* кезеңдер: мәтіні алдыңғы нұсқадан; камера/белгі жаңа модельдегі сәйкес кезеңнен (ref) не өзінікі */
+    D.steps = o.steps.map(function (st) { var c = { t: st.t, d: st.d }, r = st.ref != null ? B.steps[st.ref] : null; ["cam", "tg", "hl", "band", "fl"].forEach(function (f) { if (st[f] != null) c[f] = st[f]; else if (r && r[f] != null) c[f] = r[f]; }); return c; });
+    D.labels = o.labels; D.tags = B.tags;
+    D.free = {}; for (var f in B.free) D.free[f] = B.free[f];
     D.build = function (ctx) { ctx.innerS = D; return B.build(ctx); };
     X[key + "_in"] = D;
     /* бет «_in» кілтімен тікелей ашылса — модель анықталған соң қайта саламыз */
@@ -770,7 +766,8 @@
   /* Таңдау тізіміндегі атауы */
   try { (window.X3LIST || []).forEach(function (l) { if (l[0] === "dist") { l[1] = "Мұнай фракциялары"; l[2] = "Атмосфералық айдау: пеш, колонна, стриппинг, өнімдер"; } }); } catch (e) {}
   X.dist.v2 = 1;
-  if (window.X3INNER) window.X3INNER("dist", { name: "Ректификациялық колонна", steps: [4, 5, 7, 8, 9, 10, 11], c: [0.5, 6, 0], r: 4, by: [0, 13] });
+  /* «Негізгі ақпарат»: сайттың алдыңғы нұсқасындағы (V188) мәтін мен жазулар, жаңа модельде */
+  if (window.X3INNER) window.X3INNER("dist", {"q": "Мұнайдан бензин қалай алынады?", "steps": [{"t": "Ректификациялық колонна", "d": "Мұнай — жүздеген көмірсутектің қоспасы. Оны <b>қайнау температурасына</b> қарай бөлшектерге (фракцияларға) бөледі. Колоннаның биіктігі 50 м-ге дейін жетеді.", "cam": [0.4, 0.18, 24], "tg": [0, 6, 0]}, {"t": "Пеш: 400 °C", "d": "Шикі мұнай пеште 350–400 °C-қа дейін қыздырылып, буға айналады және колоннаның төменгі жағына беріледі.", "ref": 3}, {"t": "Бу жоғары көтеріледі", "d": "Колоннада жоғары қарай <b>салқындай береді</b>. Әр тарелкада өз қайнау температурасына жеткен заттар конденсацияланады.", "cam": [0.45, 0.14, 16], "tg": [0, 6, 0], "band": [[1.4, 3.1, 16742960]]}, {"t": "Жеңіл фракциялар — жоғарыда", "d": "Ұсақ молекулалар (газ, бензин) ең жоғарыға дейін көтеріледі, себебі олардың қайнау температурасы төмен.", "cam": [0.5, 0.14, 11], "tg": [0.5, 9, 0], "band": [[7.8, 11.3, 16764762]]}, {"t": "Ауыр фракциялар — төменде", "d": "Ірі молекулалар (дизель, мазут) тез конденсацияланып, төменгі тарелкалардан алынады. Мазуттан майлау майлары мен битум алынады.", "cam": [0.5, 0.12, 11], "tg": [0.5, 3.2, 0], "band": [[0.9, 5.2, 14054970]]}, {"t": "Крекинг: ұзын молекулаларды бөлшектеу", "d": "Ауыр фракциялар артық қалады, ал бензинге сұраныс көп. Сондықтан ұзын молекулаларды 450–500 °C-та катализатормен (цеолит) <b>қысқаларға бөледі</b>: C₁₀H₂₂ → C₈H₁₈ (бензин) + C₂H₄ (этилен). Этиленнен полиэтилен жасалады.", "ref": 11}], "labels": [{"p": [0, 10.9, 0.3], "t": "Газ", "u": "C₁–C₄, <40 °C · отын, газ баллоны", "o": [60, 0], "s": [0, 3]}, {"p": [1.3, 8.2, 0.3], "t": "Бензин", "u": "C₅–C₁₀, 40–200 °C · автокөлік отыны", "o": [60, 0], "s": [0, 3]}, {"p": [1.3, 6.4, 0.3], "t": "Керосин", "u": "C₁₀–C₁₆, 180–250 °C · ұшақ отыны", "o": [60, 0], "s": [0, 2]}, {"p": [1.3, 4.8, 0.3], "t": "Дизель отыны", "u": "C₁₄–C₂₀, 250–350 °C · жүк көлігі, пойыз", "o": [60, 0], "s": [0, 4]}, {"p": [0, 1.2, 1.2], "t": "Мазут", "u": "C₂₀+, >350 °C · кеме отыны, битум, майлар", "o": [60, 0], "s": [0, 4]}, {"p": [-5.2, 3.7, -0.2], "t": "Пеш", "u": "мұнай → бу, 400 °C", "o": [-60, 30], "s": [0, 1]}, {"p": [-0.6, 2.3, 0], "t": "Бу кіреді", "u": "", "o": [-90, -20], "s": [1, 2]}]});
   /* бет бұрын (ескі сахнамен) салынып қойған болса — қайта саламыз */
   setTimeout(function () { var c = window.X3CUR; if (c && c.key === "dist" && !c.v2 && c.box && c.box.isConnected && typeof window.chbRR === "function") window.chbRR(); }, 0);
 })();
