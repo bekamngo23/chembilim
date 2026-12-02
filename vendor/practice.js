@@ -49,7 +49,7 @@
     function run() {
       var t = PT.filter(function (q) { return q[0] === S[key]; })[0], m = modOf(t[0]); prSave(S); stats(); tt.textContent = t[1];
       if (mode === "task") {
-        sub.innerHTML = '<div class="prx-lv" role="group" aria-label="Деңгей">' + [[1, "Оңай"], [2, "Орта"], [3, "Күрделі"]].map(function (l) { return '<button type="button" data-lv="' + l[0] + '" aria-pressed="' + (S.lv === l[0]) + '">' + l[1] + '</button>'; }).join("") + '</div><button type="button" class="prx-ex">Үлгі шешімін көру</button>';
+        sub.innerHTML = '<div class="prx-lv" role="group" aria-label="Деңгей">' + [[1, "Негізгі"], [2, "Орта"], [3, "Жоғары (ЖОО)"]].map(function (l) { return '<button type="button" data-lv="' + l[0] + '" aria-pressed="' + (S.lv === l[0]) + '">' + l[1] + '</button>'; }).join("") + '</div><button type="button" class="prx-ex">Үлгі шешімін көру</button>';
         newTask(t, false); sub.querySelector(".prx-ex").onclick = function () { newTask(t, true); };
         [].forEach.call(sub.querySelectorAll("[data-lv]"), function (b) { b.onclick = function () { S.lv = +b.getAttribute("data-lv"); prSave(S); run(); }; });
       } else {
@@ -59,7 +59,7 @@
     }
     function newTask(t, example) {
       var task; try { task = makeTask(t[2], S.lv); } catch (e) { box.innerHTML = '<p class="prx-note">Есеп құрастыру мүмкін болмады.</p>'; return; }
-      runTask(box, task, { tag: ["", "Оңай", "Орта", "Күрделі"][S.lv], done: function (ok) { try { if (!P.tk) P.tk = { pts: 0, ok: 0, all: 0, streak: 0, best: 0, t: {} }; var k = P.tk; k.all++; if (ok) { k.ok++; k.streak++; k.pts += 10 * S.lv; k.best = Math.max(k.best, k.streak); } else k.streak = 0; var r = k.t[task.t] || (k.t[task.t] = { a: 0, c: 0 }); r.a++; if (ok) r.c++; if (window.noteMiss) noteMiss(task, ok); save(); } catch (e) {} stats(); addNext(); } });
+      runTask(box, task, { tag: ["", "Негізгі", "Орта", "Жоғары (ЖОО)"][S.lv], done: function (ok) { try { if (!P.tk) P.tk = { pts: 0, ok: 0, all: 0, streak: 0, best: 0, t: {} }; var k = P.tk; k.all++; if (ok) { k.ok++; k.streak++; k.pts += 10 * S.lv; k.best = Math.max(k.best, k.streak); } else k.streak = 0; var r = k.t[task.t] || (k.t[task.t] = { a: 0, c: 0 }); r.a++; if (ok) r.c++; if (window.noteMiss) noteMiss(task, ok); save(); } catch (e) {} stats(); addNext(); } });
       if (example) { var sh = box.querySelector("#rsh"); if (sh) sh.click(); var h = document.createElement("p"); h.className = "prx-note prx-exn"; h.textContent = "Бұл — үлгі: шешу жолын оқып шық, сосын ұқсас есепті өзің шығар."; box.insertBefore(h, box.firstChild); addNext(true); }
       function addNext(ex) { if (box.querySelector(".prx-next")) return; var b = document.createElement("button"); b.type = "button"; b.className = "btn pri prx-next"; b.textContent = ex ? "Енді өзім шығарамын →" : "Келесі есеп →"; b.onclick = function () { newTask(t, false); }; box.appendChild(b); }
     }
