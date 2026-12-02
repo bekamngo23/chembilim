@@ -7,7 +7,7 @@
   if (window.LAB3D) return;
   if (typeof window.l3buildRoom !== "function" || !window.THREE) { if ((n || 0) < 400) setTimeout(function () { boot((n || 0) + 1); }, 50); return; }
   window.LAB3D = 1;
-  var T = window.THREE, FL = -3.2, CE = 7.4, XW = 12, ZB = -11, ZF = 22;
+  var EXP = 0, T = window.THREE, FL = -3.2, CE = 7.4, XW = 12, ZB = -11, ZF = 22;
   function C(h) { try { if (typeof window.l3c === "function") return window.l3c(h); } catch (e) {} var c = new T.Color(h); if (c.convertSRGBToLinear) c.convertSRGBToLinear(); return c; }
   function tex(w, h, fn, rx, ry) { var cv = document.createElement("canvas"); cv.width = w; cv.height = h; fn(cv.getContext("2d"), w, h); var t = new T.CanvasTexture(cv); if ("colorSpace" in t) t.colorSpace = T.SRGBColorSpace || "srgb"; else t.encoding = T.sRGBEncoding; t.anisotropy = 8; if (rx) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry || rx); } return t; }
   function rn(i) { var x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
@@ -22,7 +22,7 @@
 
   function mats(o) {
     var m = {};
-    m.solid = M({ map: tex(512, 512, function (c, W, H) { c.fillStyle = o.top || "#e9ebec"; c.fillRect(0, 0, W, H); speck(c, W, H, 14000, ["rgba(120,128,134,.22)", "rgba(255,255,255,.5)", "rgba(80,86,92,.12)"]); }, 4, 2), color: 0xffffff, roughness: .38 });
+    m.solid = M({ map: tex(512, 512, function (c, W, H) { c.fillStyle = o.top || "#e9ebec"; c.fillRect(0, 0, W, H); speck(c, W, H, 9000, ["rgba(255,255,255,.05)", "rgba(0,0,0,.18)"]); }, 4, 2), color: 0xffffff, roughness: .62, envMapIntensity: .25 });
     m.white = M({ color: o.cab || 0xeef0f1, roughness: .42 });
     m.white2 = M({ color: o.cab2 || 0xe2e6e8, roughness: .45 });
     m.gap = M({ color: 0x8e979d, roughness: .7 });
@@ -31,7 +31,7 @@
     m.dark = M({ color: 0x2d3237, roughness: .55 });
     m.led = M({ color: 0xffffff, emissive: 0xfffaf0, emissiveIntensity: 1.6 });
     m.basin = M({ color: 0x4a5056, roughness: .35, metalness: .1 });
-    m.glass = new T.MeshStandardMaterial({ color: C(0xe4f1f6), transparent: true, opacity: .22, roughness: .05, metalness: .1, depthWrite: false });
+    m.glass = new T.MeshStandardMaterial({ color: C(0xe4f1f6), transparent: true, opacity: .22, roughness: .12, metalness: 0, envMapIntensity: .4, depthWrite: false });
     m.frost = new T.MeshStandardMaterial({ color: C(0xcfd8dd), transparent: true, opacity: .75, roughness: .4, depthWrite: false });
     return m;
   }
@@ -110,12 +110,12 @@
   }
 
   var LOC = {
-    lab: { n: "Заманауи зертхана", d: "Ақ арал-үстелдер, жарық сөрелер, раковина", bg: 0xe6ecee, hemi: [0xf6f9ff, 0x6c757c, .34], key: [0xfff7ec, .8], mats: { top: "#e3e6e8", cab: 0xe9ecee, cab2: 0xd9dee1 },
+    lab: { n: "Заманауи зертхана", d: "Арал-үстелдер, жарық сөрелер, раковина", bg: 0x252c33, hemi: [0xdfe8f2, 0x3a4048, .26], key: [0xfff3e2, 1.05], spot: 0xfff1dc, env: .35, exp: .92, mats: { top: "#262b31", cab: 0xd3d9dd, cab2: 0xbfc7cc },
       build: function (g, m) {
-        var wallT = tex(512, 512, function (c, W, H) { c.fillStyle = "#e6ede9"; c.fillRect(0, 0, W, H); speck(c, W, H, 4000, ["rgba(0,0,0,.025)", "rgba(255,255,255,.25)"]); }, 6, 2);
-        var floorT = tex(1024, 1024, function (c, W, H) { for (var y = 0; y < H; y += 256) for (var x = 0; x < W; x += 256) { var v = 186 + rn(x * 3 + y) * 14 | 0; c.fillStyle = "rgb(" + v + "," + (v + 2) + "," + (v + 3) + ")"; c.fillRect(x, y, 256, 256); } speck(c, W, H, 30000, ["rgba(90,96,100,.12)", "rgba(255,255,255,.18)"]); c.strokeStyle = "rgba(120,126,130,.55)"; c.lineWidth = 3; for (var k = 0; k <= W; k += 256) { c.beginPath(); c.moveTo(k, 0); c.lineTo(k, H); c.stroke(); c.beginPath(); c.moveTo(0, k); c.lineTo(W, k); c.stroke(); } }, 6, 8);
-        var ceilT = tex(512, 512, function (c, W, H) { c.fillStyle = "#f3f4f4"; c.fillRect(0, 0, W, H); speck(c, W, H, 9000, ["rgba(90,96,100,.22)", "rgba(150,155,160,.18)"]); c.strokeStyle = "#cfd4d8"; c.lineWidth = 8; c.strokeRect(0, 0, W, H); }, 12, 16);
-        shell(g, { floor: M({ map: floorT, color: 0xffffff, roughness: .22, metalness: .03 }), ceil: M({ map: ceilT, color: 0xffffff, roughness: .95 }), wall: M({ map: wallT, color: 0xffffff, roughness: .85 }), skirt: 0xd6dadc });
+        var wallT = tex(512, 512, function (c, W, H) { c.fillStyle = "#a9b6b4"; c.fillRect(0, 0, W, H); speck(c, W, H, 4000, ["rgba(0,0,0,.025)", "rgba(255,255,255,.25)"]); }, 6, 2);
+        var floorT = tex(1024, 1024, function (c, W, H) { for (var y = 0; y < H; y += 256) for (var x = 0; x < W; x += 256) { var v = 66 + rn(x * 3 + y) * 10 | 0; c.fillStyle = "rgb(" + v + "," + (v + 8) + "," + (v + 18) + ")"; c.fillRect(x, y, 256, 256); } speck(c, W, H, 40000, ["rgba(150,170,200,.22)", "rgba(20,26,34,.3)", "rgba(220,230,240,.12)"]); c.strokeStyle = "rgba(20,26,32,.45)"; c.lineWidth = 3; for (var k = 0; k <= W; k += 256) { c.beginPath(); c.moveTo(k, 0); c.lineTo(k, H); c.stroke(); c.beginPath(); c.moveTo(0, k); c.lineTo(W, k); c.stroke(); } }, 6, 8);
+        var ceilT = tex(512, 512, function (c, W, H) { c.fillStyle = "#c9cdd0"; c.fillRect(0, 0, W, H); speck(c, W, H, 9000, ["rgba(90,96,100,.22)", "rgba(150,155,160,.18)"]); c.strokeStyle = "#cfd4d8"; c.lineWidth = 8; c.strokeRect(0, 0, W, H); }, 12, 16);
+        shell(g, { floor: M({ map: floorT, color: 0xffffff, roughness: .55, metalness: .02 }), ceil: M({ map: ceilT, color: 0xffffff, roughness: .95 }), wall: M({ map: wallT, color: 0xffffff, roughness: .85 }), skirt: 0xd6dadc });
         for (var z = -9; z < 20; z += 5) [-8, -2.5, 2.5, 8].forEach(function (x) { louverPanel(g, x, z); });
         gasPipe(g, CE - .9);
         [-7.5, -2.5, 2.5, 7.5].forEach(function (z) { windowPVC(g, -XW + .02, z, 3.0, 3.4, 2.4, Math.PI / 2, ["#bfe0f6", "#e8f3fa"]); });
@@ -128,12 +128,12 @@
         var H = grp(XW - .55, FL, 1.2, -Math.PI / 2, g); box(2.8, 3.0, 1.1, m.white, 0, 1.5, 0, H); box(2.8, 2.8, 1.1, m.white, 0, 5.4, -.05, H); box(2.5, 1.9, .9, M({ color: 0xdfe6ea, emissive: 0x2a3a44, emissiveIntensity: .3, roughness: .7 }), 0, 4.0, .02, H); plane(2.5, 1.5, m.glass, 0, 4.3, .56, 0, 0, H).renderOrder = 3; box(2.5, .06, .08, m.alu, 0, 3.55, .58, H); box(2.6, .8, .04, m.white2, 0, 6.3, .56, H); plane(1.0, .24, label(1.0, .24, "Сорғыш шкаф", "#0f5132", "#fff"), 0, 6.3, .59, 0, 0, H);
         [[-2.2, 2.6], [-.4, 2.7], [1.4, 2.6], [-2.2, -2.7], [.6, -2.7], [-6, -4.2], [-3.5, -4.3], [1.5, -4.2]].forEach(function (q) { stool(g, q[0], q[1]); });
       } },
-    school: { n: "Мектеп кабинеті", d: "Көрсету үстелі, жасыл тақта, парталар", bg: 0xefe6d6, hemi: [0xfff3e0, 0x7a6650, .36], key: [0xffeed6, .8], mats: { top: "#dcd4c4", cab: 0xf3efe6, cab2: 0xe6dfd0 },
+    school: { n: "Мектеп кабинеті", d: "Көрсету үстелі, жасыл тақта, парталар", bg: 0x2e2620, hemi: [0xffe9cf, 0x4a3a2c, .26], key: [0xffe8c8, 1.05], spot: 0xffe6c4, env: .35, exp: .92, mats: { top: "#2c2d30", cab: 0xd8cfbf, cab2: 0xc7bca8 },
       build: function (g, m) {
-        var wallT = tex(512, 512, function (c, W, H) { c.fillStyle = "#efe7d6"; c.fillRect(0, 0, W, H); speck(c, W, H, 5000, ["rgba(0,0,0,.03)", "rgba(255,255,255,.3)"]); }, 6, 2);
-        var lowT = tex(512, 256, function (c, W, H) { c.fillStyle = "#8fb3a0"; c.fillRect(0, 0, W, H); speck(c, W, H, 5000, ["rgba(0,0,0,.05)", "rgba(255,255,255,.12)"]); }, 8, 1);
-        var linT = tex(1024, 1024, function (c, W, H) { c.fillStyle = "#9c6f4a"; c.fillRect(0, 0, W, H); for (var y = 0; y < H; y += 64) for (var x = 0; x < W; x += 256) { var o = (y / 64) % 2 ? 128 : 0, v = rn(x + y * 3) * 30; c.fillStyle = "rgba(" + (60 + v | 0) + "," + (35 + v * .6 | 0) + ",20,.25)"; c.fillRect(x - o, y, 254, 62); c.fillRect(x - o + W, y, 254, 62); } speck(c, W, H, 20000, ["rgba(0,0,0,.08)", "rgba(255,230,200,.08)"]); }, 6, 8);
-        var ceilT = tex(256, 256, function (c, W, H) { c.fillStyle = "#f6f3ee"; c.fillRect(0, 0, W, H); speck(c, W, H, 1500, ["rgba(0,0,0,.03)"]); }, 10, 14);
+        var wallT = tex(512, 512, function (c, W, H) { c.fillStyle = "#c9bb9f"; c.fillRect(0, 0, W, H); speck(c, W, H, 5000, ["rgba(0,0,0,.03)", "rgba(255,255,255,.3)"]); }, 6, 2);
+        var lowT = tex(512, 256, function (c, W, H) { c.fillStyle = "#5f8270"; c.fillRect(0, 0, W, H); speck(c, W, H, 5000, ["rgba(0,0,0,.05)", "rgba(255,255,255,.12)"]); }, 8, 1);
+        var linT = tex(1024, 1024, function (c, W, H) { c.fillStyle = "#6e4a2e"; c.fillRect(0, 0, W, H); for (var y = 0; y < H; y += 64) for (var x = 0; x < W; x += 256) { var o = (y / 64) % 2 ? 128 : 0, v = rn(x + y * 3) * 30; c.fillStyle = "rgba(" + (60 + v | 0) + "," + (35 + v * .6 | 0) + ",20,.25)"; c.fillRect(x - o, y, 254, 62); c.fillRect(x - o + W, y, 254, 62); } speck(c, W, H, 20000, ["rgba(0,0,0,.08)", "rgba(255,230,200,.08)"]); }, 6, 8);
+        var ceilT = tex(256, 256, function (c, W, H) { c.fillStyle = "#cfc8bc"; c.fillRect(0, 0, W, H); speck(c, W, H, 1500, ["rgba(0,0,0,.03)"]); }, 10, 14);
         shell(g, { floor: M({ map: linT, color: 0xffffff, roughness: .5 }), ceil: M({ map: ceilT, color: 0xffffff, roughness: .95 }), wall: M({ map: wallT, color: 0xffffff, roughness: .9 }), skirt: 0x6b4a2c });
         var lm = M({ map: lowT, color: 0xffffff, roughness: .6 });
         plane(XW * 2, 2.2, lm, 0, FL + 1.1, ZB + .02, 0, 0, g); plane(ZF - ZB, 2.2, lm, -XW + .02, FL + 1.1, (ZB + ZF) / 2, Math.PI / 2, 0, g); plane(ZF - ZB, 2.2, lm, XW - .02, FL + 1.1, (ZB + ZF) / 2, -Math.PI / 2, 0, g);
@@ -162,7 +162,9 @@
     function apply(k) {
       while (holder.children.length) { var o = holder.children.pop(); o.traverse(function (x) { if (x.geometry) x.geometry.dispose(); if (x.material) (Array.isArray(x.material) ? x.material : [x.material]).forEach(function (mm) { if (mm.map && mm.map !== LOUV) mm.map.dispose(); mm.dispose(); }); }); }
       var L = LOC[k], m = mats(L.mats); bench(holder, m); L.build(holder, m);
-      sc.background = C(L.bg); sc.fog = new T.Fog(C(L.bg), 34, 80);
+      sc.background = C(L.bg); sc.fog = new T.Fog(C(L.bg), 20, 52); sc.environmentIntensity = L.env; EXP = L.exp;
+      /* үстелге түсетін жарық шоғы — айналасы күңгірттеу, реакция анық көрінеді (процесс сахналарындағыдай) */
+      var sp = new T.SpotLight(C(L.spot), 1.0, 28, .55, .85, 1); sp.position.set(.4, 9, 3.5); sp.target.position.set(.4, 0, -.2); holder.add(sp); holder.add(sp.target);
       sc.traverse(function (o) { if (o.isHemisphereLight) { o.color = C(L.hemi[0]); o.groundColor = C(L.hemi[1]); o.intensity = L.hemi[2]; } else if (o.isDirectionalLight && o.castShadow) { o.color = C(L.key[0]); o.intensity = L.key[1]; } });
       lastK = "#"; window.L3LOC.cur = k; try { localStorage.setItem("l3loc", k); } catch (e) {}
       updUI();
@@ -170,7 +172,7 @@
     window.L3LOC.set = apply; apply(curLoc());
     var probe = new T.Mesh(new T.BoxGeometry(.001, .001, .001), new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); probe.frustumCulled = false; sc.add(probe);
     probe.onBeforeRender = function (r, s2, cam) {
-      if (r.toneMappingExposure > .9) r.toneMappingExposure = .9;
+      if (EXP && Math.abs(r.toneMappingExposure - EXP) > .01) r.toneMappingExposure = EXP;
       var p = cam.position, k = (p.x < -XW + .2 ? "l" : p.x > XW - .2 ? "r" : "") + (p.y > CE - .2 ? "c" : "") + (p.z > ZF - .2 ? "f" : "");
       if (k === lastK) return; lastK = k;
       holder.children.forEach(function (o) { if (!o.userData.cz) { var c = new T.Vector3(); new T.Box3().setFromObject(o).getCenter(c); o.userData.cz = c; } var q = o.userData.cz, hide = false; if (o.name !== "bench") { if (k.indexOf("l") >= 0 && q.x < -XW + 2.5) hide = true; if (k.indexOf("r") >= 0 && q.x > XW - 2.5) hide = true; if (k.indexOf("c") >= 0 && q.y > CE - 1.2) hide = true; if (k.indexOf("f") >= 0 && q.z > ZF - 2.5) hide = true; } o.visible = !hide; });
