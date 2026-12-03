@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ChemBilim">
-<style>/* V188: сайт ашылғанша төменгі блоктарды жасыру — бет секірмейді (CLS) */body:not(:has(#main)) .chb-fb,body:not(:has(#main)) .chb-copy{display:none}</style><link rel="stylesheet" href="app.css?v=202612031945"></head><body><noscript><div style="max-width:760px;margin:24px auto;padding:0 16px;font:17px/1.6 sans-serif"><h1>chembilim — қазақ тіліндегі интерактивті химия</h1><p>Сабақтар, 3D түсіндірмелер, виртуалды зертхана, сапалық реакциялар анықтамалығы, есептер мен тесттер. Интерактив бөліктер JavaScript қосулы кезде ашылады.</p><p><a href="learn/index.html">Барлық сабақтардың мәтіндік нұсқасы</a> · <a href="learn/reactions.html">Сапалық реакциялар</a> · <a href="learn/glossary.html">Терминдер сөздігі</a></p></div></noscript><title>ChemBilim</title>
+<style>/* V188: сайт ашылғанша төменгі блоктарды жасыру — бет секірмейді (CLS) */body:not(:has(#main)) .chb-fb,body:not(:has(#main)) .chb-copy{display:none}</style><link rel="stylesheet" href="app.css?v=202612032000"></head><body><noscript><div style="max-width:760px;margin:24px auto;padding:0 16px;font:17px/1.6 sans-serif"><h1>chembilim — қазақ тіліндегі интерактивті химия</h1><p>Сабақтар, 3D түсіндірмелер, виртуалды зертхана, сапалық реакциялар анықтамалығы, есептер мен тесттер. Интерактив бөліктер JavaScript қосулы кезде ашылады.</p><p><a href="learn/index.html">Барлық сабақтардың мәтіндік нұсқасы</a> · <a href="learn/reactions.html">Сапалық реакциялар</a> · <a href="learn/glossary.html">Терминдер сөздігі</a></p></div></noscript><title>ChemBilim</title>
 <link rel="icon" type="image/png" href="img/c3371644534723.png">
 <meta name="author" content="Uazkhanov Beksultan">
 <meta name="copyright" content="© 2026 Uazkhanov Beksultan. All rights reserved.">
@@ -25,7 +25,7 @@ var VID={chem:"img/6a7eb32f1ed566.mp4",chemP:"img/d66402d666f9f2.png",mach:"img/
 <div class="chb-fb"><b>Сайтты бірге жақсартайық!</b><span>Не ұнады, не жетіспейді? 3 минуттық сауалнамаға жауап беріңіз.</span><a href="https://docs.google.com/forms/d/e/1FAIpQLScVq45pWZ3y6Bqnei0GzQh9sJPkVVzdJ4TQHjbfVKMyrE5fEQ/viewform" target="_blank" rel="noopener" class="btn pri">💬 Ұсыныс беру</a></div>
 <div class="chb-copy">© 2026 Uazkhanov Beksultan · chembilim. Барлық құқықтар қорғалған. Материалдарды автордың жазбаша рұқсатынсыз көшіруге, өзгертуге және таратуға тыйым салынады.</div>
 <script>(function(){var done=false,U="three-bc19a884e4.js";function run(t){if(done)return;done=true;(0,eval)(t);}function sync(){if(done)return;var x=new XMLHttpRequest();x.open("GET",U,false);x.send();run(x.responseText);}["THREE","MeshoptDecoder"].forEach(function(k){Object.defineProperty(window,k,{configurable:true,get:function(){delete window[k];sync();return window[k];},set:function(v){Object.defineProperty(window,k,{value:v,writable:true,configurable:true,enumerable:true});}});});function lazy(){if(done)return;fetch(U).then(function(r){return r.text();}).then(function(t){setTimeout(function(){run(t);},0);}).catch(function(){});}if(document.readyState==="complete")setTimeout(lazy,2500);else addEventListener("load",function(){setTimeout(lazy,2500);});})();</script>
-<script src="app.js?v=202612031945"></script>
+<script src="app.js?v=202612032000"></script>
 <style>
 .pwa-bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:99999;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:#0f2533;color:#fff;box-shadow:0 12px 40px rgba(0,0,0,.35);font:500 14px/1.35 system-ui,-apple-system,sans-serif;max-width:520px;margin:0 auto;animation:pwaIn .35s ease}
 .pwa-bar img{width:40px;height:40px;border-radius:10px;flex:0 0 40px}.pwa-bar b{display:block;font-size:15px}.pwa-bar small{opacity:.75}
@@ -3546,6 +3546,37 @@ var h=(location.hash||"").replace(/^#/,"").split("/")[0];if((h==="about"||h==="s
     '.ls-nm{font:700 14px system-ui;text-anchor:middle;fill:var(--ink,#1a2a33)}.ls-out{min-height:4.4em;margin:8px 0;line-height:1.55}.ls-yes{color:var(--pa,#0f766e);font-weight:600;margin:0 0 6px}.ls-no{color:#b4441c;font-weight:600;margin:0 0 6px}:root[data-theme=dark] .ls-no{color:#ff9a76}.ls-hint{color:var(--ink2,#4b5b64);margin:0}' +
     '.ls-svg.shake{animation:lsk .45s}@keyframes lsk{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}@media (prefers-reduced-motion:reduce){.ls-pair{transition:none}.ls-svg.shake{animation:none}}@media (min-width:700px){.ls-pk{grid-template-columns:1fr 1fr}}';
   var stl2 = document.createElement("style"); stl2.textContent = css2; document.head.appendChild(stl2);
+
+  /* V227: «Симуляциялар» бөліміне де қосу: #sim/lewis */
+  var TH = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><rect width="320" height="180" fill="#0c1622"/><circle cx="105" cy="90" r="34" fill="#16324a" stroke="#5f8fb8" stroke-width="2"/><text x="105" y="101" font-family="system-ui,sans-serif" font-size="30" font-weight="700" fill="#e8f1f8" text-anchor="middle">N</text><circle cx="152" cy="82" r="5" fill="#ff7a3d"/><circle cx="152" cy="98" r="5" fill="#ff7a3d"/><path d="M160 70 Q190 40 214 72" fill="none" stroke="#3fc1a5" stroke-width="3" stroke-dasharray="6 5"/><path d="M208 64 L216 75 L203 74 Z" fill="#3fc1a5"/><rect x="200" y="76" width="18" height="28" rx="4" fill="none" stroke="#d9a35a" stroke-width="2" stroke-dasharray="5 4"/><circle cx="250" cy="90" r="30" fill="#3a2c18" stroke="#c39350" stroke-width="2"/><text x="250" y="101" font-family="system-ui,sans-serif" font-size="28" font-weight="700" fill="#f6ead8" text-anchor="middle">B</text></svg>');
+  if (window.PAGES && PAGES.sim && !PAGES.sim.lew) {
+    var so = PAGES.sim;
+    PAGES.sim = function (main, sub) {
+      if (sub === "lewis") {
+        so.call(this, main);
+        try {
+          var mh = main.querySelector(".mh");
+          [].forEach.call([].slice.call(main.children), function (c) { if (!c.matches(".backbar,.mh,.x-tabs2")) c.remove(); });
+          if (mh) { var h1 = mh.querySelector("h1"); if (h1) h1.textContent = "Донор-акцептор байланысы"; var ld = mh.querySelector(".lead"); if (ld) ld.textContent = "Электрон жұбы донордан акцептордың бос орбиталіне қалай өтеді? Өзің жұптап көр, сосын мысалдарды қадаммен қара."; var cr = mh.querySelector(".crumb"); if (cr) cr.innerHTML = '<a href="#sim">Симуляциялар</a>'; }
+          var bb = main.querySelector(".backbtn"); if (bb) bb.setAttribute("href", "#sim");
+          var w = document.createElement("div"); w.className = "lw-simpg"; w.innerHTML = '<div class="viz" data-viz="lewsim"></div><div class="viz" data-viz="lewis"></div><p class="lw-more"><a class="btn" href="#gen/' + ID + '">Толық сабақ: «Донорлы-акцепторлы байланыс және Льюис теориясы» →</a> <a class="btn" href="#sim">← Барлық симуляциялар</a></p>';
+          main.appendChild(w); [].forEach.call(w.querySelectorAll(".viz"), function (v) { VIZ[v.getAttribute("data-viz")](v); });
+        } catch (e) {}
+        return;
+      }
+      var r = so.apply(this, arguments);
+      try {
+        var grs = main.querySelectorAll(".x3g-grid"), gr0 = grs[grs.length - 1], gr = null;
+        if (gr0 && !main.querySelector('a[href="#sim/lewis"]') && !sub) { var hh = gr0.previousElementSibling, h2 = document.createElement(hh && /^H\d$/.test(hh.tagName) ? hh.tagName : "h2"); if (hh) h2.className = hh.className; h2.textContent = "Химиялық байланыс"; gr = document.createElement("div"); gr.className = gr0.className; gr0.parentNode.insertBefore(h2, gr0.nextSibling); h2.parentNode.insertBefore(gr, h2.nextSibling); }
+        if (gr) gr.insertAdjacentHTML("beforeend", '<a class="x3g-c" href="#sim/lewis"><span class="x3g-im sm-gim" style="background:#0c1622 url(\'' + TH + '\') center/cover"><i>Донор-акцептор</i></span><b>Донор-акцептор байланысы</b><small>Электрон жұбын бос орбитальға бер: NH₄⁺, H₃O⁺, BF₃, комплекстер.</small></a>');
+        var tb = main.querySelector(".sm-tabs"); if (tb && !tb.querySelector('a[href="#sim/lewis"]')) tb.insertAdjacentHTML("beforeend", '<a class="tab" role="tab" aria-selected="false" href="#sim/lewis">Донор-акцептор</a>');
+      } catch (e) {}
+      return r;
+    };
+    PAGES.sim.lew = 1;
+    var st3 = document.createElement("style"); st3.textContent = ".lw-simpg{display:grid;gap:16px;margin-top:12px}.lw-more{margin:4px 0 0}"; document.head.appendChild(st3);
+    if (/^#sim/.test(location.hash)) { try { if (typeof window.chbRR === "function") chbRR(); } catch (e) {} }
+  }
 
   function bH(x) { return { t: "h", x: x }; } function bP(x) { return { t: "p", x: x }; } function bUL(x) { return { t: "ul", x: x }; } function bEQ(x, c) { return { t: "eq", x: x, c: c }; }
   function bTBL(h, r) { return { t: "tbl", h: h, r: r }; } function bLIFE(x) { return { t: "life", x: x }; } function bERR(x) { return { t: "err", x: x }; } function bNOTE(x) { return { t: "note", x: x }; }

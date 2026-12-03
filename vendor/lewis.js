@@ -187,6 +187,37 @@
     '.ls-svg.shake{animation:lsk .45s}@keyframes lsk{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}@media (prefers-reduced-motion:reduce){.ls-pair{transition:none}.ls-svg.shake{animation:none}}@media (min-width:700px){.ls-pk{grid-template-columns:1fr 1fr}}';
   var stl2 = document.createElement("style"); stl2.textContent = css2; document.head.appendChild(stl2);
 
+  /* V227: «Симуляциялар» бөліміне де қосу: #sim/lewis */
+  var TH = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><rect width="320" height="180" fill="#0c1622"/><circle cx="105" cy="90" r="34" fill="#16324a" stroke="#5f8fb8" stroke-width="2"/><text x="105" y="101" font-family="system-ui,sans-serif" font-size="30" font-weight="700" fill="#e8f1f8" text-anchor="middle">N</text><circle cx="152" cy="82" r="5" fill="#ff7a3d"/><circle cx="152" cy="98" r="5" fill="#ff7a3d"/><path d="M160 70 Q190 40 214 72" fill="none" stroke="#3fc1a5" stroke-width="3" stroke-dasharray="6 5"/><path d="M208 64 L216 75 L203 74 Z" fill="#3fc1a5"/><rect x="200" y="76" width="18" height="28" rx="4" fill="none" stroke="#d9a35a" stroke-width="2" stroke-dasharray="5 4"/><circle cx="250" cy="90" r="30" fill="#3a2c18" stroke="#c39350" stroke-width="2"/><text x="250" y="101" font-family="system-ui,sans-serif" font-size="28" font-weight="700" fill="#f6ead8" text-anchor="middle">B</text></svg>');
+  if (window.PAGES && PAGES.sim && !PAGES.sim.lew) {
+    var so = PAGES.sim;
+    PAGES.sim = function (main, sub) {
+      if (sub === "lewis") {
+        so.call(this, main);
+        try {
+          var mh = main.querySelector(".mh");
+          [].forEach.call([].slice.call(main.children), function (c) { if (!c.matches(".backbar,.mh,.x-tabs2")) c.remove(); });
+          if (mh) { var h1 = mh.querySelector("h1"); if (h1) h1.textContent = "Донор-акцептор байланысы"; var ld = mh.querySelector(".lead"); if (ld) ld.textContent = "Электрон жұбы донордан акцептордың бос орбиталіне қалай өтеді? Өзің жұптап көр, сосын мысалдарды қадаммен қара."; var cr = mh.querySelector(".crumb"); if (cr) cr.innerHTML = '<a href="#sim">Симуляциялар</a>'; }
+          var bb = main.querySelector(".backbtn"); if (bb) bb.setAttribute("href", "#sim");
+          var w = document.createElement("div"); w.className = "lw-simpg"; w.innerHTML = '<div class="viz" data-viz="lewsim"></div><div class="viz" data-viz="lewis"></div><p class="lw-more"><a class="btn" href="#gen/' + ID + '">Толық сабақ: «Донорлы-акцепторлы байланыс және Льюис теориясы» →</a> <a class="btn" href="#sim">← Барлық симуляциялар</a></p>';
+          main.appendChild(w); [].forEach.call(w.querySelectorAll(".viz"), function (v) { VIZ[v.getAttribute("data-viz")](v); });
+        } catch (e) {}
+        return;
+      }
+      var r = so.apply(this, arguments);
+      try {
+        var grs = main.querySelectorAll(".x3g-grid"), gr0 = grs[grs.length - 1], gr = null;
+        if (gr0 && !main.querySelector('a[href="#sim/lewis"]') && !sub) { var hh = gr0.previousElementSibling, h2 = document.createElement(hh && /^H\d$/.test(hh.tagName) ? hh.tagName : "h2"); if (hh) h2.className = hh.className; h2.textContent = "Химиялық байланыс"; gr = document.createElement("div"); gr.className = gr0.className; gr0.parentNode.insertBefore(h2, gr0.nextSibling); h2.parentNode.insertBefore(gr, h2.nextSibling); }
+        if (gr) gr.insertAdjacentHTML("beforeend", '<a class="x3g-c" href="#sim/lewis"><span class="x3g-im sm-gim" style="background:#0c1622 url(\'' + TH + '\') center/cover"><i>Донор-акцептор</i></span><b>Донор-акцептор байланысы</b><small>Электрон жұбын бос орбитальға бер: NH₄⁺, H₃O⁺, BF₃, комплекстер.</small></a>');
+        var tb = main.querySelector(".sm-tabs"); if (tb && !tb.querySelector('a[href="#sim/lewis"]')) tb.insertAdjacentHTML("beforeend", '<a class="tab" role="tab" aria-selected="false" href="#sim/lewis">Донор-акцептор</a>');
+      } catch (e) {}
+      return r;
+    };
+    PAGES.sim.lew = 1;
+    var st3 = document.createElement("style"); st3.textContent = ".lw-simpg{display:grid;gap:16px;margin-top:12px}.lw-more{margin:4px 0 0}"; document.head.appendChild(st3);
+    if (/^#sim/.test(location.hash)) { try { if (typeof window.chbRR === "function") chbRR(); } catch (e) {} }
+  }
+
   function bH(x) { return { t: "h", x: x }; } function bP(x) { return { t: "p", x: x }; } function bUL(x) { return { t: "ul", x: x }; } function bEQ(x, c) { return { t: "eq", x: x, c: c }; }
   function bTBL(h, r) { return { t: "tbl", h: h, r: r }; } function bLIFE(x) { return { t: "life", x: x }; } function bERR(x) { return { t: "err", x: x }; } function bNOTE(x) { return { t: "note", x: x }; }
   /* ---------- сабақ ---------- */
