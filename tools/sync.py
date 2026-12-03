@@ -1,0 +1,48 @@
+"""vendor/*.js модульдерін src/index.full.html ішіне кірістіреді (және бар болса, бір файлдық артефакт нұсқасына).
+Іске қосу (репозиторий түбірінен):  python3 tools/sync.py && python3 split.py
+Сосын sw.js ішіндегі const V="chembilim-YYYYMMDDHHMM" мәнін жаңартып, split.py-ді қайта іске қосыңыз."""
+import os
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ART = os.environ.get('CHB_ARTIFACT', '/home/claude/web/analitikalyk_himiya.html')
+PAGES = [ROOT + '/src/index.full.html'] + ([ART] if os.path.exists(ART) else [])
+import re
+# x3-dist.js (X3PROC + dist) and further scene files; each block is identified by its head comment and its "X.<key>.v2 = 1;" line
+FILES = [
+  (ROOT + '/vendor/x3-dist.js', ['/* X3PROC', '/* chembilim · 3D түсіндірме: «Мұнай фракциялары»'], 'X.dist.v2 = 1;'),
+  (ROOT + '/vendor/x3-domna.js', ['/* chembilim · 3D түсіндірме: «Домна пеші»'], 'X.domna.v2 = 1;'),
+  (ROOT + '/vendor/x3-al.js', ['/* chembilim · 3D түсіндірме: «Алюминий электролизі»'], 'X.al.v2 = 1;'),
+  (ROOT + '/vendor/x3-cu.js', ['/* chembilim · 3D түсіндірме: «Мыс өндірісі»'], 'X.cu.v2 = 1;'),
+  (ROOT + '/vendor/x3-uran.js', ['/* chembilim · 3D түсіндірме: «Уранды жерасты шаймалау»'], 'X.uran.v2 = 1;'),
+  (ROOT + '/vendor/x3-haber.js', ['/* chembilim · 3D түсіндірме: «Аммиак синтезі»'], 'X.haber.v2 = 1;'),
+  (ROOT + '/vendor/x3-sulf.js', ['/* chembilim · 3D түсіндірме: «Күкірт қышқылы»'], 'X.sulf.v2 = 1;'),
+  (ROOT + '/vendor/x3-phos.js', ['/* chembilim · 3D түсіндірме: «Сары фосфор»'], 'X.phos.v2 = 1;'),
+  (ROOT + '/vendor/x3-ferro.js', ['/* chembilim · 3D түсіндірме: «Ферохром»'], 'X.ferro.v2 = 1;'),
+  (ROOT + '/vendor/x3-zinc.js', ['/* chembilim · 3D түсіндірме: «Мырыш электролизі»'], 'X.zinc.v2 = 1;'),
+  (ROOT + '/vendor/x3-kariz.js', ['/* chembilim · 3D түсіндірме: «Кәріз суын тазарту»'], 'X.kariz.v2 = 1;'),
+]
+for p in PAGES:
+    s = open(p).read()
+    prev_end = None
+    for f, heads, endm in FILES:
+        d = open(f).read().replace('</script', '<\\/script').strip()
+        if '__D__' in s and f.endswith('x3-dist.js'):
+            s = s.replace('__D__', d); i = s.index(endm); prev_end = s.index('})();', i) + 5; continue
+        if endm in s:
+            a = min([s.find(h) for h in heads if s.find(h) >= 0])
+            m = s.index(endm, a); b = s.index('})();', m) + 5
+            s = s[:a] + d + s[b:]; prev_end = a + len(d)
+        else:
+            assert prev_end is not None, (p, f)
+            s = s[:prev_end] + '\n' + d + s[prev_end:]; prev_end = prev_end + 1 + len(d)
+        assert s.count(endm) == 1, (p, endm)
+    open(p, 'w').write(s); print('ok', p)
+# lab2d.js / lab3d.js: бөлек <script> бет соңында
+for fn,tag in [('lab2d.js','LAB2D'),('lab3d.js','LAB3D'),('lab3dlook.js','L3LOOK'),('chemcalc.js','CCALC'),('practice.js','PRAC'),('tasks2.js','T2'),('tasks3.js','T3'),('lewis.js','LEW'),('vsepr.js','VSP'),('sims2.js','SIM2'),('games.js','G10'),('ptlook.js','PTL')]:
+    L=open(ROOT + '/vendor/'+fn).read().replace('</script','<\\/script').strip()
+    for p in PAGES:
+        s=open(p).read(); A='/* '+tag+'-BEGIN */'; B='/* '+tag+'-END */'
+        if A in s:
+            a=s.index(A); b=s.index(B)+len(B); s=s[:a]+A+'\n'+L+'\n'+B+s[b:]
+        else:
+            i=s.rfind('</body>'); i=len(s) if i<0 else i; s=s[:i]+'<script>'+A+'\n'+L+'\n'+B+'</script>'+s[i:]
+        open(p,'w').write(s); print(tag,'ok',p)
