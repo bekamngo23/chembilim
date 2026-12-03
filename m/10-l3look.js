@@ -7,6 +7,8 @@
       Ыдысқа салынған бөлшек те сол пішінде болады. */
 (function boot(n) {
   if (window.CHB_L3LOOK) return;
+  /* V231: three.js әлі жүктелмесе күтеміз (window.THREE-ге жүгіну оны синхронды жүктейді); жүктелген сәтте бірден іске қосыламыз */
+  if (window.CHB3 && !window.CHB3.ready()) { window.CHB3.on(function () { boot(n); }); return; }
   if (!window.THREE || typeof window.l3mkJar !== "function" || typeof window.l3mkBurner !== "function" || typeof window.l3mkVessel !== "function" || typeof window.l3mats !== "function" || !window.L3SOL) { if ((n || 0) < 600) setTimeout(function () { boot((n || 0) + 1); }, 50); return; }
   window.CHB_L3LOOK = 1;
   var T = THREE;

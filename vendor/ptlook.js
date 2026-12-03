@@ -6,6 +6,8 @@
    Модельдер — шартты көрнекілік, нақты фотосурет емес (постердегі ескерту сақталады). */
 (function boot(n) {
   if (window.CHB_PTL) return;
+  /* V231: three.js әлі жүктелмесе күтеміз (window.THREE-ге жүгіну оны синхронды жүктейді); жүктелген сәтте бірден іске қосыламыз */
+  if (window.CHB3 && !window.CHB3.ready()) { window.CHB3.on(function () { boot(n); }); return; }
   if (!window.THREE || typeof window.r3build !== "function" || typeof window.r3mat !== "function" || typeof window.r3f !== "function") { if ((n || 0) < 400) setTimeout(function () { boot((n || 0) + 1); }, 60); return; }
   window.CHB_PTL = 1;
   var T = THREE, oBuild = window.r3build;

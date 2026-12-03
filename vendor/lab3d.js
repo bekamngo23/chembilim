@@ -5,6 +5,8 @@
    Үстел беті y=0, заттар аймағы x ±2.95, z ±1.3 (бұрынғыдай). Қабырғалар ішке қарайды. */
 (function boot(n) {
   if (window.LAB3D) return;
+  /* V231: three.js әлі жүктелмесе күтеміз (window.THREE-ге жүгіну оны синхронды жүктейді); жүктелген сәтте бірден іске қосыламыз */
+  if (window.CHB3 && !window.CHB3.ready()) { window.CHB3.on(function () { boot(n); }); return; }
   if (typeof window.l3buildRoom !== "function" || !window.THREE) { if ((n || 0) < 400) setTimeout(function () { boot((n || 0) + 1); }, 50); return; }
   window.LAB3D = 1;
   var EXP = 0, T = window.THREE, FL = -3.2, CE = 7.4, XW = 12, ZB = -11, ZF = 22;
