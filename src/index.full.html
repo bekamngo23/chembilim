@@ -12007,27 +12007,39 @@ var h=(location.hash||"").replace(/^#/,"").split("/")[0];if((h==="about"||h==="s
 
   /* V227: «Симуляциялар» бөліміне де қосу: #sim/lewis */
   var TH = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><rect width="320" height="180" fill="#0c1622"/><circle cx="105" cy="90" r="34" fill="#16324a" stroke="#5f8fb8" stroke-width="2"/><text x="105" y="101" font-family="system-ui,sans-serif" font-size="30" font-weight="700" fill="#e8f1f8" text-anchor="middle">N</text><circle cx="152" cy="82" r="5" fill="#ff7a3d"/><circle cx="152" cy="98" r="5" fill="#ff7a3d"/><path d="M160 70 Q190 40 214 72" fill="none" stroke="#3fc1a5" stroke-width="3" stroke-dasharray="6 5"/><path d="M208 64 L216 75 L203 74 Z" fill="#3fc1a5"/><rect x="200" y="76" width="18" height="28" rx="4" fill="none" stroke="#d9a35a" stroke-width="2" stroke-dasharray="5 4"/><circle cx="250" cy="90" r="30" fill="#3a2c18" stroke="#c39350" stroke-width="2"/><text x="250" y="101" font-family="system-ui,sans-serif" font-size="28" font-weight="700" fill="#f6ead8" text-anchor="middle">B</text></svg>');
+  /* V229: қосымша симуляциялар тізілімі. Басқа модульдер window.CHB_SIMX-ке {id, grp, t, short, d, img, lead, viz:[...], lesson:[href, text]} қосады. */
+  var SX = window.CHB_SIMX = window.CHB_SIMX || [];
+  SX.unshift({ id: "lewis", grp: "Химиялық байланыс", t: "Донор-акцептор байланысы", short: "Донор-акцептор", d: "Электрон жұбын бос орбитальға бер: NH₄⁺, H₃O⁺, BF₃, комплекстер.", img: TH, lead: "Электрон жұбы донордан акцептордың бос орбиталіне қалай өтеді? Өзің жұптап көр, сосын мысалдарды қадаммен қара.", viz: ["lewsim", "lewis"], lesson: ["#gen/" + ID, "Толық сабақ: «Донорлы-акцепторлы байланыс және Льюис теориясы» →"] });
   if (window.PAGES && PAGES.sim && !PAGES.sim.lew) {
     var so = PAGES.sim;
     PAGES.sim = function (main, sub) {
-      if (sub === "lewis") {
+      var X = null; SX.forEach(function (x) { if (x.id === sub) X = x; });
+      if (X) {
         so.call(this, main);
         try {
           var mh = main.querySelector(".mh");
           [].forEach.call([].slice.call(main.children), function (c) { if (!c.matches(".backbar,.mh,.x-tabs2")) c.remove(); });
-          if (mh) { var h1 = mh.querySelector("h1"); if (h1) h1.textContent = "Донор-акцептор байланысы"; var ld = mh.querySelector(".lead"); if (ld) ld.textContent = "Электрон жұбы донордан акцептордың бос орбиталіне қалай өтеді? Өзің жұптап көр, сосын мысалдарды қадаммен қара."; var cr = mh.querySelector(".crumb"); if (cr) cr.innerHTML = '<a href="#sim">Симуляциялар</a>'; }
+          if (mh) { var h1 = mh.querySelector("h1"); if (h1) h1.textContent = X.t; var ld = mh.querySelector(".lead"); if (ld) ld.textContent = X.lead; var cr = mh.querySelector(".crumb"); if (cr) cr.innerHTML = '<a href="#sim">Симуляциялар</a>'; }
           var bb = main.querySelector(".backbtn"); if (bb) bb.setAttribute("href", "#sim");
-          var w = document.createElement("div"); w.className = "lw-simpg"; w.innerHTML = '<div class="viz" data-viz="lewsim"></div><div class="viz" data-viz="lewis"></div><p class="lw-more"><a class="btn" href="#gen/' + ID + '">Толық сабақ: «Донорлы-акцепторлы байланыс және Льюис теориясы» →</a> <a class="btn" href="#sim">← Барлық симуляциялар</a></p>';
-          main.appendChild(w); [].forEach.call(w.querySelectorAll(".viz"), function (v) { VIZ[v.getAttribute("data-viz")](v); });
+          var w = document.createElement("div"); w.className = "lw-simpg"; w.innerHTML = X.viz.map(function (v) { return '<div class="viz" data-viz="' + v + '"></div>'; }).join("") + '<p class="lw-more">' + (X.lesson ? '<a class="btn" href="' + X.lesson[0] + '">' + X.lesson[1] + '</a> ' : '') + '<a class="btn" href="#sim">← Барлық симуляциялар</a></p>';
+          main.appendChild(w); [].forEach.call(w.querySelectorAll(".viz"), function (v) { var f = VIZ[v.getAttribute("data-viz")]; if (f) f(v); });
+          try { document.title = X.t + " · chembilim"; } catch (e) {}
         } catch (e) {}
         return;
       }
       var r = so.apply(this, arguments);
       try {
-        var grs = main.querySelectorAll(".x3g-grid"), gr0 = grs[grs.length - 1], gr = null;
-        if (gr0 && !main.querySelector('a[href="#sim/lewis"]') && !sub) { var hh = gr0.previousElementSibling, h2 = document.createElement(hh && /^H\d$/.test(hh.tagName) ? hh.tagName : "h2"); if (hh) h2.className = hh.className; h2.textContent = "Химиялық байланыс"; gr = document.createElement("div"); gr.className = gr0.className; gr0.parentNode.insertBefore(h2, gr0.nextSibling); h2.parentNode.insertBefore(gr, h2.nextSibling); }
-        if (gr) gr.insertAdjacentHTML("beforeend", '<a class="x3g-c" href="#sim/lewis"><span class="x3g-im sm-gim" style="background:#0c1622 url(\'' + TH + '\') center/cover"><i>Донор-акцептор</i></span><b>Донор-акцептор байланысы</b><small>Электрон жұбын бос орбитальға бер: NH₄⁺, H₃O⁺, BF₃, комплекстер.</small></a>');
-        var tb = main.querySelector(".sm-tabs"); if (tb && !tb.querySelector('a[href="#sim/lewis"]')) tb.insertAdjacentHTML("beforeend", '<a class="tab" role="tab" aria-selected="false" href="#sim/lewis">Донор-акцептор</a>');
+        if (!sub) {
+          var grs = main.querySelectorAll(".x3g-grid"), last = grs[grs.length - 1], made = {};
+          SX.forEach(function (x) {
+            if (!last || main.querySelector('a[href="#sim/' + x.id + '"]')) return;
+            var gr = made[x.grp];
+            if (!gr) [].forEach.call(main.querySelectorAll("h2,h3"), function (h) { if (!gr && h.textContent.trim() === x.grp && h.nextElementSibling && h.nextElementSibling.classList.contains("x3g-grid")) gr = made[x.grp] = h.nextElementSibling; });
+            if (!gr) { var hh = last.previousElementSibling, h2 = document.createElement(hh && /^H\d$/.test(hh.tagName) ? hh.tagName : "h2"); if (hh) h2.className = hh.className; h2.textContent = x.grp; gr = document.createElement("div"); gr.className = last.className; last.parentNode.insertBefore(h2, last.nextSibling); h2.parentNode.insertBefore(gr, h2.nextSibling); last = gr; made[x.grp] = gr; }
+            gr.insertAdjacentHTML("beforeend", '<a class="x3g-c" href="#sim/' + x.id + '"><span class="x3g-im sm-gim" style="background:#0c1622 url(\'' + x.img + '\') center/cover"><i>' + x.short + '</i></span><b>' + x.t + '</b><small>' + x.d + '</small></a>');
+          });
+        }
+        var tb = main.querySelector(".sm-tabs"); if (tb) SX.forEach(function (x) { if (!tb.querySelector('a[href="#sim/' + x.id + '"]')) tb.insertAdjacentHTML("beforeend", '<a class="tab" role="tab" aria-selected="false" href="#sim/' + x.id + '">' + x.short + '</a>'); });
       } catch (e) {}
       return r;
     };
@@ -12079,4 +12091,284 @@ var h=(location.hash||"").replace(/^#/,"").split("/")[0];if((h==="about"||h==="s
   try { if (window.LX) { LX[ID] = LX[ID] || {}; if (!LX[ID].game) LX[ID].game = { type: "sort", t: "Донор ме, акцептор ма?", cats: ["Донор (Льюис негізі)", "Акцептор (Льюис қышқылы)"], items: [["NH₃", 0], ["H₂O", 0], ["OH⁻", 0], ["Cl⁻", 0], ["CN⁻", 0], ["H⁺", 1], ["BF₃", 1], ["AlCl₃", 1], ["Cu²⁺", 1], ["Ag⁺", 1]] }; } } catch (e) {}
   if (/^#gen(\/|$)/.test(location.hash) || location.hash === "" || location.hash === "#home") { try { if (typeof window.chbRR === "function") chbRR(); } catch (e) {} }
 })(0);
-/* LEW-END */</script></body></html>
+/* LEW-END */</script><script>/* VSP-BEGIN */
+/* chembilim · 3D «Молекула пішіндері» — ЭЖТТ (электрон жұптарының тебілу теориясы) симуляторы (V229).
+   Байланыс пен бөлінбеген жұп санын өзгерт → 3D пішін, AXₙEₘ, атауы, бұрыш. Бұрыштар — анықтамалық мәндер. */
+(function boot(n) {
+  if (window.CHB_VSEPR) return;
+  if (!window.VIZ || !window.PAGES || !PAGES.sim) { if ((n || 0) < 400) setTimeout(function () { boot((n || 0) + 1); }, 50); return; }
+  window.CHB_VSEPR = 1;
+  var EGEO = { 2: "сызықтық", 3: "жазық үшбұрыш", 4: "тетраэдр", 5: "үшбұрышты бипирамида", 6: "октаэдр" };
+  var HYB = { 2: "sp", 3: "sp²", 4: "sp³", 5: "sp³d", 6: "sp³d²" };
+  /* [молекулалық пішін, бұрыш, мысал] */
+  var SH = {
+    "2,0": ["сызықтық", "180°", "CO₂, BeCl₂"],
+    "3,0": ["жазық үшбұрыш", "120°", "BF₃, SO₃"],
+    "2,1": ["бұрыштық", "≈ 119° (120°-тан сәл кіші)", "SO₂, O₃"],
+    "4,0": ["тетраэдр", "109,5°", "CH₄, CCl₄, NH₄⁺"],
+    "3,1": ["үшбұрышты пирамида", "≈ 107°", "NH₃, H₃O⁺"],
+    "2,2": ["бұрыштық", "≈ 104,5°", "H₂O, H₂S (92°)"],
+    "5,0": ["үшбұрышты бипирамида", "90° және 120°", "PCl₅"],
+    "4,1": ["әткеншек тәрізді", "≈ 102° және ≈ 173°", "SF₄"],
+    "3,2": ["Т тәрізді", "≈ 87,5°", "ClF₃"],
+    "2,3": ["сызықтық", "180°", "XeF₂, I₃⁻"],
+    "6,0": ["октаэдр", "90°", "SF₆"],
+    "5,1": ["квадрат пирамида", "≈ 85°", "BrF₅"],
+    "4,2": ["жазық квадрат", "90°", "XeF₄"]
+  };
+  var PR = [
+    ["CO₂", "C", "O", 2, 0], ["BF₃", "B", "F", 3, 0], ["SO₂", "S", "O", 2, 1], ["CH₄", "C", "H", 4, 0], ["NH₃", "N", "H", 3, 1], ["H₂O", "O", "H", 2, 2],
+    ["PCl₅", "P", "Cl", 5, 0], ["SF₄", "S", "F", 4, 1], ["ClF₃", "Cl", "F", 3, 2], ["XeF₂", "Xe", "F", 2, 3], ["SF₆", "S", "F", 6, 0], ["BrF₅", "Br", "F", 5, 1], ["XeF₄", "Xe", "F", 4, 2]
+  ];
+  var COL = { H: 0xf2f4f5, C: 0x3b4650, N: 0x2f6fd6, O: 0xe0453a, F: 0x7fd36b, Cl: 0x3fae54, B: 0xf0a585, P: 0xf08c2a, S: 0xe6c23a, Xe: 0x3aa7b5, Br: 0x9b3a2a, X: 0xdfe6ea, A: 0x8a96a3 };
+  /* идеал бағыттар; алдымен бөлінбеген жұптар алатын орындар */
+  var t3 = Math.sqrt(3) / 2, tz = 0.9428;
+  var DIR = {
+    2: [[1, 0, 0], [-1, 0, 0]],
+    3: [[0, 1, 0], [-t3, -0.5, 0], [t3, -0.5, 0]],
+    4: [[0, 1, 0], [tz, -1 / 3, 0], [-tz / 2, -1 / 3, tz * t3], [-tz / 2, -1 / 3, -tz * t3]],
+    5: [[1, 0, 0], [-0.5, 0, t3], [-0.5, 0, -t3], [0, 1, 0], [0, -1, 0]],
+    6: [[0, 1, 0], [0, -1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]]
+  };
+  function layout(b, e) {
+    var sn = b + e, d = DIR[sn].map(function (v) { return v.slice(); }), dom = [];
+    for (var i = 0; i < sn; i++) dom.push({ lp: i < e, v: d[i] });
+    /* тебілу: E–E > E–X > X–X; аздап «босаңсыту» (тек көрнекілік үшін) */
+    if (e > 0 && b > 0) for (var it = 0; it < 160; it++) {
+      var F = dom.map(function () { return [0, 0, 0]; });
+      for (var p = 0; p < sn; p++) for (var q = 0; q < sn; q++) { if (p === q) continue; var a = dom[p].v, c = dom[q].v, dx = a[0] - c[0], dy = a[1] - c[1], dz = a[2] - c[2], r2 = dx * dx + dy * dy + dz * dz + 1e-6, w = (dom[p].lp ? 1 : 0) + (dom[q].lp ? 1 : 0); w = w === 2 ? 1.6 : w === 1 ? 1.3 : 1; var f = w / (r2 * Math.sqrt(r2)); F[p][0] += dx * f; F[p][1] += dy * f; F[p][2] += dz * f; }
+      for (p = 0; p < sn; p++) { var v = dom[p].v, k = dom[p].lp ? 0.004 : 0.012; v[0] += F[p][0] * k; v[1] += F[p][1] * k; v[2] += F[p][2] * k; var L = Math.hypot(v[0], v[1], v[2]); v[0] /= L; v[1] /= L; v[2] /= L; }
+    }
+    return dom;
+  }
+  function sub(n) { return n > 1 ? "₀₁₂₃₄₅₆₇₈₉"[n] : ""; }
+  VIZ.vsepr = function (el) {
+    var st = { b: 4, e: 0, c: "C", x: "H", name: "CH₄" }, auto = !window.REDUCED, rx = -0.25, ry = 0.6, drag = null;
+    el.innerHTML = '<section class="tool vs"><h3>Молекула пішіндері (ЭЖТТ)</h3><p class="intro">Орталық атомның айналасындағы электрон жұптары бір-бірінен барынша алыс орналасады. Байланыс пен бөлінбеген жұп санын өзгертіп, пішінді бақыла. 3D модельді саусақпен айналдыр.</p>' +
+      '<div class="vs-pr" role="group" aria-label="Мысалдар">' + PR.map(function (p, i) { return '<button type="button" data-p="' + i + '">' + p[0] + '</button>'; }).join("") + '</div>' +
+      '<div class="vs-g"><div class="vs-c"></div><div class="vs-side"><div class="vs-ct"><span>Байланыс (X)</span><button type="button" data-k="b" data-d="-1" aria-label="Байланысты азайту">−</button><b class="vs-nb"></b><button type="button" data-k="b" data-d="1" aria-label="Байланысты көбейту">+</button></div>' +
+      '<div class="vs-ct"><span>Бөлінбеген жұп (E)</span><button type="button" data-k="e" data-d="-1" aria-label="Жұпты азайту">−</button><b class="vs-ne"></b><button type="button" data-k="e" data-d="1" aria-label="Жұпты көбейту">+</button></div><div class="vs-info" aria-live="polite"></div></div></div></section>';
+    var box = el.querySelector(".vs-c"), info = el.querySelector(".vs-info"), R = null, S, C, G;
+    try { R = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch (er) { R = null; }
+    if (R) {
+      S = new THREE.Scene(); C = new THREE.PerspectiveCamera(36, 1, 0.1, 50); C.position.set(0, 0, 7.2);
+      S.add(new THREE.HemisphereLight(0xffffff, 0x556677, 0.95)); var dl = new THREE.DirectionalLight(0xffffff, 0.85); dl.position.set(3, 5, 6); S.add(dl);
+      G = new THREE.Group(); S.add(G); box.appendChild(R.domElement); R.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+      var size = function () { var w = box.clientWidth || 320, h = Math.round(Math.min(380, Math.max(260, w * 0.75))); R.setSize(w, h); C.aspect = w / h; C.updateProjectionMatrix(); };
+      size(); addEventListener("resize", size);
+      var cv = R.domElement; cv.style.touchAction = "none"; cv.setAttribute("aria-label", "3D молекула моделі");
+      cv.addEventListener("pointerdown", function (ev) { drag = [ev.clientX, ev.clientY]; auto = false; try { cv.setPointerCapture(ev.pointerId); } catch (x) {} });
+      cv.addEventListener("pointermove", function (ev) { if (!drag) return; ry += 0.01 * (ev.clientX - drag[0]); rx += 0.01 * (ev.clientY - drag[1]); drag = [ev.clientX, ev.clientY]; });
+      cv.addEventListener("pointerup", function () { drag = null; });
+      (function loop() { if (!document.body.contains(el)) { R.dispose(); removeEventListener("resize", size); return; } requestAnimationFrame(loop); if (auto) ry += 0.006; G.rotation.set(rx, ry, 0); R.render(S, C); })();
+    } else box.innerHTML = '<p class="tnote">3D көрсету бұл құрылғыда қолжетімсіз.</p>';
+    function M(col, op) { return new THREE.MeshStandardMaterial({ color: col, roughness: 0.38, metalness: 0.04, transparent: op < 1, opacity: op, depthWrite: op >= 1 }); }
+    function build() {
+      if (!R) return; while (G.children.length) { var o = G.children.pop(); if (o.geometry) o.geometry.dispose(); }
+      var dom = layout(st.b, st.e), BL = 1.75;
+      var ca = new THREE.Mesh(new THREE.SphereGeometry(0.5, 32, 22), M(COL[st.c] || COL.A, 1)); G.add(ca);
+      var stick = M(0xb6bec6, 1), up = new THREE.Vector3(0, 1, 0);
+      dom.forEach(function (d) {
+        var v = new THREE.Vector3(d.v[0], d.v[1], d.v[2]);
+        if (d.lp) {
+          var lobe = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 16), M(0x7cb8ff, 0.42)); lobe.scale.set(0.85, 1.7, 0.85); lobe.position.copy(v.clone().multiplyScalar(0.95)); lobe.quaternion.setFromUnitVectors(up, v); G.add(lobe);
+          [-1, 1].forEach(function (s) { var e = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 8), M(0x1e63d6, 1)); var side = new THREE.Vector3(1, 0, 0).applyQuaternion(lobe.quaternion).multiplyScalar(0.13 * s); e.position.copy(v.clone().multiplyScalar(1.05)).add(side); G.add(e); });
+        } else {
+          var at = new THREE.Mesh(new THREE.SphereGeometry(st.x === "H" ? 0.3 : 0.4, 28, 20), M(COL[st.x] || COL.X, 1)); at.position.copy(v.clone().multiplyScalar(BL)); G.add(at);
+          var cy = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, BL, 14), stick); cy.position.copy(v.clone().multiplyScalar(BL / 2)); cy.quaternion.setFromUnitVectors(up, v); G.add(cy);
+        }
+      });
+    }
+    function render() {
+      var sn = st.b + st.e, k = st.b + "," + st.e, sh = SH[k], name = st.b === 1 ? ["сызықтық (екі атомды)", "—", "HF, HCl"] : sh;
+      el.querySelector(".vs-nb").textContent = st.b; el.querySelector(".vs-ne").textContent = st.e;
+      [].forEach.call(el.querySelectorAll("[data-k]"), function (b) { var kk = b.getAttribute("data-k"), dd = +b.getAttribute("data-d"), nb = st.b + (kk === "b" ? dd : 0), ne = st.e + (kk === "e" ? dd : 0); b.disabled = nb < 1 || ne < 0 || nb + ne > 6 || nb + ne < 2 || (nb === 1 && ne > 3); });
+      [].forEach.call(el.querySelectorAll("[data-p]"), function (b) { b.setAttribute("aria-pressed", String(PR[+b.getAttribute("data-p")][0] === st.name)); });
+      info.innerHTML = '<div class="vs-ax">AX' + sub(st.b) + (st.e ? 'E' + sub(st.e) : '') + '</div>' +
+        '<dl><dt>Электрон жұптары</dt><dd>' + sn + ' (' + st.b + ' байланыс + ' + st.e + ' бөлінбеген)</dd>' +
+        '<dt>Электрондық пішін</dt><dd>' + EGEO[sn] + ' · ' + HYB[sn] + '</dd>' +
+        '<dt>Молекула пішіні</dt><dd><b>' + (name ? name[0] : "—") + '</b></dd>' +
+        '<dt>Байланыс бұрышы</dt><dd>' + (name ? name[1] : "—") + '</dd>' +
+        '<dt>Мысалдар</dt><dd>' + (name ? name[2] : "—") + '</dd></dl>' +
+        (st.e ? '<p class="vs-n">Бөлінбеген жұп байланыс жұбынан көбірек орын алады, сондықтан байланыстарды бір-біріне жақындатып, бұрышты кішірейтеді.</p>' : '<p class="vs-n">Бөлінбеген жұп жоқ: молекула пішіні электрондық пішінмен бірдей.</p>') +
+        (st.e && sn >= 5 ? '<p class="vs-n">' + (sn === 5 ? 'Бипирамидада бөлінбеген жұптар экваторлық орындарға (120°) барады — онда көрші аз.' : 'Октаэдрде екі жұп бір-біріне қарама-қарсы орналасады.') + '</p>' : '');
+      build();
+    }
+    el.addEventListener("click", function (ev) {
+      var p = ev.target.closest("[data-p]"); if (p) { var q = PR[+p.getAttribute("data-p")]; st = { b: q[3], e: q[4], c: q[1], x: q[2], name: q[0] }; render(); return; }
+      var k = ev.target.closest("[data-k]"); if (k && !k.disabled) { st[k.getAttribute("data-k")] += +k.getAttribute("data-d"); st.name = ""; st.c = "A"; st.x = "X"; render(); }
+    });
+    render();
+  };
+  var css = '.vs-pr{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.vs-pr button{min-height:38px;padding:0 11px;border:1px solid var(--line,#dfe4e7);border-radius:999px;background:var(--surface,#fff);color:inherit;font:inherit;font-size:14px;font-weight:600;cursor:pointer}.vs-pr [aria-pressed=true]{background:var(--pa,#0f766e);color:#fff;border-color:transparent}' +
+    '.vs-g{display:grid;gap:14px}@media (min-width:760px){.vs-g{grid-template-columns:1.25fr 1fr;align-items:start}}.vs-c{border-radius:12px;background:var(--surface2,rgba(127,127,127,.08));overflow:hidden;min-height:240px}.vs-c canvas{display:block;width:100%!important;cursor:grab}' +
+    '.vs-ct{display:flex;align-items:center;gap:8px;margin-bottom:8px}.vs-ct span{flex:1;font-weight:600}.vs-ct button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line,#dfe4e7);background:var(--surface,#fff);color:inherit;font:700 20px system-ui;cursor:pointer}.vs-ct button:disabled{opacity:.35;cursor:not-allowed}.vs-ct b{min-width:1.6em;text-align:center;font-size:18px}' +
+    '.vs-ax{font:700 22px system-ui;margin:6px 0 8px;color:var(--pa,#0f766e)}.vs-info dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}.vs-info dt{color:var(--ink3,#6b7b85);font-size:13.5px}.vs-info dd{margin:0}.vs-n{font-size:14px;color:var(--ink2,#4b5b64);margin:8px 0 0}';
+  var stl = document.createElement("style"); stl.textContent = css; document.head.appendChild(stl);
+  var TH = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><rect width="320" height="180" fill="#0c1622"/><g stroke="#9fb0bf" stroke-width="5" stroke-linecap="round"><line x1="160" y1="96" x2="160" y2="30"/><line x1="160" y1="96" x2="100" y2="128"/><line x1="160" y1="96" x2="222" y2="124"/></g><ellipse cx="176" cy="118" rx="16" ry="30" transform="rotate(-25 176 118)" fill="#7cb8ff" opacity=".35"/><circle cx="160" cy="96" r="22" fill="#2f6fd6"/><circle cx="160" cy="30" r="13" fill="#eef2f4"/><circle cx="100" cy="128" r="13" fill="#eef2f4"/><circle cx="222" cy="124" r="13" fill="#eef2f4"/></svg>');
+  (window.CHB_SIMX = window.CHB_SIMX || []).push({ id: "vsepr", grp: "Химиялық байланыс", t: "Молекула пішіндері (3D)", short: "Молекула пішіні", d: "ЭЖТТ: байланыс пен бөлінбеген жұп санына қарай молекула қандай пішінге ие болады?", img: TH, lead: "Электрон жұптарының тебілу теориясы: жұптар бір-бірінен барынша алыс тұрады. Санын өзгертіп, 3D пішінді айналдырып қара.", viz: ["vsepr"], lesson: ["#gen/l15", "Толық сабақ: «Гибридтену және молекула пішіні» →"] });
+  try { if (window.LX && LX.l15) { var ad = LX.l15.add || (LX.l15.add = []); if (!ad.some(function (b) { return b && b.id === "vsepr"; })) ad.push({ t: "viz", id: "vsepr" }); } } catch (e) {}
+  if (/^#sim/.test(location.hash)) { try { if (typeof window.chbRR === "function") chbRR(); } catch (e) {} }
+})(0);
+/* VSP-END */</script><script>/* SIM2-BEGIN */
+/* chembilim · жаңа симуляциялар (V229): гальваникалық элемент құрастыру, тотығу дәрежесі тренажері.
+   Стандартты электродтық потенциалдар (25 °C, В) — анықтамалық кестелерден, дөңгелектелген. */
+(function boot(n) {
+  if (window.CHB_SIMS2) return;
+  if (!window.VIZ || !window.PAGES || !PAGES.sim) { if ((n || 0) < 400) setTimeout(function () { boot((n || 0) + 1); }, 50); return; }
+  window.CHB_SIMS2 = 1;
+  function c(x, d) { return (d == null ? String(x) : x.toFixed(d)).replace(".", ","); }
+  function sg(x) { return (x > 0 ? "+" : x < 0 ? "−" : "") + c(Math.abs(x), 2); }
+  var SUP = { 1: "⁺", 2: "²⁺", 3: "³⁺" };
+  var MET = [
+    { s: "Mg", n: 2, e: -2.37, salt: "MgSO₄", col: "#cfd6db", sol: "rgba(220,230,240,.45)" },
+    { s: "Al", n: 3, e: -1.66, salt: "Al₂(SO₄)₃", col: "#c8d0d6", sol: "rgba(220,230,240,.45)" },
+    { s: "Zn", n: 2, e: -0.76, salt: "ZnSO₄", col: "#9aa7b0", sol: "rgba(220,230,240,.45)" },
+    { s: "Fe", n: 2, e: -0.44, salt: "FeSO₄", col: "#6d757b", sol: "rgba(170,210,170,.45)" },
+    { s: "Ni", n: 2, e: -0.26, salt: "NiSO₄", col: "#a6a28f", sol: "rgba(120,200,140,.5)" },
+    { s: "Sn", n: 2, e: -0.14, salt: "SnCl₂", col: "#b9bec2", sol: "rgba(220,230,240,.45)" },
+    { s: "Pb", n: 2, e: -0.13, salt: "Pb(NO₃)₂", col: "#6f7a84", sol: "rgba(220,230,240,.45)" },
+    { s: "Cu", n: 2, e: 0.34, salt: "CuSO₄", col: "#c47a45", sol: "rgba(70,140,230,.45)" },
+    { s: "Ag", n: 1, e: 0.80, salt: "AgNO₃", col: "#d9dde0", sol: "rgba(220,230,240,.45)" },
+    { s: "Au", n: 3, e: 1.50, salt: "AuCl₃", col: "#d9b44a", sol: "rgba(240,215,120,.4)" }
+  ];
+  function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+  function k(x) { return x === 1 ? "" : String(x); }
+
+  /* ---------------- Гальваникалық элемент ---------------- */
+  VIZ.galv = function (el) {
+    var L = 2, Rr = 7, on = false, t = 0, raf = 0;
+    el.innerHTML = '<section class="tool gv"><h3>Гальваникалық элементті құрастыр</h3><p class="intro">Екі металды таңдаңыз да, сымды қосыңыз. Қай металл анод болатынын, электрондар қай жаққа ағатынын және кернеуді көресіз.</p>' +
+      '<div class="gv-pk"><div><small>Сол жақ электрод</small><div class="gv-row" data-side="L">' + MET.map(function (m, i) { return '<button type="button" data-i="' + i + '">' + m.s + '</button>'; }).join("") + '</div></div>' +
+      '<div><small>Оң жақ электрод</small><div class="gv-row" data-side="R">' + MET.map(function (m, i) { return '<button type="button" data-i="' + i + '">' + m.s + '</button>'; }).join("") + '</div></div></div>' +
+      '<svg class="gv-svg" viewBox="0 0 360 230" role="img" aria-label="Гальваникалық элемент"></svg>' +
+      '<div class="tt-btns"><button type="button" class="btn pri gv-on">Сымды қосу</button></div><div class="gv-out" aria-live="polite"></div></section>';
+    var sv = el.querySelector(".gv-svg"), out = el.querySelector(".gv-out"), bt = el.querySelector(".gv-on");
+    function cell() { var a = MET[L], b = MET[Rr]; if (a.e === b.e) return null; var an = a.e < b.e ? a : b, ca = an === a ? b : a; return { an: an, ca: ca, anL: an === a, emf: ca.e - an.e }; }
+    function draw() {
+      var a = MET[L], b = MET[Rr], C = cell(), g = "", run = on && C, wear = run ? Math.min(t / 40, 1) : 0;
+      /* стакандар */
+      [[70, a], [290, b]].forEach(function (p, i) {
+        var x = p[0], m = p[1], isAn = C && ((i === 0) === C.anL), w = 14 + (run ? (isAn ? -6 * wear : 5 * wear) : 0);
+        g += '<path d="M' + (x - 52) + ' 112 L' + (x - 48) + ' 214 Q' + x + ' 222 ' + (x + 48) + ' 214 L' + (x + 52) + ' 112" class="gv-gl"/>';
+        g += '<path d="M' + (x - 50) + ' 140 L' + (x - 47) + ' 212 Q' + x + ' 219 ' + (x + 47) + ' 212 L' + (x + 50) + ' 140 Z" fill="' + m.sol + '"/>';
+        g += '<rect x="' + (x - w / 2) + '" y="70" width="' + w + '" height="126" rx="2" fill="' + m.col + '" stroke="rgba(0,0,0,.25)"/>';
+        var lx = i === 0 ? x - 34 : x + 34; g += '<text class="gv-m" x="' + lx + '" y="86">' + m.s + '</text><text class="gv-s" x="' + x + '" y="206">' + m.salt + '</text>';
+        if (C) g += '<text class="gv-r ' + (isAn ? "an" : "ca") + '" x="' + lx + '" y="66">' + (isAn ? "Анод (−)" : "Катод (+)") + '</text>';
+      });
+      /* тұзды көпір */
+      g += '<path d="M104 150 L104 104 Q104 92 116 92 L244 92 Q256 92 256 104 L256 150" class="gv-br"/><text class="gv-s" x="180" y="120">тұзды көпір (KNO₃)</text>';
+      /* сым және вольтметр */
+      g += '<path d="M70 70 L70 22 L158 22 M202 22 L290 22 L290 70" class="gv-w' + (run ? " on" : "") + '"/><circle cx="180" cy="22" r="20" class="gv-vm"/><text class="gv-v" x="180" y="27">' + (run ? c(C.emf, 2) + " В" : "0 В") + '</text>';
+      if (run) {
+        /* электрондар: анодтан катодқа */
+        var path = C.anL ? [[70, 70], [70, 22], [290, 22], [290, 70]] : [[290, 70], [290, 22], [70, 22], [70, 70]], seg = [48, 220, 48], tot = 316;
+        for (var j = 0; j < 7; j++) { var d = ((t * 2.2 + j * tot / 7) % tot), si = 0; while (si < 2 && d > seg[si]) { d -= seg[si]; si++; } var p0 = path[si], p1 = path[si + 1], f = d / seg[si], ex = p0[0] + (p1[0] - p0[0]) * f, ey = p0[1] + (p1[1] - p0[1]) * f; if (Math.abs(ex - 180) < 22 && ey < 30) continue; g += '<circle class="gv-e" cx="' + ex.toFixed(1) + '" cy="' + ey.toFixed(1) + '" r="3.4"/>'; }
+        g += '<text class="gv-lb" x="180" y="56">e⁻ → ' + (C.anL ? "оңға" : "солға") + '</text>';
+        /* көпірдегі иондар: NO₃⁻ анодқа, K⁺ катодқа */
+        for (j = 0; j < 4; j++) { var u = ((t * 0.9 + j * 35) % 140) / 140, xa = C.anL ? 236 - 112 * u : 124 + 112 * u, xc = C.anL ? 124 + 112 * u : 236 - 112 * u; g += '<circle class="gv-an" cx="' + xa.toFixed(1) + '" cy="96" r="3"/><circle class="gv-ca" cx="' + xc.toFixed(1) + '" cy="88" r="3"/>'; }
+      }
+      sv.innerHTML = g;
+      [].forEach.call(el.querySelectorAll("[data-side=L] [data-i]"), function (q) { q.setAttribute("aria-pressed", String(+q.getAttribute("data-i") === L)); });
+      [].forEach.call(el.querySelectorAll("[data-side=R] [data-i]"), function (q) { q.setAttribute("aria-pressed", String(+q.getAttribute("data-i") === Rr)); });
+    }
+    function text() {
+      var C = cell();
+      if (!C) { out.innerHTML = '<p class="gv-no">Екі электрод бірдей: потенциалдар айырмасы 0 В, ток жүрмейді. Әртүрлі металдарды таңдаңыз.</p>'; return; }
+      var an = C.an, ca = C.ca, lc = an.n * ca.n / gcd(an.n, ca.n), ka = lc / an.n, kc = lc / ca.n;
+      out.innerHTML = '<div class="gv-sch">' + an.s + ' | ' + an.s + SUP[an.n] + ' ‖ ' + ca.s + SUP[ca.n] + ' | ' + ca.s + '</div>' +
+        '<dl><dt>Анод (−), тотығу</dt><dd>' + an.s + ' − ' + k(an.n) + 'e⁻ → ' + an.s + SUP[an.n] + ' &nbsp; <small>E° = ' + sg(an.e) + ' В</small></dd>' +
+        '<dt>Катод (+), тотықсыздану</dt><dd>' + ca.s + SUP[ca.n] + ' + ' + k(ca.n) + 'e⁻ → ' + ca.s + ' &nbsp; <small>E° = ' + sg(ca.e) + ' В</small></dd>' +
+        '<dt>Жалпы реакция</dt><dd>' + k(ka) + an.s + ' + ' + k(kc) + ca.s + SUP[ca.n] + ' → ' + k(ka) + an.s + SUP[an.n] + ' + ' + k(kc) + ca.s + '</dd>' +
+        '<dt>ЭҚК</dt><dd><b>E = E°(катод) − E°(анод) = ' + sg(ca.e) + ' − (' + sg(an.e) + ') = ' + c(C.emf, 2) + ' В</b></dd></dl>' +
+        '<p class="gv-n">Потенциалы кішірек (белсендірек) металл — анод: ол ериді. Электрондар сыртқы сым арқылы анодтан катодқа ағады, ал тұзды көпірдегі иондар ерітінділерді бейтарап ұстайды (NO₃⁻ анодқа, K⁺ катодқа).</p>';
+    }
+    function tick() { if (!document.body.contains(el)) return; t += 1; draw(); raf = requestAnimationFrame(tick); }
+    function stop() { on = false; t = 0; cancelAnimationFrame(raf); bt.textContent = "Сымды қосу"; draw(); }
+    el.querySelector(".gv-pk").addEventListener("click", function (ev) { var q = ev.target.closest("[data-i]"); if (!q) return; var sd = q.parentNode.getAttribute("data-side"); if (sd === "L") L = +q.getAttribute("data-i"); else Rr = +q.getAttribute("data-i"); stop(); text(); });
+    bt.onclick = function () { if (on) { stop(); return; } if (!cell()) { text(); return; } on = true; bt.textContent = "Сымды ажырату"; if (window.REDUCED) { t = 30; draw(); } else tick(); try { if (window.sfx) sfx("tick"); } catch (e) {} };
+    draw(); text();
+  };
+
+  /* ---------------- Тотығу дәрежесі тренажері ---------------- */
+  /* [көрсетілетін формула, заряд, [[элемент, саны, дәреже], ...], ізделетін элемент индексі, ескерту] */
+  var OX = [
+    ["H₂SO₄", 0, [["H", 2, 1], ["S", 1, 6], ["O", 4, -2]], 1],
+    ["KMnO₄", 0, [["K", 1, 1], ["Mn", 1, 7], ["O", 4, -2]], 1],
+    ["K₂Cr₂O₇", 0, [["K", 2, 1], ["Cr", 2, 6], ["O", 7, -2]], 1],
+    ["HNO₃", 0, [["H", 1, 1], ["N", 1, 5], ["O", 3, -2]], 1],
+    ["NH₃", 0, [["N", 1, -3], ["H", 3, 1]], 0],
+    ["NO₂", 0, [["N", 1, 4], ["O", 2, -2]], 0],
+    ["Fe₂O₃", 0, [["Fe", 2, 3], ["O", 3, -2]], 0],
+    ["CH₄", 0, [["C", 1, -4], ["H", 4, 1]], 0],
+    ["CO₂", 0, [["C", 1, 4], ["O", 2, -2]], 0],
+    ["HClO₄", 0, [["H", 1, 1], ["Cl", 1, 7], ["O", 4, -2]], 1],
+    ["HClO", 0, [["H", 1, 1], ["Cl", 1, 1], ["O", 1, -2]], 1],
+    ["H₃PO₄", 0, [["H", 3, 1], ["P", 1, 5], ["O", 4, -2]], 1],
+    ["SO₄²⁻", -2, [["S", 1, 6], ["O", 4, -2]], 0],
+    ["NH₄⁺", 1, [["N", 1, -3], ["H", 4, 1]], 0],
+    ["Cr₂O₇²⁻", -2, [["Cr", 2, 6], ["O", 7, -2]], 0],
+    ["MnO₄⁻", -1, [["Mn", 1, 7], ["O", 4, -2]], 0],
+    ["H₂O₂", 0, [["H", 2, 1], ["O", 2, -1]], 1, "Пероксидтерде оттектің тотығу дәрежесі −1 (ерекше жағдай)."],
+    ["NaH", 0, [["Na", 1, 1], ["H", 1, -1]], 1, "Металл гидридтерінде сутектің тотығу дәрежесі −1."],
+    ["OF₂", 0, [["O", 1, 2], ["F", 2, -1]], 0, "Фтор әрқашан −1, сондықтан мұнда оттек оң: +2."],
+    ["CH₃OH", 0, [["C", 1, -2], ["H", 4, 1], ["O", 1, -2]], 0],
+    ["Cl₂", 0, [["Cl", 2, 0]], 0, "Жай заттағы элементтің тотығу дәрежесі 0."],
+    ["Na₂SO₃", 0, [["Na", 2, 1], ["S", 1, 4], ["O", 3, -2]], 1],
+    ["FeCl₃", 0, [["Fe", 1, 3], ["Cl", 3, -1]], 0],
+    ["CaH₂", 0, [["Ca", 1, 2], ["H", 2, -1]], 1, "Металл гидридтерінде сутектің тотығу дәрежесі −1."]
+  ];
+  function os(v) { return v > 0 ? "+" + v : v < 0 ? "−" + (-v) : "0"; }
+  VIZ.oxst = function (el) {
+    var order = [], qi = 0, sc = 0, tot = 0, done = false;
+    function shuffle() { order = OX.map(function (_, i) { return i; }); for (var i = order.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = order[i]; order[i] = order[j]; order[j] = x; } qi = 0; }
+    shuffle();
+    el.innerHTML = '<section class="tool ox"><h3>Тотығу дәрежесін тап</h3><p class="intro">Белгіленген элементтің тотығу дәрежесін таңдаңыз. Қателессеңіз, есептің жолы көрсетіледі.</p>' +
+      '<details class="ox-rl"><summary>Ережелер</summary><ul><li>Жай заттарда — 0.</li><li>F әрқашан −1.</li><li>O әдетте −2 (пероксидте −1, OF₂-де +2).</li><li>H әдетте +1 (металл гидридтерінде −1).</li><li>IA топ металдары +1, IIA топ +2, Al +3.</li><li>Барлық атомның тотығу дәрежелерінің қосындысы бөлшектің зарядына тең (молекулада 0).</li></ul></details>' +
+      '<div class="ox-q"></div><div class="ox-b" role="group" aria-label="Жауап нұсқалары">' + [-4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7].map(function (v) { return '<button type="button" data-v="' + v + '">' + os(v) + '</button>'; }).join("") + '</div>' +
+      '<div class="ox-o" aria-live="polite"></div><div class="tt-btns"><span class="ox-sc"></span><button type="button" class="btn pri ox-nx">Келесі →</button></div></section>';
+    var q = el.querySelector(".ox-q"), o = el.querySelector(".ox-o"), scE = el.querySelector(".ox-sc");
+    function cur() { return OX[order[qi % order.length]]; }
+    function show() {
+      var X = cur(), tg = X[2][X[3]][0]; done = false; o.innerHTML = "";
+      q.innerHTML = '<div class="ox-f">' + X[0] + '</div><p>Элемент: <b class="ox-t">' + tg + '</b> — тотығу дәрежесі қандай?</p>';
+      [].forEach.call(el.querySelectorAll("[data-v]"), function (b) { b.disabled = false; b.className = ""; });
+      scE.textContent = tot ? "Дұрыс: " + sc + " / " + tot : "";
+    }
+    function solve(X) {
+      var tg = X[2][X[3]], s = 0, parts = [];
+      X[2].forEach(function (a, i) { if (i === X[3]) return; s += a[1] * a[2]; parts.push(a[0] + ": " + os(a[2]) + " × " + a[1] + " = " + os(a[1] * a[2])); });
+      var eq = (tg[1] > 1 ? tg[1] + "x" : "x") + (s ? (s > 0 ? " + " + s : " − " + (-s)) : "") + " = " + (X[1] < 0 ? "−" + (-X[1]) : X[1]);
+      return (parts.length ? parts.join("; ") + ".<br>" : "") + "Қосынды заряд: " + eq + " ⇒ x = <b>" + os(tg[2]) + "</b>" + (X[4] ? '<br><i>' + X[4] + '</i>' : "");
+    }
+    el.querySelector(".ox-b").addEventListener("click", function (ev) {
+      var b = ev.target.closest("[data-v]"); if (!b || done) return; done = true; tot++;
+      var X = cur(), ans = X[2][X[3]][2], v = +b.getAttribute("data-v"), ok = v === ans; if (ok) sc++;
+      [].forEach.call(el.querySelectorAll("[data-v]"), function (x) { x.disabled = true; if (+x.getAttribute("data-v") === ans) x.className = "ok"; else if (x === b) x.className = "no"; });
+      o.innerHTML = '<p class="' + (ok ? "ox-ok" : "ox-no") + '">' + (ok ? "✓ Дұрыс!" : "✕ Дұрыс жауап: " + os(ans)) + '</p><p>' + solve(X) + '</p>';
+      scE.textContent = "Дұрыс: " + sc + " / " + tot; try { if (window.sfx) sfx(ok ? "ding" : "thud"); } catch (e) {}
+    });
+    el.querySelector(".ox-nx").onclick = function () { qi++; if (qi >= order.length) shuffle(); show(); };
+    show();
+  };
+
+  var css = '.gv-pk{display:grid;gap:8px;margin:4px 0 8px}@media (min-width:700px){.gv-pk{grid-template-columns:1fr 1fr}}.gv-pk small{display:block;font-size:12px;font-weight:600;color:var(--ink3,#6b7b85);margin-bottom:4px}.gv-row,.ox-b{display:flex;flex-wrap:wrap;gap:6px}' +
+    '.gv-row button,.ox-b button{min-height:40px;min-width:44px;padding:0 10px;border:1px solid var(--line,#dfe4e7);border-radius:10px;background:var(--surface,#fff);color:inherit;font:inherit;font-weight:600;cursor:pointer}.gv-row [aria-pressed=true]{background:var(--pa,#0f766e);color:#fff;border-color:transparent}' +
+    '.gv-svg{display:block;width:100%;max-width:560px;margin:0 auto;height:auto}.gv-gl{fill:none;stroke:var(--ink3,#8a979f);stroke-width:2}.gv-br{fill:none;stroke:rgba(200,200,200,.75);stroke-width:12;stroke-linecap:round}:root[data-theme=dark] .gv-br{stroke:rgba(140,150,160,.55)}' +
+    '.gv-w{fill:none;stroke:var(--ink2,#4b5b64);stroke-width:2.5}.gv-w.on{stroke:#d9480f}.gv-vm{fill:var(--surface,#fff);stroke:var(--ink2,#4b5b64);stroke-width:2}.gv-v{font:700 11px system-ui;text-anchor:middle;fill:var(--ink,#1a2a33)}' +
+    '.gv-m{font:700 15px system-ui;text-anchor:middle;fill:var(--ink,#1a2a33)}.gv-s{font:600 10.5px system-ui;text-anchor:middle;fill:var(--ink2,#4b5b64)}.gv-r{font:700 11.5px system-ui;text-anchor:middle}.gv-r.an{fill:#c2410c}.gv-r.ca{fill:#0f766e}:root[data-theme=dark] .gv-r.an{fill:#ff9a76}:root[data-theme=dark] .gv-r.ca{fill:#5fd4bd}' +
+    '.gv-e{fill:#2563eb}.gv-an{fill:#c2410c}.gv-ca{fill:#7c3aed}.gv-lb{font:600 11px system-ui;text-anchor:middle;fill:#2563eb}' +
+    '.gv-out dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:8px 0}.gv-out dt{color:var(--ink3,#6b7b85);font-size:13.5px}.gv-out dd{margin:0}.gv-sch{font:700 18px system-ui;margin:8px 0;color:var(--pa,#0f766e)}.gv-n{font-size:14px;color:var(--ink2,#4b5b64)}.gv-no{font-weight:600;color:#b4441c}@media (max-width:560px){.gv-out dl{grid-template-columns:1fr}.gv-out dt{margin-top:4px}}' +
+    '.ox-rl{margin:4px 0 10px}.ox-rl summary{cursor:pointer;font-weight:600}.ox-rl ul{margin:6px 0 0;padding-left:20px}.ox-f{font:700 30px system-ui;margin:6px 0 2px}.ox-t{color:var(--pa,#0f766e);font-size:18px}.ox-b button.ok{background:#0f766e;color:#fff;border-color:transparent}.ox-b button.no{background:#b4441c;color:#fff;border-color:transparent}.ox-b button:disabled{cursor:default}' +
+    '.ox-o{min-height:3.5em;margin:10px 0}.ox-ok{color:var(--pa,#0f766e);font-weight:700;margin:0 0 4px}.ox-no{color:#b4441c;font-weight:700;margin:0 0 4px}:root[data-theme=dark] .ox-no{color:#ff9a76}.ox-sc{margin-right:auto;font-weight:600;align-self:center}';
+  var stl = document.createElement("style"); stl.textContent = css; document.head.appendChild(stl);
+
+  function svg(b) { return "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><rect width="320" height="180" fill="#0c1622"/>' + b + '</svg>'); }
+  var G1 = svg('<path d="M40 70 L44 160 Q90 168 136 160 L140 70" fill="none" stroke="#8aa0b0" stroke-width="3"/><path d="M180 70 L184 160 Q230 168 276 160 L280 70" fill="none" stroke="#8aa0b0" stroke-width="3"/><rect x="40" y="100" width="100" height="58" fill="#9aa7b0" opacity=".25"/><rect x="180" y="100" width="100" height="58" fill="#4f8ce6" opacity=".4"/><rect x="83" y="50" width="14" height="100" fill="#9aa7b0"/><rect x="223" y="50" width="14" height="100" fill="#c47a45"/><path d="M90 50 V22 H230 V50" fill="none" stroke="#ff7a3d" stroke-width="3"/><circle cx="160" cy="22" r="15" fill="#0c1622" stroke="#e8f1f8" stroke-width="2"/><text x="160" y="27" font-family="system-ui" font-size="12" font-weight="700" fill="#e8f1f8" text-anchor="middle">V</text><path d="M120 100 V80 H200 V100" fill="none" stroke="#cfd8df" stroke-width="9" stroke-linecap="round" opacity=".7"/>');
+  var G2 = svg('<text x="160" y="105" font-family="system-ui" font-size="54" font-weight="700" fill="#e8f1f8" text-anchor="middle">KMnO₄</text><text x="171" y="52" font-family="system-ui" font-size="26" font-weight="700" fill="#3fc1a5" text-anchor="middle">+7</text><text x="94" y="52" font-family="system-ui" font-size="20" fill="#9fb0bf" text-anchor="middle">+1</text><text x="244" y="52" font-family="system-ui" font-size="20" fill="#9fb0bf" text-anchor="middle">−2</text>');
+  var SX = window.CHB_SIMX = window.CHB_SIMX || [];
+  SX.push({ id: "galv", grp: "Электрохимия", t: "Гальваникалық элемент құрастыр", short: "Гальваникалық элемент", d: "10 металдан кез келген жұп: анод, катод, электрон ағыны және ЭҚК.", img: G1, lead: "Екі металл электродтан ток көзін жина: қайсысы ериді, электрон қайда ағады, кернеу қанша?", viz: ["galv"], lesson: ["#phys/f5", "Толық сабақ: «Даниэль–Якоби элементі» →"] });
+  SX.push({ id: "oxst", grp: "Электрохимия", t: "Тотығу дәрежесі тренажері", short: "Тотығу дәрежесі", d: "24 формула: белгіленген элементтің тотығу дәрежесін тап, шешу жолын көр.", img: G2, lead: "Атомдардың тотығу дәрежелерінің қосындысы бөлшектің зарядына тең. Осы ереже арқылы белгісізін тап.", viz: ["oxst"], lesson: ["#gen/l9", "Толық сабақ: «Тотығу дәрежесі және тотығу-тотықсыздану» →"] });
+  if (/^#sim/.test(location.hash)) { try { if (typeof window.chbRR === "function") chbRR(); } catch (e) {} }
+})(0);
+/* SIM2-END */</script></body></html>

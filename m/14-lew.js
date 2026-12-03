@@ -190,27 +190,39 @@
 
   /* V227: «Симуляциялар» бөліміне де қосу: #sim/lewis */
   var TH = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><rect width="320" height="180" fill="#0c1622"/><circle cx="105" cy="90" r="34" fill="#16324a" stroke="#5f8fb8" stroke-width="2"/><text x="105" y="101" font-family="system-ui,sans-serif" font-size="30" font-weight="700" fill="#e8f1f8" text-anchor="middle">N</text><circle cx="152" cy="82" r="5" fill="#ff7a3d"/><circle cx="152" cy="98" r="5" fill="#ff7a3d"/><path d="M160 70 Q190 40 214 72" fill="none" stroke="#3fc1a5" stroke-width="3" stroke-dasharray="6 5"/><path d="M208 64 L216 75 L203 74 Z" fill="#3fc1a5"/><rect x="200" y="76" width="18" height="28" rx="4" fill="none" stroke="#d9a35a" stroke-width="2" stroke-dasharray="5 4"/><circle cx="250" cy="90" r="30" fill="#3a2c18" stroke="#c39350" stroke-width="2"/><text x="250" y="101" font-family="system-ui,sans-serif" font-size="28" font-weight="700" fill="#f6ead8" text-anchor="middle">B</text></svg>');
+  /* V229: қосымша симуляциялар тізілімі. Басқа модульдер window.CHB_SIMX-ке {id, grp, t, short, d, img, lead, viz:[...], lesson:[href, text]} қосады. */
+  var SX = window.CHB_SIMX = window.CHB_SIMX || [];
+  SX.unshift({ id: "lewis", grp: "Химиялық байланыс", t: "Донор-акцептор байланысы", short: "Донор-акцептор", d: "Электрон жұбын бос орбитальға бер: NH₄⁺, H₃O⁺, BF₃, комплекстер.", img: TH, lead: "Электрон жұбы донордан акцептордың бос орбиталіне қалай өтеді? Өзің жұптап көр, сосын мысалдарды қадаммен қара.", viz: ["lewsim", "lewis"], lesson: ["#gen/" + ID, "Толық сабақ: «Донорлы-акцепторлы байланыс және Льюис теориясы» →"] });
   if (window.PAGES && PAGES.sim && !PAGES.sim.lew) {
     var so = PAGES.sim;
     PAGES.sim = function (main, sub) {
-      if (sub === "lewis") {
+      var X = null; SX.forEach(function (x) { if (x.id === sub) X = x; });
+      if (X) {
         so.call(this, main);
         try {
           var mh = main.querySelector(".mh");
           [].forEach.call([].slice.call(main.children), function (c) { if (!c.matches(".backbar,.mh,.x-tabs2")) c.remove(); });
-          if (mh) { var h1 = mh.querySelector("h1"); if (h1) h1.textContent = "Донор-акцептор байланысы"; var ld = mh.querySelector(".lead"); if (ld) ld.textContent = "Электрон жұбы донордан акцептордың бос орбиталіне қалай өтеді? Өзің жұптап көр, сосын мысалдарды қадаммен қара."; var cr = mh.querySelector(".crumb"); if (cr) cr.innerHTML = '<a href="#sim">Симуляциялар</a>'; }
+          if (mh) { var h1 = mh.querySelector("h1"); if (h1) h1.textContent = X.t; var ld = mh.querySelector(".lead"); if (ld) ld.textContent = X.lead; var cr = mh.querySelector(".crumb"); if (cr) cr.innerHTML = '<a href="#sim">Симуляциялар</a>'; }
           var bb = main.querySelector(".backbtn"); if (bb) bb.setAttribute("href", "#sim");
-          var w = document.createElement("div"); w.className = "lw-simpg"; w.innerHTML = '<div class="viz" data-viz="lewsim"></div><div class="viz" data-viz="lewis"></div><p class="lw-more"><a class="btn" href="#gen/' + ID + '">Толық сабақ: «Донорлы-акцепторлы байланыс және Льюис теориясы» →</a> <a class="btn" href="#sim">← Барлық симуляциялар</a></p>';
-          main.appendChild(w); [].forEach.call(w.querySelectorAll(".viz"), function (v) { VIZ[v.getAttribute("data-viz")](v); });
+          var w = document.createElement("div"); w.className = "lw-simpg"; w.innerHTML = X.viz.map(function (v) { return '<div class="viz" data-viz="' + v + '"></div>'; }).join("") + '<p class="lw-more">' + (X.lesson ? '<a class="btn" href="' + X.lesson[0] + '">' + X.lesson[1] + '</a> ' : '') + '<a class="btn" href="#sim">← Барлық симуляциялар</a></p>';
+          main.appendChild(w); [].forEach.call(w.querySelectorAll(".viz"), function (v) { var f = VIZ[v.getAttribute("data-viz")]; if (f) f(v); });
+          try { document.title = X.t + " · chembilim"; } catch (e) {}
         } catch (e) {}
         return;
       }
       var r = so.apply(this, arguments);
       try {
-        var grs = main.querySelectorAll(".x3g-grid"), gr0 = grs[grs.length - 1], gr = null;
-        if (gr0 && !main.querySelector('a[href="#sim/lewis"]') && !sub) { var hh = gr0.previousElementSibling, h2 = document.createElement(hh && /^H\d$/.test(hh.tagName) ? hh.tagName : "h2"); if (hh) h2.className = hh.className; h2.textContent = "Химиялық байланыс"; gr = document.createElement("div"); gr.className = gr0.className; gr0.parentNode.insertBefore(h2, gr0.nextSibling); h2.parentNode.insertBefore(gr, h2.nextSibling); }
-        if (gr) gr.insertAdjacentHTML("beforeend", '<a class="x3g-c" href="#sim/lewis"><span class="x3g-im sm-gim" style="background:#0c1622 url(\'' + TH + '\') center/cover"><i>Донор-акцептор</i></span><b>Донор-акцептор байланысы</b><small>Электрон жұбын бос орбитальға бер: NH₄⁺, H₃O⁺, BF₃, комплекстер.</small></a>');
-        var tb = main.querySelector(".sm-tabs"); if (tb && !tb.querySelector('a[href="#sim/lewis"]')) tb.insertAdjacentHTML("beforeend", '<a class="tab" role="tab" aria-selected="false" href="#sim/lewis">Донор-акцептор</a>');
+        if (!sub) {
+          var grs = main.querySelectorAll(".x3g-grid"), last = grs[grs.length - 1], made = {};
+          SX.forEach(function (x) {
+            if (!last || main.querySelector('a[href="#sim/' + x.id + '"]')) return;
+            var gr = made[x.grp];
+            if (!gr) [].forEach.call(main.querySelectorAll("h2,h3"), function (h) { if (!gr && h.textContent.trim() === x.grp && h.nextElementSibling && h.nextElementSibling.classList.contains("x3g-grid")) gr = made[x.grp] = h.nextElementSibling; });
+            if (!gr) { var hh = last.previousElementSibling, h2 = document.createElement(hh && /^H\d$/.test(hh.tagName) ? hh.tagName : "h2"); if (hh) h2.className = hh.className; h2.textContent = x.grp; gr = document.createElement("div"); gr.className = last.className; last.parentNode.insertBefore(h2, last.nextSibling); h2.parentNode.insertBefore(gr, h2.nextSibling); last = gr; made[x.grp] = gr; }
+            gr.insertAdjacentHTML("beforeend", '<a class="x3g-c" href="#sim/' + x.id + '"><span class="x3g-im sm-gim" style="background:#0c1622 url(\'' + x.img + '\') center/cover"><i>' + x.short + '</i></span><b>' + x.t + '</b><small>' + x.d + '</small></a>');
+          });
+        }
+        var tb = main.querySelector(".sm-tabs"); if (tb) SX.forEach(function (x) { if (!tb.querySelector('a[href="#sim/' + x.id + '"]')) tb.insertAdjacentHTML("beforeend", '<a class="tab" role="tab" aria-selected="false" href="#sim/' + x.id + '">' + x.short + '</a>'); });
       } catch (e) {}
       return r;
     };
