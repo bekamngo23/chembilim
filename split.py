@@ -25,10 +25,41 @@ x3=js[i3:]; js=js[:i3]
 KEYS=['dist','domna','al','cu','uran','haber','sulf','phos','ferro','zinc','kariz']
 for k in KEYS: assert x3.count('X.%s.v2 = 1;'%k)==1 and ('X.%s.v2 = 1;'%k) not in js, k
 assert x3.rstrip().endswith('})();'), 'x3 блогының соңында басқа код бар'
-names=re.findall(r'try \{ \(window\.X3LIST \|\| \[\]\)\.forEach\(function \(l\) \{ if \(l\[0\] === "\w+"\) \{[^\n]*?\} \}\); \} catch \(e\) \{\}',x3)
-assert len(names)==len(KEYS), len(names)
-lazy=open(D+'/vendor/x3lazy.js').read().replace('__X3LIST__','\n  '.join(names)).replace('__SRC__','m/x3.js'+q)
-js=js.rstrip()+'\n'+lazy
+# V232: 3D қозғалтқышы (window.X3D=…) және тек X3D-ге арналған бөліктер де m/x3.js-ке көшеді.
+# tools/jsplit.py app.js-ті жоғарғы деңгейдегі бөліктерге бөледі; әр бөлік қолтаңбасымен (assert) табылады.
+import sys; sys.path.insert(0,D+'/tools'); import jsplit
+P=jsplit.pieces(js)
+assert all(P[k][2]<=P[k+1][1] for k in range(len(P)-1)), 'jsplit: бөліктер қабаттасады'
+X3RX=re.compile(r'!?function\(\)\{(var A=window\.X3D|if\(void 0!==PAGES&&window\.X3D)')
+mv=[(a,b) for _,a,b in P if X3RX.match(js[a:b]) or 'window.X3D=t,window.X3LIST=r' in js[a:b]]
+assert len(mv)==8, ('X3 бөліктерінің саны өзгерді', len(mv))
+assert 'window.X3D=t,window.X3LIST=r' in js[mv[0][0]:mv[0][1]], 'бірінші X3 бөлігі қозғалтқыш емес'
+assert any('window.SIM_PHOTO=' in js[a:b] for a,b in mv)
+for a,b in mv: assert 'PAGES.explore' not in js[a:b] or js[a:b].count('PAGES.explore=')<=1
+# 954-бөліктің X3 сегменті (journey/quiz, X3MOLS/X3ELC): app.js-те қалады (бастапқыда X3D бос — әсері жоқ),
+# ал көшірмесі m/x3.js-те қозғалтқыштан кейін, бастапқы ретімен іске қосылады
+SD='var t=window.X3D||{},a=window.X3MOLS,e=window.X3ELC;'
+SE='Object.keys(s).forEach(function(A){t[A]&&t[A].journey&&!t[A].journey.quiz&&(t[A].journey.quiz=s[A])});'
+assert js.count(SD)==1 and js.count(SE)==1
+sa=js.index(SD); seg=js[sa+len(SD):js.index(SE,sa)+len(SE)]
+items=[('p',n,a,b) for n,(a,b) in enumerate(mv)]+[('s',None,sa,sa)]
+items.sort(key=lambda x:x[2])
+def stmt(t):
+    t=t.strip().rstrip(';').strip()
+    return ('!'+t if t.startswith('function') else t)+';'
+chunk='"use strict";\nCHB_X3.begin();\n'
+for kind,n,a,b in items:
+    if kind=='p': chunk+='CHB_X3.pre(%d);\n%s\nCHB_X3.post(%d);\n'%(n,stmt(js[a:b]),n)
+    else: chunk+='!function(){var t=window.X3D||{},a=window.X3MOLS,e=window.X3ELC;'+seg+'}();\n'
+chunk+='CHB_X3.end();\n'+x3+'\nCHB_X3.done();\n'
+x3=chunk
+for n,(a,b) in reversed(list(enumerate(mv))):
+    t=js[a:b]; tail=';' if t.rstrip().endswith(';') else ''
+    js=js[:a]+'CHB_X3SLOT(%d)'%n+tail+js[b:]
+lazy=open(D+'/vendor/x3lazy.js').read().replace('__SRC__','m/x3.js'+q)
+pre=lazy[lazy.index('/*--PRELUDE--*/'):lazy.index('/*--TAIL--*/')]; tail=lazy[lazy.index('/*--TAIL--*/'):]
+US='"use strict";'; assert js.startswith(US)
+js=US+'\n'+pre+js[len(US):].rstrip()+'\n'+tail
 open(D+'/app.js','w').write(js)
 # V228: app.js-тен кейінгі ірі кірістірілген модульдер (vendor/*.js) бөлек m/*.js файлдарына шығады:
 # index.html әр кіргенде желіден алынады (SW network-first), ал модульдер кэштен оқылады. Орындалу реті сол күйі.

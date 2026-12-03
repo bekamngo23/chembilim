@@ -15,7 +15,7 @@
 1. Өзгерісті `vendor/*.js` модульдеріне енгіз (немесе негізгі кодқа `src/index.full.html`).
 2. `python3 tools/sync.py` — модульдерді `src/index.full.html` ішіне кірістіреді.
 3. `sw.js` ішіндегі `const V="chembilim-YYYYMMDDHHMM"` мәнін **әрдайым** өсір (әйтпесе service worker ескі нұсқаны көрсетеді).
-4. `python3 split.py` — `index.html` + `app.css` + `app.js` + `m/*.js` (кірістірілген модульдер) жасайды, «Процесс» 3D сахналарын `m/x3.js`-ке шығарып (`vendor/x3lazy.js` жүктегішімен), `sw.js` CORE тізімін жаңартады.
+4. `python3 split.py` — `index.html` + `app.css` + `app.js` + `m/*.js` (кірістірілген модульдер) жасайды, «Процесс» 3D сахналарын және 3D қозғалтқышын (`window.X3D` бөліктері, `tools/jsplit.py` арқылы) `m/x3.js`-ке шығарып (`vendor/x3lazy.js` жүктегішімен), `sw.js` CORE тізімін жаңартады.
 5. Тексер: Playwright, 390 және 1280 px, ашық/қараңғы тема, консоль қателері, көлденең шығу.
 6. `README.md` соңына нұсқа жазбасын (V2xx) қос, коммит жаса. Push — тек «жүкте» дегенде.
 
@@ -28,6 +28,7 @@
 - Практика: `vendor/practice.js` (сала таңдағыш), есеп генераторлары `vendor/tasks2.js` (аналитика) және `vendor/tasks3.js` (басқа салалар, `window.CHB_T2_GEN`).
 - Симуляциялар: `#sim`; жаңасын қосу үшін `window.CHB_SIMX`-ке жазба қос (`vendor/lewis.js` тізілімі; мысалдар `vendor/vsepr.js`, `vendor/sims2.js`).
 - three.js r187, `THREE.ColorManagement.enabled === false` (түсті sRGB→linear өзің айналдыр). `THREE` жалқау жүктеледі.
+  3D түсіндірме (X3D) коды `m/x3.js`-те, керек кезде жүктеледі: жаңа X3D бөлігін `function(){var A=window.X3D…` түрінде жазсаң, split.py оны өзі көшіреді (бөліктер санының assert-ін жаңарт).
   Бастапқы (boot) кодта `window.THREE`-ге жүгінбе — ол three.js-ті синхронды жүктейді. Орнына `window.CHB3.ready()` / `CHB3.on(fn)` қолдан (мысал: `vendor/lab3d.js`).
 
 ## Стиль
