@@ -17,10 +17,26 @@ h=s.index('</head>');s=s[:h]+'<link rel="stylesheet" href="app.css'+q+'">'+s[h:]
 a=s.index('<script>"use strict";var EPH=window.EPH');b=s.index('</script>',a)+len('</script>')
 open(D+'/app.js','w').write(s[a+len('<script>'):b-len('</script>')])
 s=s[:a]+'<script src="app.js'+q+'"></script>'+s[b:]
+# V228: app.js-тен кейінгі ірі кірістірілген модульдер (vendor/*.js) бөлек m/*.js файлдарына шығады:
+# index.html әр кіргенде желіден алынады (SW network-first), ал модульдер кэштен оқылады. Орындалу реті сол күйі.
+os.makedirs(D+'/m',exist_ok=True)
+for f in os.listdir(D+'/m'):
+    if f.endswith('.js'): os.remove(D+'/m/'+f)
+mods=[];start=s.index('<script src="app.js'+q+'"></script>');i=start;n=0
+while True:
+    m=re.compile(r'<script>(.*?)</script>',re.S).search(s,i)
+    if not m: break
+    body=m.group(1)
+    if len(body.encode())<4000: i=m.end(); continue
+    tg=re.search(r'/\* ([A-Z0-9]+)-BEGIN',body); n+=1
+    name='m/%02d-%s.js'%(n,(tg.group(1).lower() if tg else 'core%d'%n))
+    open(D+'/'+name,'w').write(body.replace('<\\/script','</script'))
+    rep='<script src="'+name+q+'"></script>'
+    s=s[:m.start()]+rep+s[m.end():]; i=m.start()+len(rep); mods.append('"./'+name+q+'"')
 open(D+'/index.html','w').write(s)
 core=re.search(r'const CORE=\[([^\]]*)\]',sw)
-items=[x for x in core.group(1).split(',') if 'app.css' not in x and 'app.js' not in x]
-items+=['"./app.css'+q+'"','"./app.js'+q+'"']
+items=[x for x in core.group(1).split(',') if 'app.css' not in x and 'app.js' not in x and './m/' not in x]
+items+=['"./app.css'+q+'"','"./app.js'+q+'"']+mods
 sw=sw[:core.start(1)]+','.join(items)+sw[core.end(1):]
 open(D+'/sw.js','w').write(sw)
-print('index.html',len(s.encode())//1024,'KB; app.css',len(css.group(1).encode())//1024,'KB; app.js',os.path.getsize(D+'/app.js')//1024,'KB;',q)
+print('mods',len(mods),'index.html',len(s.encode())//1024,'KB; app.css',len(css.group(1).encode())//1024,'KB; app.js',os.path.getsize(D+'/app.js')//1024,'KB;',q)
