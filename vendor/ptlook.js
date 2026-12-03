@@ -172,9 +172,13 @@
 
   /* ---------- кесте: баспа стилі ---------- */
   try {
-    var css = "#main .pt .el{background:var(--surface,#fff);border:1px solid var(--line,#dde2e5);border-radius:6px;box-shadow:none;color:var(--ink,#1a2a33);transition:border-color .15s,background-color .15s}" +
+    /* V224: сала түстері қайтты — бірақ оқулықтағыдай тыныш: жалпақ пастель, градиент/жарқырау жоқ */
+    var css = "#main .pt .el{background:hsl(var(--h,210) 42% 92%);border:1px solid hsl(var(--h,210) 28% 78%);border-radius:6px;box-shadow:none;color:var(--ink,#1a2a33);transition:border-color .15s,background-color .15s}" +
+      ":root[data-theme=dark] #main .pt .el{background:hsl(var(--h,210) 20% 19%);border-color:hsl(var(--h,210) 18% 32%)}" +
+      "@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #main .pt .el{background:hsl(var(--h,210) 20% 19%);border-color:hsl(var(--h,210) 18% 32%)}}" +
+      "#main .legend .lgc .sw{background:hsl(var(--h,210) 42% 88%)!important;border:1px solid hsl(var(--h,210) 28% 70%)!important;box-shadow:none!important}" +
       "#main .pt .el i{font-style:normal;font-size:9.5px;color:var(--ink3,#7a8790);padding:2px 0 0 2px}#main .pt .el b{font-weight:600;font-size:17px;color:var(--ink,#1a2a33)}#main .pt .el small{font-size:9px;color:var(--ink3,#7a8790);padding-bottom:3px}" +
-      "#main .pt .el:hover{background:var(--surface2,#f3f5f6);border-color:var(--pa,#0f766e)}" +
+      "#main .pt .el:hover{background:hsl(var(--h,210) 48% 86%);border-color:hsl(var(--h,210) 35% 50%)}:root[data-theme=dark] #main .pt .el:hover{background:hsl(var(--h,210) 24% 25%)}" +
       "#main .pt .el.sel{outline:2px solid var(--pa,#0f766e);outline-offset:1px}" +
       ".ptl-gh{display:grid;grid-template-columns:repeat(18,minmax(40px,1fr));gap:3px;min-width:790px;margin:2px 0 4px}.ptl-gh span{text-align:center;font-size:10.5px;font-weight:600;line-height:1.3;color:var(--ink3,#7a8790)}.ptl-gh span small{display:none}";
     var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
