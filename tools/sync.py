@@ -37,7 +37,7 @@ for p in PAGES:
         assert s.count(endm) == 1, (p, endm)
     open(p, 'w').write(s); print('ok', p)
 # lab2d.js / lab3d.js: бөлек <script> бет соңында
-for fn,tag in [('lab2d.js','LAB2D'),('lab3d.js','LAB3D'),('lab3dlook.js','L3LOOK'),('chemcalc.js','CCALC'),('practice.js','PRAC'),('tasks2.js','T2'),('tasks3.js','T3'),('lewis.js','LEW'),('vsepr.js','VSP'),('sims2.js','SIM2'),('games.js','G10'),('ptlook.js','PTL')]:
+for fn,tag in [('lab2d.js','LAB2D'),('lab3d.js','LAB3D'),('lab3dlook.js','L3LOOK'),('chemcalc.js','CCALC'),('practice.js','PRAC'),('tasks2.js','T2'),('tasks3.js','T3'),('lewis.js','LEW'),('vsepr.js','VSP'),('sims2.js','SIM2'),('games.js','G10'),('ptlook.js','PTL'),('bio2.js','BIO2')]:
     L=open(ROOT + '/vendor/'+fn).read().replace('</script','<\\/script').strip()
     for p in PAGES:
         s=open(p).read(); A='/* '+tag+'-BEGIN */'; B='/* '+tag+'-END */'
