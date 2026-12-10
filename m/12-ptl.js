@@ -173,6 +173,11 @@
     return g;
   };
 
+})(0);
+
+/* V235: кестенің баспа стилі three.js-ке тәуелді емес — бірден қосылады (V231-де ол three.js жүктелгенше кешігіп, телефонда кесте стильсіз көрінетін) */
+(function () {
+  if (window.CHB_PTL_CSS) return; window.CHB_PTL_CSS = 1;
   /* ---------- кесте: баспа стилі ---------- */
   try {
     /* V224: сала түстері қайтты — бірақ оқулықтағыдай тыныш: жалпақ пастель, градиент/жарқырау жоқ */
@@ -183,11 +188,13 @@
       "#main .pt .el i{font-style:normal;font-size:9.5px;color:var(--ink3,#7a8790);padding:2px 0 0 2px}#main .pt .el b{font-weight:600;font-size:17px;color:var(--ink,#1a2a33)}#main .pt .el small{font-size:9px;color:var(--ink3,#7a8790);padding-bottom:3px}" +
       "#main .pt .el:hover{background:hsl(var(--h,210) 48% 86%);border-color:hsl(var(--h,210) 35% 50%)}:root[data-theme=dark] #main .pt .el:hover{background:hsl(var(--h,210) 24% 25%)}" +
       "#main .pt .el.sel{outline:2px solid var(--pa,#0f766e);outline-offset:1px}" +
-      ".ptl-gh{display:grid;grid-template-columns:repeat(18,minmax(40px,1fr));gap:3px;min-width:790px;margin:2px 0 4px}.ptl-gh span{text-align:center;font-size:10.5px;font-weight:600;line-height:1.3;color:var(--ink3,#7a8790)}.ptl-gh span small{display:none}";
+      ".ptl-gh{display:grid;grid-template-columns:repeat(18,minmax(40px,1fr));gap:3px;min-width:790px;margin:2px 0 4px}.ptl-gh span{text-align:center;font-size:10.5px;font-weight:600;line-height:1.3;color:var(--ink3,#7a8790)}.ptl-gh span small{display:none}" +
+      /* V235: телефонда ұяшық ≈ 19 px — 17 px таңба сыймай, қиылып қалатын; таңба өлшемі экран еніне қарай кішірейеді, топ нөмірлері кесте еніне сыяды */
+      "@media (max-width:820px){#main .pt .el b{font-size:clamp(9px,2.7vw,15px);letter-spacing:-.02em}.ptl-gh{min-width:0;grid-template-columns:repeat(18,minmax(0,1fr));gap:1px}.ptl-gh span{font-size:8.5px}}";
     var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
     var RN = ["IA", "IIA", "IIIB", "IVB", "VB", "VIB", "VIIB", "VIIIB", "VIIIB", "VIIIB", "IB", "IIB", "IIIA", "IVA", "VA", "VIA", "VIIA", "VIIIA"];
     var addHead = function () { var pt = document.querySelector("#main .pt"); if (!pt || pt.querySelector(".el[data-z]") == null || pt.previousElementSibling && pt.previousElementSibling.classList.contains("ptl-gh")) return; var cs = getComputedStyle(pt); if (cs.display !== "grid" || cs.gridTemplateColumns.split(" ").length !== 18 || pt.querySelectorAll(".el").length < 100) return; var h = document.createElement("div"); h.className = "ptl-gh"; h.setAttribute("aria-hidden", "true"); h.innerHTML = RN.map(function (r, i) { return "<span>" + (i + 1) + "<small>" + r + "</small></span>"; }).join(""); pt.parentNode.insertBefore(h, pt); };
     new MutationObserver(function () { addHead(); }).observe(document.body, { childList: true, subtree: true }); addHead();
   } catch (e) {}
-})(0);
+})();
 /* PTL-END */

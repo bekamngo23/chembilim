@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ChemBilim">
-<style>/* V188: сайт ашылғанша төменгі блоктарды жасыру — бет секірмейді (CLS) */body:not(:has(#main)) .chb-fb,body:not(:has(#main)) .chb-copy{display:none}</style><link rel="stylesheet" href="app.css?v=202612100100"></head><body><noscript><div style="max-width:760px;margin:24px auto;padding:0 16px;font:17px/1.6 sans-serif"><h1>chembilim — қазақ тіліндегі интерактивті химия</h1><p>Сабақтар, 3D түсіндірмелер, виртуалды зертхана, сапалық реакциялар анықтамалығы, есептер мен тесттер. Интерактив бөліктер JavaScript қосулы кезде ашылады.</p><p><a href="learn/index.html">Барлық сабақтардың мәтіндік нұсқасы</a> · <a href="learn/reactions.html">Сапалық реакциялар</a> · <a href="learn/glossary.html">Терминдер сөздігі</a></p></div></noscript><title>ChemBilim</title>
+<style>/* V188: сайт ашылғанша төменгі блоктарды жасыру — бет секірмейді (CLS) */body:not(:has(#main)) .chb-fb,body:not(:has(#main)) .chb-copy{display:none}</style><link rel="stylesheet" href="app.css?v=202612100200"></head><body><noscript><div style="max-width:760px;margin:24px auto;padding:0 16px;font:17px/1.6 sans-serif"><h1>chembilim — қазақ тіліндегі интерактивті химия</h1><p>Сабақтар, 3D түсіндірмелер, виртуалды зертхана, сапалық реакциялар анықтамалығы, есептер мен тесттер. Интерактив бөліктер JavaScript қосулы кезде ашылады.</p><p><a href="learn/index.html">Барлық сабақтардың мәтіндік нұсқасы</a> · <a href="learn/reactions.html">Сапалық реакциялар</a> · <a href="learn/glossary.html">Терминдер сөздігі</a></p></div></noscript><title>ChemBilim</title>
 <link rel="icon" type="image/png" href="img/c3371644534723.png">
 <meta name="author" content="Uazkhanov Beksultan">
 <meta name="copyright" content="© 2026 Uazkhanov Beksultan. All rights reserved.">
@@ -25,7 +25,7 @@ var VID={chem:"img/6a7eb32f1ed566.mp4",chemP:"img/d66402d666f9f2.png",mach:"img/
 <div class="chb-fb"><b>Сайтты бірге жақсартайық!</b><span>Не ұнады, не жетіспейді? 3 минуттық сауалнамаға жауап беріңіз.</span><a href="https://docs.google.com/forms/d/e/1FAIpQLScVq45pWZ3y6Bqnei0GzQh9sJPkVVzdJ4TQHjbfVKMyrE5fEQ/viewform" target="_blank" rel="noopener" class="btn pri">💬 Ұсыныс беру</a></div>
 <div class="chb-copy">© 2026 Uazkhanov Beksultan · chembilim. Барлық құқықтар қорғалған. Материалдарды автордың жазбаша рұқсатынсыз көшіруге, өзгертуге және таратуға тыйым салынады.</div>
 <script>(function(){var done=false,U="three-bc19a884e4.js",W=[];function run(t){if(done)return;done=true;(0,eval)(t);var f=W;W=[];f.forEach(function(c){try{c();}catch(e){}});}window.CHB3={ready:function(){return done;},on:function(c){if(done)c();else W.push(c);}};function sync(){if(done)return;var x=new XMLHttpRequest();x.open("GET",U,false);x.send();run(x.responseText);}["THREE","MeshoptDecoder"].forEach(function(k){Object.defineProperty(window,k,{configurable:true,get:function(){delete window[k];sync();return window[k];},set:function(v){Object.defineProperty(window,k,{value:v,writable:true,configurable:true,enumerable:true});}});});function lazy(){if(done)return;fetch(U).then(function(r){return r.text();}).then(function(t){setTimeout(function(){run(t);},0);}).catch(function(){});}if(document.readyState==="complete")setTimeout(lazy,2500);else addEventListener("load",function(){setTimeout(lazy,2500);});})();</script>
-<script src="app.js?v=202612100100"></script>
+<script src="app.js?v=202612100200"></script>
 <style>
 .pwa-bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:99999;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:#0f2533;color:#fff;box-shadow:0 12px 40px rgba(0,0,0,.35);font:500 14px/1.35 system-ui,-apple-system,sans-serif;max-width:520px;margin:0 auto;animation:pwaIn .35s ease}
 .pwa-bar img{width:40px;height:40px;border-radius:10px;flex:0 0 40px}.pwa-bar b{display:block;font-size:15px}.pwa-bar small{opacity:.75}
@@ -83,7 +83,7 @@ if(mobile&&isIOS)setTimeout(show,2500);
 @media (max-width:767px){:root[data-sty="ref"] .top{transition:transform .4s cubic-bezier(.22,1,.36,1)}}
 @media (prefers-reduced-motion:reduce){:root[data-sty="ref"] #main.pg-in>*,:root[data-sty="ref"] #main.pg-in :is(.cs-grid,.ms-grid,.nf-cg,.hub-grid,.x3g)>*,:root[data-sty="ref"] #main.n24-home :is(.hm-c,.n24-t),:root[data-sty="ref"] .rv-card{animation:none!important}}
 html.look-calm[data-sty="ref"] #main *{animation:none!important}</style>
-<script src="m/01-core1.js?v=202612100100"></script>
+<script src="m/01-core1.js?v=202612100200"></script>
 <script>/* ===== V172: «Алма» — үлкен тақырып айналдырғанда жоғарғы жолаққа жиналады ===== */
 (function(){var D=document.documentElement,ct=null,io=null,cur=null,mt=0;
 function on(){return D.getAttribute("data-sk")==="apl";}
@@ -95,7 +95,7 @@ function go(){var m=document.getElementById("main");if(!m){setTimeout(go,400);re
  new MutationObserver(function(){if(!on())D.classList.remove("apl-tt");else{cur=null;watch();}}).observe(D,{attributes:true,attributeFilter:["data-sk"]});}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();})();
 </script>
-<script src="m/02-core2.js?v=202612100100"></script>
+<script src="m/02-core2.js?v=202612100200"></script>
 <script>/* ===== V175: ғалымдар стильдері — қаріп, мәтін, мәжбүрлі тақырып ===== */
 (function(){var D=document.documentElement,mt=0;
 var F={lin:"dark",cur:"light",sat:"light",mnd:"light",lav:"light"};
@@ -116,7 +116,7 @@ all();function go(){var m=document.getElementById("main");if(!m){setTimeout(go,4
  new MutationObserver(all).observe(D,{attributes:true,attributeFilter:["data-sty","data-sk"]});}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();})();
 </script>
-<script src="m/03-core3.js?v=202612100100"></script>
+<script src="m/03-core3.js?v=202612100200"></script>
 <style>
 /* ===== V181: «Сайт туралы» беті мен «Дизайн үлгісі» беті ===== */
 .ab-wrap{max-width:860px}
@@ -148,7 +148,7 @@ a.btn,a.btn:hover{text-decoration:none!important}
 .sg-row input,.sg-row select{min-height:44px;padding:0 12px;border:1px solid var(--line2);border-radius:var(--ds-r-ctl,8px);background:var(--surface);color:var(--ink);font:inherit}
 .sg-ic div{display:grid;place-items:center;height:54px;border:1px solid var(--line);border-radius:var(--ds-r-ctl,8px);font-size:22px;color:var(--ink)}
 </style>
-<script src="m/04-core4.js?v=202612100100"></script>
+<script src="m/04-core4.js?v=202612100200"></script>
 
 
 <script>/* ===== V184: зертхана үстелі — нұсқаулық алғашқы әрекеттен кейін жасырылады ===== */
@@ -234,4 +234,4 @@ a.btn,a.btn:hover{text-decoration:none!important}
 .flm3{width:160px;height:220px;flex:none}
 .flm3 canvas{display:block;width:100%;height:100%}
 .gs-host #gs-slot>.btn{margin:4px 0}
-</style><script src="labx.js?v=189" defer></script><style>/* V188: кішкентай батырмалардың басу аймағын үлкейту (көрінісі өзгермейді) */.hl-dot,.x3-dots button,.rq-sortb,.hl-band{position:relative}.hl-dot::after{content:"";position:absolute;inset:-15px 0}.x3-dots button::after{content:"";position:absolute;inset:-17px -3px}.rq-sortb::after{content:"";position:absolute;inset:-11px -6px}.hl-band::after{content:"";position:absolute;inset:-12px 0 -4px}.x3-tgo{padding-block:6px}.x3-play{min-height:34px;padding:6px 14px}</style><script src="m/05-lab2d.js?v=202612100100"></script><script src="m/06-lab3d.js?v=202612100100"></script><script src="m/07-prac.js?v=202612100100"></script><script src="m/08-ccalc.js?v=202612100100"></script><script src="m/09-g10.js?v=202612100100"></script><script src="m/10-l3look.js?v=202612100100"></script><script src="m/11-t2.js?v=202612100100"></script><script src="m/12-ptl.js?v=202612100100"></script><script src="m/13-t3.js?v=202612100100"></script><script src="m/14-lew.js?v=202612100100"></script><script src="m/15-vsp.js?v=202612100100"></script><script src="m/16-sim2.js?v=202612100100"></script><script src="m/17-bio2.js?v=202612100100"></script></body></html>
+</style><script src="labx.js?v=189" defer></script><style>/* V188: кішкентай батырмалардың басу аймағын үлкейту (көрінісі өзгермейді) */.hl-dot,.x3-dots button,.rq-sortb,.hl-band{position:relative}.hl-dot::after{content:"";position:absolute;inset:-15px 0}.x3-dots button::after{content:"";position:absolute;inset:-17px -3px}.rq-sortb::after{content:"";position:absolute;inset:-11px -6px}.hl-band::after{content:"";position:absolute;inset:-12px 0 -4px}.x3-tgo{padding-block:6px}.x3-play{min-height:34px;padding:6px 14px}</style><script src="m/05-lab2d.js?v=202612100200"></script><script src="m/06-lab3d.js?v=202612100200"></script><script src="m/07-prac.js?v=202612100200"></script><script src="m/08-ccalc.js?v=202612100200"></script><script src="m/09-g10.js?v=202612100200"></script><script src="m/10-l3look.js?v=202612100200"></script><script src="m/11-t2.js?v=202612100200"></script><script src="m/12-ptl.js?v=202612100200"></script><script src="m/13-t3.js?v=202612100200"></script><script src="m/14-lew.js?v=202612100200"></script><script src="m/15-vsp.js?v=202612100200"></script><script src="m/16-sim2.js?v=202612100200"></script><script src="m/17-bio2.js?v=202612100200"></script></body></html>
