@@ -10,10 +10,16 @@ css=None
 for m in re.finditer(r'<style[^>]*>(.*?)</style>',s,re.S):
     if len(m.group(1))>20000:css=m;break
 assert css
-open(D+'/app.css','w').write(css.group(1))
+# V237: app.css — тек әдепкі «Кристалл» стиліне (басқа стильдердің ережелерінсіз, стиль есебі жеңілдейді),
+# app-all.css — толық CSS (басқа стиль таңдағандарға). Қайсысын жүктеуді vendor/csspick.js шешеді.
+import sys; sys.path.insert(0,D+'/tools'); import cssvar
+open(D+'/app-all.css','w').write(css.group(1))
+lite=cssvar.variant(css.group(1),'ref',None)
+open(D+'/app.css','w').write(lite)
 s=s[:css.start()]+s[css.end():]
 # V188: стиль <head> ішінде болуы керек — әйтпесе бет алдымен стильсіз салынып, кейін «секіреді» (CLS)
-h=s.index('</head>');s=s[:h]+'<link rel="stylesheet" href="app.css'+q+'">'+s[h:]
+pick=open(D+'/vendor/csspick.js').read().replace('__Q__',q)
+h=s.index('</head>');s=s[:h]+'<script>'+pick+'</script><noscript><link rel="stylesheet" href="app.css'+q+'"></noscript>'+s[h:]
 a=s.index('<script>"use strict";var EPH=window.EPH');b=s.index('</script>',a)+len('</script>')
 js=s[a+len('<script>'):b-len('</script>')]
 s=s[:a]+'<script src="app.js'+q+'"></script>'+s[b:]
@@ -84,4 +90,4 @@ items=[x for x in core.group(1).split(',') if 'app.css' not in x and 'app.js' no
 items+=['"./app.css'+q+'"','"./app.js'+q+'"']+mods+['"./m/x3.js'+q+'"']
 sw=sw[:core.start(1)]+','.join(items)+sw[core.end(1):]
 open(D+'/sw.js','w').write(sw)
-print('mods',len(mods),'+ x3',len(x3.encode())//1024,'KB;','index.html',len(s.encode())//1024,'KB; app.css',len(css.group(1).encode())//1024,'KB; app.js',os.path.getsize(D+'/app.js')//1024,'KB;',q)
+print('mods',len(mods),'+ x3',len(x3.encode())//1024,'KB;','index.html',len(s.encode())//1024,'KB; app.css',len(lite.encode())//1024,'KB (толығы',len(css.group(1).encode())//1024,'KB); app.js',os.path.getsize(D+'/app.js')//1024,'KB;',q)
