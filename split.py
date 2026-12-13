@@ -111,6 +111,7 @@ def page(snap):
     if snap:
         assert s.count('<div id="root"></div>')==1
         t=s.replace('<div id="root"></div>',open(D+'/vendor/snap.html').read().strip().replace('__SNAP__',snap))
+    assert t.count('%CHBV%')==1; t=t.replace('%CHBV%',V)
     open(D+'/index.html','w').write(t); return t
 SNAP=D+'/src/home-snap.html'
 page(open(SNAP).read() if os.path.exists(SNAP) else '')
