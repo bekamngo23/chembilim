@@ -264,6 +264,22 @@
     var MK = { gaskit: mkGas, elyz: mkEl, galv: mkGv }, INI = { gaskit: function (it) { gasReset(it, "H2"); }, elyz: function (it) { elReset(it, "CuCl2"); }, galv: function (it) { gvSet(it, {}); } }, TK = { gaskit: gasTick, elyz: elTick, galv: gvTick }, t0 = 0;
     var mk0 = L3X.mk, tk0 = L3X.tick;
     L3X.mk = function (id) { if (MK[id]) { var o = MK[id](); o.g.scale.setScalar(1.15); o.r *= 1.1; return o; } return mk0.apply(this, arguments); };
+    /* үлкен құралға үстелдің ортасынан орын: жолындағы бос заттар шетке жылжиды */
+    KIT.spot = function (items, id, r, tw) {
+      if (!MK[id]) return null;
+      function hit(x, z, rr, o, f) { return Math.hypot(o.x - x, o.z - z) < f * (o.r + rr); }
+      var O = items.map(function (it) { return { it: it, x: it.g.position.x, z: it.g.position.z, r: it.r, fix: it.fixed || it.on || it.load || it.busy || it.kind === "tool" }; }), c = null;
+      [[0, .6], [2.4, .6], [-2.4, .6]].some(function (p) { if (O.every(function (o) { return !o.fix || !hit(p[0], p[1], r, o, .78); })) { c = p; return true; } });
+      if (!c) return null;
+      var K = { x: c[0], z: c[1], r: r, me: 1 }; O.push(K); function bad(x, z, rr) { return hit(x, z, rr, K, .95) || (z > -.8 && Math.abs(x - K.x) < (r + rr) * .9); }
+      O.forEach(function (o) {
+        if (o.me || o.fix || !bad(o.x, o.z, o.r)) return;
+        var best = null, bd = 1e9; for (var x = -4; x <= 4; x += .4) for (var z = -1.2; z <= 1.3; z += .5) { var dd = Math.hypot(x - o.x, z - o.z); if (dd < bd && O.every(function (q) { return q === o || (q.me ? !bad(x, z, o.r) : !hit(x, z, o.r, q, .85)); })) { bd = dd; best = [x, z]; } }
+        if (!best) return; var x0 = o.x, z0 = o.z, g = o.it.g; o.x = best[0]; o.z = best[1];
+        tw(.4, function (f) { g.position.x = x0 + (best[0] - x0) * f; g.position.z = z0 + (best[1] - z0) * f; }, null);
+      });
+      return c;
+    };
     function focus(X, it) { var a = window.L3APP, c = a && a.cm; if (!c) return; var f = { tx: c.tx, ty: c.ty, tz: c.tz, zoom: c.zoom }, p = it.g.position, to = { tx: p.x, ty: .5, tz: p.z, zoom: Math.min(c.zoom, .5) }; X.tw(.7, function (q) { Object.keys(to).forEach(function (k) { if (typeof f[k] === "number") c[k] = f[k] + (to[k] - f[k]) * q; }); }); }
     L3X.tick = function (X, it, dt) {
       if (!MK[it.id]) return tk0.apply(this, arguments); KIT.X = X; t0 += dt;

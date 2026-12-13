@@ -295,17 +295,22 @@
   var HOT = null, HSEL = 0, ALLB = '<button type="button" class="l3h-all" aria-expanded="false" title="Барлық заттар"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Толық көру</span></button>';
   function loadHot() { if (HOT) return HOT; try { HOT = JSON.parse(localStorage.getItem("l3hot") || "null"); } catch (e) {} if (!Array.isArray(HOT) || HOT.length !== 9) HOT = [null, null, null, null, null, null, null, null, null]; return HOT; }
   function saveHot() { try { localStorage.setItem("l3hot", JSON.stringify(HOT)); } catch (e) {} }
+  /* жаңа зат кадрдан тыс түссе, камераны соған бұру (үлкен құралдарды L3KIT өзі көрсетеді) */
+  function look(A, o) {
+    if (!o || !o.g || !A.cm || !A.X || (window.L3X && L3X.pn && L3X.pn[o.id])) return; var c = A.cm, a = c.tx, b = o.g.position.x;
+    if (typeof a === "number" && Math.abs(b - a) > .9) A.X.tw(.5, function (k) { c.tx = a + (b - a) * k; }, null);
+  }
   function useItem(it, place) {
     var A = window.L3APP; if (!A || !it) return;
     try {
       if (it.k === "exp") { var ex = (window.L3EXP || [])[+it.id]; if (ex && A.startExp) A.startExp(ex); return; }
       if (it.k === "reg" || it.k === "sol") {
         var S = A.S, vs = S.items.filter(function (i) { return i.kind === "vessel"; }), ves = (S.sel && S.sel.kind === "vessel") ? S.sel : (S.lastVes && vs.indexOf(S.lastVes) >= 0 ? S.lastVes : (vs.length === 1 ? vs[0] : null));
-        if (place || !vs.length || !ves) { A.spawn(it.k, it.id); if (!place && vs.length > 1 && !ves) A.toast("Бөтелке үстелге қойылды. Құю үшін ыдысты басып таңдаңыз, сосын қайта басыңыз.", ""); return; }
+        if (place || !vs.length || !ves) { look(A, A.spawn(it.k, it.id)); if (!place && vs.length > 1 && !ves) A.toast("Бөтелке үстелге қойылды. Құю үшін ыдысты басып таңдаңыз, сосын қайта басыңыз.", ""); return; }
         if (ves.busy) { A.toast("Ыдыс бос емес: алдыңғы әрекет аяқталсын.", "err"); return; }
         var src = A.spawn(it.k, it.id); if (src) { A.pourFrom(src, ves); S.sel = ves; S.lastVes = ves; A.refresh && A.refresh(); } return;
       }
-      A.spawn(it.k, it.id);
+      look(A, A.spawn(it.k, it.id));
     } catch (e) { try { A.toast("Бұл затты қосу мүмкін болмады.", "err"); } catch (x) {} }
   }
   function drawHot(bar) {
@@ -327,8 +332,8 @@
     function fit() { var w = host.clientWidth || 600, hs = Math.max(44, Math.min(58, Math.floor((w - 66) / 10))); bar.style.setProperty("--hs", hs + "px"); bar.classList.toggle("sm", hs < 50); }
     fit(); try { new ResizeObserver(fit).observe(host); } catch (e) { window.addEventListener("resize", fit); }
     var root = host.closest(".l3"); if (root) root.classList.add("l3-hot");
-    function openInv(on) { pan.hidden = !on; var b = bar.querySelector(".l3h-all"); if (b) b.setAttribute("aria-expanded", on ? "true" : "false"); if (on) { drawInvPanel(pan); var i = pan.querySelector(".l3i-q"); if (i) i.focus(); } }
-    function put(k, id) { loadHot(); var i = HOT[HSEL] ? HOT.indexOf(null) : HSEL; if (i < 0) i = HSEL; HOT[i] = { k: k, id: id }; HSEL = i; saveHot(); drawHot(bar); var it = findItem(k, id); if (it) useItem(it, true); }
+    function openInv(on) { pan.hidden = !on; var b = bar.querySelector(".l3h-all"); if (b) b.setAttribute("aria-expanded", on ? "true" : "false"); if (on) { var hp = host.querySelector(".l3-help.on"); if (hp) hp.classList.remove("on"); drawInvPanel(pan); var i = pan.querySelector(".l3i-q"); if (i) i.focus(); } }
+    function put(k, id) { loadHot(); var i = HOT[HSEL] ? HOT.indexOf(null) : HSEL; if (i < 0) i = HSEL; HOT[i] = { k: k, id: id }; HSEL = i; saveHot(); drawHot(bar); openInv(false); var it = findItem(k, id); if (it) useItem(it, true); }
     bar.addEventListener("click", function (e) {
       var x = e.target.closest("[data-x]"); if (x) { HOT[+x.getAttribute("data-x")] = null; saveHot(); drawHot(bar); return; }
       if (e.target.closest(".l3h-all")) { openInv(pan.hidden); return; }

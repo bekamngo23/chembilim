@@ -7,7 +7,7 @@
   window.CHB_C = function (n) {
     if (!F) {
       var x = new XMLHttpRequest();
-      x.open("GET", "m/cold.js?v=5e46e93e1e", false); x.send();
+      x.open("GET", "m/cold.js?v=d8ff35fdd1", false); x.send();
       if (x.status && x.status >= 400) throw new Error("m/cold.js: " + x.status);
       (0, eval)(x.responseText);
     }
