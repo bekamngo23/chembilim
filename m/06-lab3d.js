@@ -334,6 +334,7 @@
     fit(); try { new ResizeObserver(fit).observe(host); } catch (e) { window.addEventListener("resize", fit); }
     var root = host.closest(".l3"); if (root) root.classList.add("l3-hot");
     function openInv(on) { pan.hidden = !on; var b = bar.querySelector(".l3h-all"); if (b) b.setAttribute("aria-expanded", on ? "true" : "false"); if (on) { var hp = host.querySelector(".l3-help.on"); if (hp) hp.classList.remove("on"); drawInvPanel(pan); var i = pan.querySelector(".l3i-q"); if (i) i.focus(); } }
+    window.L3CAT = function (k) { openInv(true); if (k !== "exp") return; var h = [].filter.call(pan.querySelectorAll("h4"), function (x) { return x.textContent === "Тәжірибелер"; })[0], c = pan.querySelector(".l3i-sc"); if (h && c) c.scrollTop = h.offsetTop - c.offsetTop; };
     function put(k, id) { loadHot(); var i = HOT[HSEL] ? HOT.indexOf(null) : HSEL; if (i < 0) i = HSEL; HOT[i] = { k: k, id: id }; HSEL = i; saveHot(); drawHot(bar); openInv(false); var it = findItem(k, id); if (it) useItem(it, true); }
     bar.addEventListener("click", function (e) {
       var x = e.target.closest("[data-x]"); if (x) { HOT[+x.getAttribute("data-x")] = null; saveHot(); drawHot(bar); return; }

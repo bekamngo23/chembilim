@@ -349,7 +349,7 @@
     var r = fp.apply(this, arguments);
     if (!tab) try {
       var b = bests(), sec = document.createElement("section"); sec.className = "g10-top";
-      sec.innerHTML = '<div class="part-h"><h2>Топ 10 ойын</h2></div><p class="g10-lead">Әлемдегі танымал химия ойындарының механикасы — қазақ тілінде, өз мазмұнымызбен.</p><div class="pl-grid g10-grid">' + G.map(function (g, k) {
+      sec.innerHTML = '<div class="part-h"><h2>Топ 10 ойын</h2></div><div class="pl-grid g10-grid">' + G.map(function (g, k) {
         return '<a class="pl-c g10-c" href="#play/' + g.id + '"><span class="g10-ci">' + icon(g.ic) + '</span><span class="g10-no">' + (k + 1) + "</span><b>" + E(g.t) + "</b><p>" + E(g.d) + '</p><span class="pl-s">' + (b[g.id] != null ? "Рекорд: " + b[g.id] + " · " : "") + E(g.ins) + " →</span></a>";
       }).join("") + "</div>";
       var mh = main.querySelector(".mh"); if (mh && mh.nextSibling) main.insertBefore(sec, mh.nextSibling); else main.insertBefore(sec, main.firstChild);
@@ -391,7 +391,7 @@
     if (!brs.length) return;
     var cur = brs[0][0]; try { var sv = localStorage.getItem("chb_gbr"); if (sv && brs.some(function (b) { return b[0] === sv; })) cur = sv; } catch (e) {}
     var sec = document.createElement("section"); sec.className = "g10-top gbr";
-    sec.innerHTML = '<div class="part-h"><h2>Салалар бойынша ойындар</h2></div><p class="g10-lead">Әр саланың сабақтарындағы ойындар: сұрыптау, жұптастыру, ретке қою.</p><div class="prx-br gbr-br" role="tablist" aria-label="Химия салалары">' + brs.map(function (b) { return '<button type="button" role="tab" data-gb="' + b[0] + '">' + b[1] + '</button>'; }).join("") + '</div><div class="pl-grid gbr-grid"></div><div class="g10-box gbr-box" hidden><div class="gbr-h"><b></b><button type="button" class="btn gbr-x">Жабу</button></div><div class="gm-box"></div></div>';
+    sec.innerHTML = '<div class="part-h"><h2>Салалар бойынша ойындар</h2></div><div class="prx-br gbr-br" role="tablist" aria-label="Химия салалары">' + brs.map(function (b) { return '<button type="button" role="tab" data-gb="' + b[0] + '">' + b[1] + '</button>'; }).join("") + '</div><div class="pl-grid gbr-grid"></div><div class="g10-box gbr-box" hidden><div class="gbr-h"><b></b><button type="button" class="btn gbr-x">Жабу</button></div><div class="gm-box"></div></div>';
     after.parentNode.insertBefore(sec, after.nextSibling);
     var grid = sec.querySelector(".gbr-grid"), box = sec.querySelector(".gbr-box");
     function draw() {
