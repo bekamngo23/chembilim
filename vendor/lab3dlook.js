@@ -208,6 +208,7 @@
     else { mesh.geometry = rock(.036, 1, .3, 4, .8); mt.flatShading = s !== "Ca"; mesh.position.y = y0 + .03; }
     mt.needsUpdate = true; mesh.castShadow = true; if (old && old !== mesh.geometry) old.dispose();
   }
+  window.L3PIECE = piece;
   var oV = window.l3mkVessel;
   window.l3mkVessel = function (t) {
     var r = oV.apply(this, arguments);

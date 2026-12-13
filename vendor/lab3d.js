@@ -192,6 +192,7 @@
   function flowTex() { if (FX.flowTex) return FX.flowTex; FX.flowTex = tex(64, 256, function (c, W, H) { c.fillStyle = "rgba(255,255,255,.55)"; c.fillRect(0, 0, W, H); for (var i = 0; i < 60; i++) { var x = Math.random() * W, w = 2 + Math.random() * 6, a = .25 + Math.random() * .7; c.fillStyle = "rgba(255,255,255," + a.toFixed(2) + ")"; c.fillRect(x, 0, w, H); } for (var k = 0; k < 40; k++) { c.fillStyle = "rgba(255,255,255," + (.3 + Math.random() * .7).toFixed(2) + ")"; c.fillRect(Math.random() * W, Math.random() * H, 3 + Math.random() * 10, 6 + Math.random() * 24); } }); FX.flowTex.wrapS = FX.flowTex.wrapT = T.RepeatWrapping; if ("colorSpace" in FX.flowTex) FX.flowTex.colorSpace = T.NoColorSpace || ""; return FX.flowTex; }
   function sprayMesh(sc) { if (FX.spray && FX.spray.parent === sc) return FX.spray; var n = 160, m = new T.InstancedMesh(new T.SphereGeometry(1, 8, 6), new T.MeshStandardMaterial({ color: 0xffffff, roughness: .05, metalness: 0, transparent: true, opacity: .85, envMapIntensity: .6 }), n); m.instanceMatrix.setUsage(T.DynamicDrawUsage); m.frustumCulled = false; m.userData.noPick = 1; m.count = 0; sc.add(m); FX.spray = m; FX.sprayD = []; return m; }
   function emitSpray(sc, x, y, z, col, n, sp) { var m = sprayMesh(sc); for (var i = 0; i < n && FX.sprayD.length < 160; i++) { var a = Math.random() * 6.283, v = (.4 + Math.random() * .9) * (sp || 1); FX.sprayD.push({ x: x + Math.cos(a) * .02, y: y, z: z + Math.sin(a) * .02, vx: Math.cos(a) * v * .6, vy: .6 + Math.random() * 1.1 * (sp || 1), vz: Math.sin(a) * v * .6, r: .008 + Math.random() * .016, l: .25 + Math.random() * .35, c: col }); } }
+  FX.emit = emitSpray;
   var _m4 = new T.Matrix4(), _q = new T.Quaternion(), _v = new T.Vector3(), _s = new T.Vector3(), _c = new T.Color();
   function fxTick(sc) {
     var now = performance.now(), dt = Math.min(.05, (now - FX.t) / 1000); FX.t = now; if (dt <= 0) return;
@@ -235,7 +236,7 @@
       FX.sprayD.forEach(function (p, k) { _s.setScalar(p.r * Math.min(1, p.l * 4)); _m4.compose(_v.set(p.x, p.y, p.z), _q, _s); m.setMatrixAt(k, _m4); m.setColorAt(k, _c.copy(p.c).lerp(new T.Color(1, 1, 1), .35)); n = k + 1; });
       m.count = n; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true;
     }
-    if (!A || !A.S || !A.S.items) return;
+    if (!A || !A.S || !A.S.items || window.L3NX) return; /* V247: сұйық пен тұнбаны lab3dfx.js өзі көрсетеді */
     /* 4) ыдыстағы сұйық: шынайы мөлдірлік, «сүт» сияқты жарқырауды азайту; лайлану бұлты */
     A.S.items.forEach(function (it) {
       var vm = it.vm; if (!vm || !vm.liqM || !it.vis) return;
@@ -270,12 +271,13 @@
   function catalog() {
     var S = [], V = window.L3VES || {}, R = window.L3R || {}, O = window.L3ORDER || [], SOL = window.L3SOL || [], EX = window.L3EXP || [];
     S.push(["Ыдыстар", ["tube", "beaker", "flask", "rflask", "vflask", "cyl", "evap"].filter(function (t) { return V[t]; }).map(function (t) { return { k: "vessel", id: t, n: V[t].n, s: V[t].cap + " мл-ге дейін", c: "#cfe8f2" }; })]);
-    S.push(["Құралдар", TOOLS3.map(function (t) { return { k: "tool", id: t[0], n: t[1], c: t[2] }; })]);
+    S.push(["Құралдар", TOOLS3.concat(window.L3KIT ? L3KIT.tools : []).map(function (t) { return { k: "tool", id: t[0], n: t[1], c: t[2] }; })]);
     function rg(f) { return O.filter(function (i) { return R[i] && f(R[i], i); }).map(function (i) { var r = R[i]; return { k: "reg", id: i, n: (r.g === "ind" || i === "s_DMG") ? r.n : r.s, s: r.g === "ind" ? "индикатор" : r.n, c: r.col }; }); }
     S.push(["Реактивтер", rg(function (r) { return r.g === "main" || r.g === "ind"; })]);
     S.push(["Катиондар", rg(function (r) { return r.g === "cat"; })]);
     S.push(["Аниондар", rg(function (r) { return r.g === "an"; })]);
     S.push(["Арнайы реагенттер", rg(function (r) { return r.g === "sp"; })]);
+    S.push(["Органика", rg(function (r) { return r.g === "org"; })]);
     S.push(["Элементтер", SOL.map(function (s) { return { k: "sol", id: s.s, n: s.s === "I" ? "I₂" : s.s, s: s.n, c: s.col }; })]);
     S.push(["Тәжірибелер", EX.map(function (e, i) { return { k: "exp", id: String(i), n: (i + 1) + ". " + e.t, s: e.steps.length + " қадам", c: "#0f766e" }; })]);
     return S;
