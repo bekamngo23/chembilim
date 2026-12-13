@@ -5,7 +5,10 @@
 import re,os
 D=os.path.dirname(os.path.abspath(__file__))
 s=open(D+'/src/index.full.html').read()
-sw=open(D+'/sw.js').read();V=re.search(r'const V="([^"]+)"',sw).group(1);q='?v='+V.split('-')[-1]
+sw=open(D+'/sw.js').read();V=re.search(r'const V="([^"]+)"',sw).group(1);
+# V245: әр файлдың ?v= белгісі — өз мазмұнының хэші. Жаңа нұсқада тек өзгерген файлдар қайта жүктеледі (sw.js ескі кэштен көшіреді).
+import hashlib
+def Q(t): return '?v='+hashlib.sha1(t.encode()).hexdigest()[:10]
 css=None
 for m in re.finditer(r'<style[^>]*>(.*?)</style>',s,re.S):
     if len(m.group(1))>20000:css=m;break
@@ -18,11 +21,12 @@ lite=cssvar.variant(css.group(1),'ref',None)
 open(D+'/app.css','w').write(lite)
 s=s[:css.start()]+s[css.end():]
 # V188: стиль <head> ішінде болуы керек — әйтпесе бет алдымен стильсіз салынып, кейін «секіреді» (CLS)
-pick=open(D+'/vendor/csspick.js').read().replace('__Q__',q)
-h=s.index('</head>');s=s[:h]+'<script>'+pick+'</script><noscript><link rel="stylesheet" href="app.css'+q+'"></noscript>'+s[h:]
+pick=open(D+'/vendor/csspick.js').read().replace('__QA__',Q(css.group(1))).replace('__Q__',Q(lite))
+qc=Q(lite)
+h=s.index('</head>');s=s[:h]+'<script>'+pick+'</script><noscript><link rel="stylesheet" href="app.css'+qc+'"></noscript>'+s[h:]
 a=s.index('<script>"use strict";var EPH=window.EPH');b=s.index('</script>',a)+len('</script>')
 js=s[a+len('<script>'):b-len('</script>')]
-s=s[:a]+'<script src="app.js'+q+'"></script>'+s[b:]
+s=s[:a]+'<!--APPJS-->'+s[b:]
 # V231: «Процесс» 3D сахналары (vendor/x3-*.js, sync.py оларды app.js соңына кірістіреді) m/x3.js файлына шығады
 # және тек 3D бет ашылғанда жүктеледі (vendor/x3lazy.js). Сахналардың X3LIST атаулары app.js-те қалады.
 X3M='/* chembilim · 3D түсіндірме: «Мұнай фракциялары»'
@@ -62,18 +66,26 @@ x3=chunk
 for n,(a,b) in reversed(list(enumerate(mv))):
     t=js[a:b]; tail=';' if t.rstrip().endswith(';') else ''
     js=js[:a]+'CHB_X3SLOT(%d)'%n+tail+js[b:]
-lazy=open(D+'/vendor/x3lazy.js').read().replace('__SRC__','m/x3.js'+q)
+lazy=open(D+'/vendor/x3lazy.js').read().replace('__SRC__','m/x3.js'+Q(x3))
 pre=lazy[lazy.index('/*--PRELUDE--*/'):lazy.index('/*--TAIL--*/')]; tail=lazy[lazy.index('/*--TAIL--*/'):]
 US='"use strict";'; assert js.startswith(US)
 js=US+'\n'+pre+js[len(US):].rstrip()+'\n'+tail
-open(D+'/app.js','w').write(js)
+# V245: сирек керек жоғарғы деңгейлі функциялардың денесі m/cold.js-ке шығады (тізім: tools/cold.txt, жаңарту: tools/coldscan.py).
+# m/cold.js "defer" болып жүктеледі; одан бұрын керек болса — vendor/cold.js оны синхронды жүктейді.
+import coldsplit
+cold=''
+if not os.environ.get('CHB_NOCOLD'):
+    js,cold=coldsplit.split(js,open(D+'/tools/cold.txt').read().split())
+    js=US+'\n'+open(D+'/vendor/cold.js').read().replace('__SRC__','m/cold.js'+Q(cold))+js[len(US):]
+open(D+'/app.js','w').write(js); q=Q(js)
+s=s.replace('<!--APPJS-->','<script src="app.js'+q+'"></script><!--MODS-->')
 # V228: app.js-тен кейінгі ірі кірістірілген модульдер (vendor/*.js) бөлек m/*.js файлдарына шығады:
 # index.html әр кіргенде желіден алынады (SW network-first), ал модульдер кэштен оқылады. Орындалу реті сол күйі.
 os.makedirs(D+'/m',exist_ok=True)
 for f in os.listdir(D+'/m'):
     if f.endswith('.js'): os.remove(D+'/m/'+f)
 open(D+'/m/x3.js','w').write(x3)
-mods=[];start=s.index('<script src="app.js'+q+'"></script>');i=start;n=0
+mods=[];start=s.index('<script src="app.js'+q+'"');i=start;n=0
 while True:
     m=re.compile(r'<script>(.*?)</script>',re.S).search(s,i)
     if not m: break
@@ -81,13 +93,33 @@ while True:
     if len(body.encode())<4000: i=m.end(); continue
     tg=re.search(r'/\* ([A-Z0-9]+)-BEGIN',body); n+=1
     name='m/%02d-%s.js'%(n,(tg.group(1).lower() if tg else 'core%d'%n))
-    open(D+'/'+name,'w').write(body.replace('<\\/script','</script'))
-    rep='<script src="'+name+q+'"></script>'
-    s=s[:m.start()]+rep+s[m.end():]; i=m.start()+len(rep); mods.append('"./'+name+q+'"')
-open(D+'/index.html','w').write(s)
+    body=body.replace('<\\/script','</script'); open(D+'/'+name,'w').write(body); qm=Q(body)
+    rep='<script>CHB_M(%d)</script>'%len(mods)
+    s=s[:m.start()]+rep+s[m.end():]; i=m.start()+len(rep); mods.append('"./'+name+qm+'"')
+if cold:
+    open(D+'/m/cold.js','w').write(cold); i=s.index('<script src="app.js'+q+'"')
+    mods.append('"./m/cold.js'+Q(cold)+'"')
+# V245: m/*.js тегтерін app.js іске қосылған соң ғана жазамыз (document.write): әйтпесе браузер бәрін қатар жүктеп,
+# app.js кешігеді. Реті мен DOMContentLoaded тәртібі сол күйі; файлдардың бәрі preload арқылы қатар келеді.
+L=[x.strip('"')[2:] for x in mods]; js_=lambda x: '"'+x+'"'
+s=s.replace('<!--MODS-->','<script>(function(){var M=['+','.join(map(js_,L))+'],d=document;window.CHB_M=function(n){d.write(\'<script src="\'+M[n]+\'"><\\/script>\')};'
+  'd.write(M.map(function(u){return\'<link rel="preload" as="script" href="\'+u+\'">\'}).join(""));'
+  +('d.write(\'<script defer src="\'+M[M.length-1]+\'"><\\/script>\');' if cold else '')+'})()</script>')
+# V245: басты беттің дайын көшірмесі (tools/prerender.py) — JS жүктелгенше көрінеді
+def page(snap):
+    t=s
+    if snap:
+        assert s.count('<div id="root"></div>')==1
+        t=s.replace('<div id="root"></div>',open(D+'/vendor/snap.html').read().strip().replace('__SNAP__',snap))
+    open(D+'/index.html','w').write(t); return t
+SNAP=D+'/src/home-snap.html'
+page(open(SNAP).read() if os.path.exists(SNAP) else '')
 core=re.search(r'const CORE=\[([^\]]*)\]',sw)
 items=[x for x in core.group(1).split(',') if 'app.css' not in x and 'app.js' not in x and './m/' not in x]
-items+=['"./app.css'+q+'"','"./app.js'+q+'"']+mods+['"./m/x3.js'+q+'"']
+items+=['"./app.css'+qc+'"','"./app.js'+q+'"']+mods+['"./m/x3.js'+Q(x3)+'"']
 sw=sw[:core.start(1)]+','.join(items)+sw[core.end(1):]
 open(D+'/sw.js','w').write(sw)
+import subprocess
+if subprocess.call([sys.executable,D+'/tools/prerender.py'])!=0: print('ЕСКЕРТУ: prerender орындалмады — бұрынғы src/home-snap.html қалды')
+if os.path.exists(SNAP): s=page(open(SNAP).read())
 print('mods',len(mods),'+ x3',len(x3.encode())//1024,'KB;','index.html',len(s.encode())//1024,'KB; app.css',len(lite.encode())//1024,'KB (толығы',len(css.group(1).encode())//1024,'KB); app.js',os.path.getsize(D+'/app.js')//1024,'KB;',q)

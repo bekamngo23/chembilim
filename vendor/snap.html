@@ -1,0 +1,13 @@
+<style>.chb-snap{display:contents}
+.chb-ld{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;padding:8px 14px;border:1px solid var(--line,#DCE2E8);border-radius:8px;background:var(--surface,#fff);color:var(--ink2,#526170);font:500 14px/1.4 var(--f-read,system-ui,sans-serif);animation:chbShow .01s .8s both}
+body:has(.chb-wait) :is(.chb-fb,.chb-copy){display:none}
+.chb-set #main .prose{visibility:hidden}
+.chb-wait{min-height:70vh;display:flex;align-items:center;justify-content:center;color:var(--ink2,#526170);font-size:16px}
+.chb-late .chb-snap>*{animation:chbShow .01s .4s both}
+/* көшірме шын бетпен ауысқанда кіру анимациясы қайталанбасын (жыпылық) */
+.chb-boot #main,.chb-boot #main *{animation-duration:.001s!important;animation-delay:0s!important;transition:none!important}
+@keyframes chbShow{from{visibility:hidden}to{visibility:visible}}</style><script>(function(){var D=document.documentElement;try{var s=localStorage.getItem("chb_sty"),l=JSON.parse(localStorage.getItem("chb-look")||"{}");if((!s||s==="ref")&&(l.theme==="dark"||l.theme==="light"))D.setAttribute("data-theme",l.theme);}catch(e){}
+if(navigator.serviceWorker&&navigator.serviceWorker.controller)D.classList.add("chb-late");
+D.classList.add("chb-boot");addEventListener("load",function(){setTimeout(function(){D.classList.remove("chb-boot","chb-late");},600);});
+D.setAttribute("data-rt",location.hash.slice(1).split("/")[0]||"home");})();</script><div id="root"><div class="chb-snap">__SNAP__<div class="chb-ld" role="status">Жүктелуде…</div></div></div><script>(function(){var r=location.hash.slice(1).split("/")[0];if(r&&r!=="home"){var m=document.getElementById("main");if(m){m.className="main";m.innerHTML='<p class="chb-wait">Жүктелуде…</p>';}var l=document.querySelector(".chb-ld");if(l)l.remove();}
+document.getElementById("root").addEventListener("click",function(e){var l=document.querySelector(".chb-snap .chb-ld");if(l&&e.target.closest("a,button")){l.style.animation="none";l.textContent="Ашылып жатыр, сәл күтіңіз…";}});})();</script>
