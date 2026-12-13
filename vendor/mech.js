@@ -105,47 +105,49 @@
     if (t <= 0) return A; if (t >= 1) return B;
     var f = { s: 0, a: {}, b: {} }, k, ks = {};
     for (k in A.a) ks[k] = 1; for (k in B.a) ks[k] = 1;
-    for (k in ks) { var p = A.a[k], q = B.a[k]; if (!p) { p = q.slice(); p[4] = 0; } if (!q) { q = p.slice(); q[4] = 0; } var h = t < .5 ? p : q; f.a[k] = [lerp(p[0], q[0], t), lerp(p[1], q[1], t), h[2], h[3], lerp(p[4], q[4], t), t < .12 ? p[5] : null]; }
+    for (k in ks) { var p = A.a[k], q = B.a[k]; if (!p) { p = q.slice(); p[4] = 0; } if (!q) { q = p.slice(); q[4] = 0; } var h = t < .5 ? p : q; f.a[k] = [lerp(p[0], q[0], t), lerp(p[1], q[1], t), h[2], h[3], lerp(p[4], q[4], t), t < .12 ? p[5] : null, h[6]]; }
     ks = {}; for (k in A.b) ks[k] = 1; for (k in B.b) ks[k] = 1;
-    for (k in ks) { var u = A.b[k] || B.b[k], v = B.b[k] || A.b[k], uo = A.b[k] ? u[2] : 0, vo = B.b[k] ? v[2] : 0; f.b[k] = [u[0], u[1], lerp(uo, vo, t), uo === vo && u[3] === v[3] ? u[3] : "p"]; }
+    for (k in ks) { var u = A.b[k] || B.b[k], v = B.b[k] || A.b[k], uo = A.b[k] ? u[2] : 0, vo = B.b[k] ? v[2] : 0; f.b[k] = [u[0], u[1], lerp(uo, vo, t), uo === vo && u[3] === v[3] ? u[3] : u[3].charAt(0) === "q" || v[3].charAt(0) === "q" ? "qp" : "p"]; }
     return f;
   }
   function half(tx) { return /^(C₂H₅|C₃H₇|H₂O|H₃O)$/.test(tx) ? 24 : /^CH₃$/.test(tx) ? 18 : tx.length > 1 ? 13 : 8; }
   /* HO, HS: байланысатын атом — оң жақтағы әріп, сондықтан оның ортасы координатада тұрады */
-  function txtDx(tx) { return tx === "HO" || tx === "HS" ? -8 : tx === "H₂O" || tx === "H₃O" ? -12 : 0; }
+  function txtDx(tx) { return tx === "C₂H₅O" ? -25 : tx === "HO" || tx === "HS" ? -8 : tx === "H₂O" || tx === "H₃O" ? -12 : 0; }
   function n1(x) { return x.toFixed(1); }
   function bondSvg(f, b) {
     var A = f.a[b[0]], B = f.a[b[1]], o = b[2] * Math.min(A[4], B[4]); if (o < .03) return "";
     var dx = B[0] - A[0], dy = B[1] - A[1], d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d, px = -uy, py = ux;
-    var g1 = 12 + Math.abs(ux) * Math.max(0, half(A[2]) - 8), tip = txtDx(B[2]) ? 8 : half(B[2]), g2 = 12 + Math.abs(ux) * Math.max(0, tip - 8);
+    var g1 = 12 + Math.abs(ux) * Math.max(0, (txtDx(A[2]) ? 8 : half(A[2])) - 8), tip = txtDx(B[2]) ? 8 : half(B[2]), g2 = 12 + Math.abs(ux) * Math.max(0, tip - 8);
     if (d < g1 + g2 + 4) { g1 = g2 = d / 2 - 2; }
     var x1 = A[0] + ux * g1, y1 = A[1] + uy * g1, x2 = B[0] - ux * g2, y2 = B[1] - uy * g2, op = ' opacity="' + o.toFixed(2) + '"';
     if (b[3] === "w") return '<path class="sn-w"' + op + ' d="M' + n1(x1) + ' ' + n1(y1) + 'L' + n1(x2 + px * 5.5) + ' ' + n1(y2 + py * 5.5) + 'L' + n1(x2 - px * 5.5) + ' ' + n1(y2 - py * 5.5) + 'Z"/>';
     if (b[3] === "h") { var s = ""; for (var i = 0; i < 7; i++) { var t = (i + .5) / 7, w = 1 + 4.5 * t, x = lerp(x1, x2, t), y = lerp(y1, y2, t); s += 'M' + n1(x + px * w) + ' ' + n1(y + py * w) + 'L' + n1(x - px * w) + ' ' + n1(y - py * w); } return '<path class="sn-b"' + op + ' d="' + s + '"/>'; }
-    return '<line class="sn-b' + (b[3] === "p" ? " sn-p" : "") + '"' + op + ' x1="' + n1(x1) + '" y1="' + n1(y1) + '" x2="' + n1(x2) + '" y2="' + n1(y2) + '"/>';
+    if (b[3].charAt(0) === "q") { x1 -= px * 7; x2 -= px * 7; y1 -= py * 7; y2 -= py * 7; }
+    return '<line class="sn-b' + (b[3] === "p" || b[3] === "qp" ? " sn-p" : "") + '"' + op + ' x1="' + n1(x1) + '" y1="' + n1(y1) + '" x2="' + n1(x2) + '" y2="' + n1(y2) + '"/>';
   }
   function atomSvg(id, a) {
     if (a[4] < .03) return "";
-    var el = a[2] === "Br" ? " br" : /O/.test(a[2]) ? " ox" : /S/.test(a[2]) ? " su" : a[2] === "H" ? " hy" : "", s = '<g opacity="' + a[4].toFixed(2) + '"><text class="sn-a' + el + '" x="' + n1(a[0] + txtDx(a[2])) + '" y="' + n1(a[1] + 7) + '">' + a[2] + '</text>';
-    if (a[3]) s += '<text class="sn-q' + (/[−]/.test(a[3]) ? " neg" : " pos") + '" x="' + n1(a[0] + (id === "C" ? 17 : id === "oR" ? -14 : txtDx(a[2]) ? 16 : half(a[2]) + 7)) + '" y="' + n1(a[1] - 11) + '">' + a[3] + '</text>';
+    var el = /^(Br|Cl)$/.test(a[2]) ? " br" : /O/.test(a[2]) ? " ox" : /S/.test(a[2]) ? " su" : a[2] === "H" ? " hy" : "", s = '<g opacity="' + a[4].toFixed(2) + '"><text class="sn-a' + el + '" x="' + n1(a[0] + txtDx(a[2])) + '" y="' + n1(a[1] + 7) + '">' + a[2] + '</text>';
+    if (a[3]) s += '<text class="sn-q' + (/[−]/.test(a[3]) ? " neg" : " pos") + '" x="' + n1(a[0] + (a[6] ? a[6][0] : id === "C" ? 17 : id === "oR" ? -14 : txtDx(a[2]) ? 16 : half(a[2]) + 7)) + '" y="' + n1(a[1] + (a[6] ? a[6][1] : -11)) + '">' + a[3] + '</text>';
     if (a[5] != null) { var r = a[5] * Math.PI / 180, e = lp(a), px = -Math.sin(r) * 4.2, py = Math.cos(r) * 4.2; s += '<circle class="sn-e" cx="' + n1(e[0] + px) + '" cy="' + n1(e[1] + py) + '" r="2.6"/><circle class="sn-e" cx="' + n1(e[0] - px) + '" cy="' + n1(e[1] - py) + '" r="2.6"/>'; }
     return s + '</g>';
   }
   function lp(a) { var r = a[5] * Math.PI / 180, d = 18; return [a[0] + Math.cos(r) * d, a[1] + Math.sin(r) * d]; }
 
-  VIZ.sn_mech = function (el) {
-    var id = "sn2a", rx, fr, st, si, side, done, sel, cur, busy = false, raf = 0, tm = 0, prog = 0, finished, drag = null, run = 0;
-    el.innerHTML = '<section class="tool sn"><h3>Механизмді өзің сал</h3><p class="intro">Электрон жұбы қайдан қайда ауысады? Алдымен жұп тұрған жерді (бос жұп не байланыс), сосын ол баратын атомды басыңыз. Сүйреп салуға да болады.</p>' +
-      '<div class="sn-ex" role="group" aria-label="Мысал">' + Object.keys(RX).map(function (k) { return '<button type="button" data-k="' + k + '"><b>S<sub>N</sub>' + RX[k].kind + '</b> ' + RX[k].name + '</button>'; }).join("") + '</div>' +
+  /* Ортақ бағдарша құралы: RX — мысалдар жинағы. rx.frames/steps/path/prof берілсе, дайын кадрлар бойынша жүреді (vendor/mech2.js). */
+  function arrowTool(el, RX, O) {
+    var id = Object.keys(RX)[0], rx, fr, st, si, side, done, sel, cur, busy = false, raf = 0, tm = 0, prog = 0, finished, drag = null, run = 0, asked = -1;
+    el.innerHTML = '<section class="tool sn"><h3>' + (O.t || "Механизмді өзің сал") + '</h3><p class="intro">Электрон жұбы қайдан қайда ауысады? Алдымен жұп тұрған жерді (бос жұп не байланыс), сосын ол баратын атомды басыңыз. Сүйреп салуға да болады.</p>' +
+      '<div class="sn-ex" role="group" aria-label="Мысал">' + Object.keys(RX).map(function (k) { return '<button type="button" data-k="' + k + '"><b>' + (RX[k].tag || "S<sub>N</sub>" + RX[k].kind) + '</b> ' + RX[k].name + '</button>'; }).join("") + '</div>' +
       '<div class="sn-st"></div><p class="sn-qs"></p><svg class="sn-svg" viewBox="0 0 480 290" role="group" aria-label="Реакция сызбасы"></svg><div class="sn-msg" aria-live="polite"></div>' +
       '<div class="tt-btns sn-bt"><button type="button" class="btn pri sn-nx" hidden>Келесі қадам →</button><button type="button" class="btn sn-hi">Кеңес</button><button type="button" class="btn sn-sh">Шешуін көру</button><button type="button" class="btn sn-re">Қайта бастау</button></div>' +
-      '<svg class="sn-en" viewBox="0 0 480 170" role="img" aria-label="Энергия сызбасы"></svg><p class="sn-cap">Энергия сызбасы сапалық: қай саты қиын екенін көрсетеді, нақты мәндер емес. Сызбада тек реакцияға қатысатын электрон жұптары салынған. Сына — топ бізге қарай, үзік сызық — бізден әрі. <a href="#explore/sn2">S<sub>N</sub>2-ні 3D-да көру →</a></p><div class="sn-out"></div></section>';
+      '<svg class="sn-en" viewBox="0 0 480 170" role="img" aria-label="Энергия сызбасы"></svg><p class="sn-cap">Энергия сызбасы сапалық: қай саты қиын екенін көрсетеді, нақты мәндер емес. Сызбада тек реакцияға қатысатын электрон жұптары салынған. Сына — топ бізге қарай, үзік сызық — бізден әрі. ' + (O.link || "") + '</p><div class="sn-out"></div></section>';
     function $(s) { return el.querySelector(s); }
     var svg = $(".sn-svg"), msg = $(".sn-msg"), nx = $(".sn-nx"), en = $(".sn-en"), out = $(".sn-out");
     function S() { return st[si]; }
     function say(t, c) { msg.className = "sn-msg" + (c ? " " + c : ""); msg.innerHTML = t || ""; }
-    function anchor(id) { var b = cur.b[id]; if (b) { var A = cur.a[b[0]], B = cur.a[b[1]]; return [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2]; } return cur.a[id]; }
-    function nm(id) { var b = cur.b[id]; if (b) return cur.a[b[0]][2] + "–" + cur.a[b[1]][2] + " байланысы"; var a = cur.a[id]; return a[2] + (a[5] != null ? " (бос электрон жұбы бар)" : "") + (id === "oL" ? ", сол жақтағы су" : id === "oR" ? ", оң жақтағы су" : ""); }
+    function anchor(id) { var b = cur.b[id]; if (b) { var A = cur.a[b[0]], B = cur.a[b[1]], pi = b[3].charAt(0) === "q" ? 7 / (Math.hypot(B[0] - A[0], B[1] - A[1]) || 1) : 0; return [(A[0] + B[0]) / 2 + (B[1] - A[1]) * pi, (A[1] + B[1]) / 2 - (B[0] - A[0]) * pi]; } return cur.a[id]; }
+    function nm(id) { var b = cur.b[id]; if (b) return b[3].charAt(0) === "q" ? "C=C қос байланысының π-жұбы" : cur.a[b[0]][2] + "–" + cur.a[b[1]][2] + " байланысы"; var a = cur.a[id]; return a[2] + (a[5] != null ? " (бос электрон жұбы бар)" : "") + (id === "oL" ? ", сол жақтағы су" : id === "oR" ? ", оң жақтағы су" : ""); }
     function arrow(fr0, to, cls, free) {
       var a = cur.b[fr0] ? anchor(fr0) : (cur.a[fr0][5] != null ? lp(cur.a[fr0]) : cur.a[fr0]), q = free || anchor(to), dx = q[0] - a[0], dy = q[1] - a[1], d = Math.hypot(dx, dy) || 1;
       var bul = free ? 18 : Math.max(26, Math.min(48, d * .42)), sg = dx >= 0 ? 1 : -1, nxx = dy / d * sg, nyy = -dx / d * sg;
@@ -157,7 +159,7 @@
       var s = "", k, act = document.activeElement, fid = act && svg.contains(act) ? act.getAttribute("data-sp") : null;
       for (k in cur.b) s += bondSvg(cur, cur.b[k]);
       for (k in cur.a) s += atomSvg(k, cur.a[k]);
-      if (cur.ts) s += '<path class="sn-br" d="M92 34H80V256H92M392 34H404V256H392"/><text class="sn-ts" x="414" y="46">‡</text>';
+      if (cur.ts) s += '<path class="sn-br" d="M' + (cur.ts > 1 ? cur.ts + 12 : 92) + ' 34H' + (cur.ts > 1 ? cur.ts : 80) + 'V256h12M392 34H404V256H392"/><text class="sn-ts" x="414" y="46">‡</text>';
       if (!noSpots && !busy && !finished) {
         S().spots.forEach(function (p) { var q = anchor(p); s += '<g class="sn-sp' + (sel === p ? " on" : "") + (cur.b[p] ? " bd" : "") + '" data-sp="' + p + '" tabindex="0" role="button" aria-pressed="' + (sel === p) + '" aria-label="' + nm(p) + '"><circle cx="' + n1(q[0]) + '" cy="' + n1(q[1]) + '" r="' + (cur.b[p] ? 9 : 17) + '"/></g>'; });
       }
@@ -167,7 +169,7 @@
       if (fid) { var r = svg.querySelector('[data-sp="' + fid + '"]'); if (r) r.focus({ preventScroll: true }); }
     }
     function energy() {
-      var P = PROF[rx.kind], x0 = 34, x1 = 462, y0 = 140, y1 = 34, X = function (x) { return lerp(x0 + 10, x1 - 10, x); }, Y = function (e) { return lerp(y0 - 6, y1, e); }, d = "", i;
+      var P = rx.prof || PROF[rx.kind], x0 = 34, x1 = 462, y0 = 140, y1 = 34, X = function (x) { return lerp(x0 + 10, x1 - 10, x); }, Y = function (e) { return lerp(y0 - 6, y1, e); }, d = "", i;
       for (i = 0; i <= 120; i++) d += (i ? "L" : "M") + n1(X(i / 120)) + " " + n1(Y(ener(P, i / 120)));
       var s = '<path class="sn-ax" d="M' + x0 + ' 14V' + y0 + 'H' + x1 + '"/><text class="sn-el" x="' + (x0 + 6) + '" y="20">E</text><path class="sn-cv" d="' + d + '"/>';
       P.lb.forEach(function (l) { s += '<text class="sn-el" text-anchor="' + (l[2] ? "start" : "middle") + '" x="' + n1(X(l[0]) + (l[2] ? (l[0] < .5 ? -26 : -30) : 0)) + '" y="' + n1(Y(ener(P, l[0])) + (l[2] ? 20 : -10)) + '">' + l[1] + '</text>'; });
@@ -182,9 +184,11 @@
     }
     function btns() { $(".sn-hi").disabled = $(".sn-sh").disabled = !!busy || finished || !nx.hidden; }
     function start() {
-      run++; cancelAnimationFrame(raf); clearTimeout(tm); rx = RX[id]; fr = frames(rx); side = "L"; st = steps(rx, side); si = 0; done = []; sel = null; drag = null; busy = false; finished = false; prog = 0; cur = fr[0]; nx.hidden = true; out.innerHTML = ""; say("");
-      head(); draw(); energy(); btns();
+      run++; cancelAnimationFrame(raf); clearTimeout(tm); rx = RX[id]; fr = rx.frames || frames(rx); side = "L"; st = rx.steps || steps(rx, side); si = 0; done = []; sel = null; drag = null; busy = false; finished = false; prog = 0; asked = -1; cur = fr[0]; nx.hidden = true; out.innerHTML = ""; say("");
+      head(); draw(); energy(); btns(); ask();
     }
+    /* Болжау сұрағы: бағдарша салмай тұрып жауап беріледі */
+    function ask() { var a = S().ask; if (!a || asked === si) return; msg.className = "sn-msg"; msg.innerHTML = "<p><b>" + a.q + "</b></p>" + a.o.map(function (o, i) { return '<button type="button" class="btn" data-o="' + i + '">' + o[0] + "</button>"; }).join(" "); }
     function matchNeed(a, b) { return S().need.filter(function (q) { return q[0].split("|").indexOf(a) >= 0 && q[1] === b; })[0]; }
     function tryArrow(a, b) {
       sel = null;
@@ -224,6 +228,10 @@
           say("Өтпелі күй: екі байланыс та жартылай, үш топ бір жазықтықта. Энергия ең жоғары.", "ok");
           tm = setTimeout(function () { if (my === run) anim(fr[1], fr[2], 1500, fin, .5, 1); }, 1300);
         }, 0, .5);
+        else if (rx.path) (function go(i, from) {
+          var q = rx.path[si][i]; if (!q) return fin();
+          anim(cur, fr[q[0]], 1400, function () { if (q[2]) { say(q[2], "ok"); tm = setTimeout(function () { if (my === run) go(i + 1, q[1]); }, 1300); } else go(i + 1, q[1]); }, from, q[1]);
+        })(0, prog);
         else { var c = PROF[1].cut, A = cur, B = si === 0 ? sn1Frame(rx, 1) : si === 1 ? sn1Frame(rx, 2, side) : sn1Frame(rx, 3, side); anim(A, B, 1600, fin, c[si], c[si + 1]); }
       }, 900);
     }
@@ -232,10 +240,11 @@
       if (si < st.length - 1) { nx.hidden = false; draw(true); btns(); return; }
       finished = true; head(); draw(true); btns(); try { if (window.sfx) sfx("ding"); } catch (e) {}
       var e = typeof rx.end === "string" ? rx.end : rx.end[side];
-      out.innerHTML = '<h4>Қорытынды</h4><dl><dt>Теңдеу</dt><dd>' + rx.eq + '</dd><dt>Жылдамдық заңы</dt><dd>' + rx.rate + '</dd><dt>Стереохимия</dt><dd>' + e + (rx.rac || "") + '</dd></dl>' + (rx.rac ? '<p><button type="button" class="btn sn-ot">Екінші жақтан шабуылдап көру</button></p>' : "");
+      out.innerHTML = '<h4>Қорытынды</h4><dl><dt>Теңдеу</dt><dd>' + rx.eq + '</dd><dt>Жылдамдық заңы</dt><dd>' + rx.rate + '</dd><dt>' + (rx.endT || "Стереохимия") + '</dt><dd>' + e + (rx.rac || "") + '</dd></dl>' + (rx.rac ? '<p><button type="button" class="btn sn-ot">Екінші жақтан шабуылдап көру</button></p>' : "");
       var ot = $(".sn-ot"); if (ot) ot.onclick = function () { run++; clearTimeout(tm); finished = false; busy = false; done = []; st = steps(rx, "L"); si = 1; cur = sn1Frame(rx, 1); prog = PROF[1].cut[1]; out.innerHTML = ""; nx.hidden = true; say("Енді екінші жақтағы суды таңдаңыз."); head(); draw(); energy(); btns(); };
     }
-    nx.onclick = function () { si++; st = steps(rx, side); done = []; nx.hidden = true; say(""); head(); draw(); btns(); };
+    nx.onclick = function () { si++; st = rx.steps || steps(rx, side); done = []; nx.hidden = true; say(""); head(); draw(); btns(); ask(); };
+    msg.addEventListener("click", function (ev) { var b = ev.target.closest("[data-o]"); if (!b) return; var o = S().ask.o[+b.getAttribute("data-o")]; asked = si; say((o[1] ? "<b>Дұрыс.</b> " : "<b>Олай емес.</b> ") + o[2] + " Енді бағдаршаларды салыңыз.", o[1] ? "ok" : "no"); });
     $(".sn-re").onclick = start;
     $(".sn-hi").onclick = function () { say("Кеңес: " + S().hint); };
     $(".sn-sh").onclick = function () { if (busy || finished || !nx.hidden) return; done = S().need.map(function (q) { return [q[0].split("|")[0], q[1]]; }); if (rx.kind === 1 && si === 1) side = "L"; react(); };
@@ -248,7 +257,9 @@
     ["pointercancel", "pointerleave"].forEach(function (t) { svg.addEventListener(t, function () { if (drag) { drag = null; draw(busy || finished || !nx.hidden); } }); });
     svg.addEventListener("keydown", function (ev) { if (ev.key !== "Enter" && ev.key !== " ") return; var g = ev.target.closest && ev.target.closest("[data-sp]"); if (g) { ev.preventDefault(); pick(g.getAttribute("data-sp")); } });
     start();
-  };
+  }
+  window.CHB_ARROW = arrowTool;
+  VIZ.sn_mech = function (el) { arrowTool(el, RX, { link: '<a href="#explore/sn2">S<sub>N</sub>2-ні 3D-да көру →</a>' }); };
 
   /* ---------------- Шартқа қарай болжау ---------------- */
   var SUB = [["me", "Метил", "CH₃Br"], ["p", "Біріншілік", "CH₃CH₂Br"], ["s", "Екіншілік", "(CH₃)₂CHBr"], ["t", "Үшіншілік", "(CH₃)₃CBr"], ["bn", "Бензилдік", "C₆H₅CH₂Br"]];
