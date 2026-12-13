@@ -79,8 +79,8 @@
     var id = "phw" + (++uid), T = 25 + K, p = ATM, zoom = 0, task = -1, won = false, S = null, trail = [], pts = [], raf = 0;
     el.innerHTML = '<div class="ph"><div class="ph-two"><div><div class="ph-seg" role="group" aria-label="Диаграмма ауқымы"><button type="button" data-z="0">Толық диаграмма</button><button type="button" data-z="1">0 °C маңы</button></div>' +
       '<svg class="ph-svg" viewBox="0 0 ' + W + ' ' + HH + '" role="img" aria-label="Судың фазалық диаграммасы: қысым мен температура"></svg>' +
-      '<div class="ph-ctl"><label>Температура: <output class="ph-to"></output><input type="range" class="ph-t" min="-70" max="420" step="1"></label>' +
-      '<label>Қысым: <output class="ph-po"></output><input type="range" class="ph-p" min="0" max="8" step="0.01"></label></div></div>' +
+      '<div class="ph-ctl"><label>Температура: <output class="ph-to"></output><input type="range" aria-label="Температура, °C" class="ph-t" min="-70" max="420" step="1"></label>' +
+      '<label>Қысым: <output class="ph-po"></output><input type="range" aria-label="Қысым" class="ph-p" min="0" max="8" step="0.01"></label></div></div>' +
       '<div class="ph-side"><svg class="ph-ves" viewBox="0 0 200 170" aria-hidden="true"></svg><p class="ph-now" aria-live="polite"></p><p class="ph-ex"></p><dl class="ph-dl"></dl></div></div>' +
       '<div class="ph-bt"><button type="button" class="btn ph-sn"></button><button type="button" class="btn" data-go="25,101325">25 °C, 1 атм</button><button type="button" class="btn" data-go="0.01,611.657">Үштік нүкте</button><button type="button" class="btn" data-go="373.946,22064000">Критикалық нүкте</button></div>' +
       '<h4>Тапсырмалар</h4><div class="ph-seg ph-tk" role="group" aria-label="Тапсырмалар">' + TASKS.map(function (t, i) { return '<button type="button" data-k="' + i + '">' + (i + 1) + ". " + t.t + '</button>'; }).join("") + '</div><div class="ph-msg" aria-live="polite"></div>' +
@@ -204,7 +204,7 @@
   VIZ.ph_r = function (el) {
     var md = "p", x = .5, t = 80, xs = null, GOAL = .99;
     el.innerHTML = '<div class="ph"><div class="ph-seg" role="group" aria-label="Диаграмма түрі"><button type="button" data-m="p">Бу қысымы (T тұрақты)</button><button type="button" data-m="t">Қайнау және айдау (1 атм)</button></div>' +
-      '<div class="ph-two"><div><svg class="ph-svg" viewBox="0 0 ' + W + ' ' + HH + '" role="img"></svg><div class="ph-ctl"><label>Сұйықтағы бензол үлесі x: <output class="ph-xo"></output><input type="range" class="ph-xi" min="0" max="1" step="0.01"></label><label class="ph-tl">Температура: <output class="ph-to"></output><input type="range" class="ph-ti" min="40" max="80" step="1"></label></div></div><div class="ph-side"><p class="ph-lg"><span class="b"></span>бензол, C₆H₆ <span class="t"></span>толуол, C₇H₈</p><div class="ph-bars"></div><dl class="ph-dl"></dl></div></div>' +
+      '<div class="ph-two"><div><svg class="ph-svg" viewBox="0 0 ' + W + ' ' + HH + '" role="img"></svg><div class="ph-ctl"><label>Сұйықтағы бензол үлесі x: <output class="ph-xo"></output><input type="range" aria-label="Сұйықтағы бензол үлесі" class="ph-xi" min="0" max="1" step="0.01"></label><label class="ph-tl">Температура: <output class="ph-to"></output><input type="range" aria-label="Температура, °C" class="ph-ti" min="40" max="80" step="1"></label></div></div><div class="ph-side"><p class="ph-lg"><span class="b"></span>бензол, C₆H₆ <span class="t"></span>толуол, C₇H₈</p><div class="ph-bars"></div><dl class="ph-dl"></dl></div></div>' +
       '' +
       '<div class="ph-ds1"><div class="ph-bt"><button type="button" class="btn ph-st">Буландырып, қайта сұйылту</button><button type="button" class="btn ph-cl">Басынан бастау</button></div><div class="ph-msg" aria-live="polite"></div></div><p class="ph-cap"></p></div>';
     var $ = function (q) { return el.querySelector(q); }, svg = $(".ph-svg");
