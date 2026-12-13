@@ -236,7 +236,7 @@
     };
     function back() {
       if (A.g.userData.bl) A.g.userData.bl.frac = Math.max(.35, A.g.userData.bl.frac - (drop ? .008 : .05));
-      t.rr = 0; t.busy = false; X.refresh(); var r1 = g.rotation.z * dd;
+      t.rr = 0; t.busy = false; X.refresh(); if (t.on && t.on.id === "titr" && t.V && t.V.tit && window.L3APP && L3APP.select) L3APP.select(t.on); /* келесі қадам — титрант ағызу */ var r1 = g.rotation.z * dd;
       X.tw(.26, function (q) { if (!glb) place(g, am.p, loc, r1 + (.7 - r1) * q); }, function () { glide(X, A, new T.Vector3(home.x, 0, home.z), 0, .5, .12, function () { if (!glb) capOff(X, A, true); A.busy = false; A.back = null; X.refresh(); }); });
     }
     glide(X, A, p1, (glb ? ang : .9) * dd, .6, .22, go);
