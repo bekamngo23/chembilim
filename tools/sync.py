@@ -37,7 +37,7 @@ for p in PAGES:
         assert s.count(endm) == 1, (p, endm)
     open(p, 'w').write(s); print('ok', p)
 # lab2d.js / lab3d.js: бөлек <script> бет соңында
-for fn,tag in [('lab2d.js','LAB2D'),('lab3d.js','LAB3D'),('lab3dlook.js','L3LOOK'),('lab3dfx.js','L3NX'),('lab3dkit.js','L3KIT'),('lab3dorg.js','L3ORG'),('labui.js','L3UI'),('ui250.js','UI250'),('chemcalc.js','CCALC'),('practice.js','PRAC'),('tasks2.js','T2'),('tasks3.js','T3'),('lewis.js','LEW'),('vsepr.js','VSP'),('sims2.js','SIM2'),('games.js','G10'),('ptlook.js','PTL'),('bio2.js','BIO2'),('mech.js','MECH'),('phase.js','PHASE'),('bio3.js','BIO3'),('mech2.js','MECH2'),('phase2.js','PHASE2'),('plant.js','PLANT'),('draw.js','DRAW')]:
+for fn,tag in [('lab2d.js','LAB2D'),('lab3d.js','LAB3D'),('lab3dlook.js','L3LOOK'),('lab3dfx.js','L3NX'),('lab3dkit.js','L3KIT'),('lab3dorg.js','L3ORG'),('labui.js','L3UI'),('ui250.js','UI250'),('chemcalc.js','CCALC'),('practice.js','PRAC'),('tasks2.js','T2'),('tasks3.js','T3'),('lewis.js','LEW'),('vsepr.js','VSP'),('sims2.js','SIM2'),('games.js','G10'),('ptlook.js','PTL'),('elsample.js','ELSM'),('bio2.js','BIO2'),('mech.js','MECH'),('phase.js','PHASE'),('bio3.js','BIO3'),('mech2.js','MECH2'),('phase2.js','PHASE2'),('plant.js','PLANT'),('draw.js','DRAW')]:
     L=open(ROOT + '/vendor/'+fn).read().replace('</script','<\\/script').strip()
     for p in PAGES:
         s=open(p).read(); A='/* '+tag+'-BEGIN */'; B='/* '+tag+'-END */'
