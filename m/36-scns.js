@@ -12,7 +12,7 @@
   function ci(x, y, r, c) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" class="' + c + '"/>'; }
   function G(a, s) { return "<g " + a + ">" + s + "</g>"; }
   function rep(n, f) { for (var s = "", i = 0; i < n; i++) s += f(i); return s; }
-  function sb(s) { return s.replace(/_(max|M|i)/g, "<sub>$1</sub>"); }
+  function sb(s) { return s.replace(/_(max|M|A|i)/g, "<sub>$1</sub>"); }
   var AR = ' marker-end="url(#@a)"';
 
   /* ---- глюкоза: Хеуорс сақинасы. an: "a" | "b" | "" (C1 орынбасарын бөлек саламыз) ---- */
