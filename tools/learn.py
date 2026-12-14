@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 'https://bekamngo23.github.io/chembilim/'
 EV = r"""()=>{
-  const strip=h=>h.replace(/<div class="viz"[^>]*><\/div>/g,'').replace(/<(button|svg|canvas)[\s\S]*?<\/\1>/g,'').replace(/\son\w+="[^"]*"/g,'');
+  const strip=h=>h.replace(/<div class="viz"[^>]*><\/div>/g,'').replace(/<(button|svg|canvas)[\s\S]*?<\/\1>/g,'').replace(/<span class="acd-cnt">[^<]*<\/span>/g,'').replace(/\son\w+="[^"]*"/g,'');
   const ids=["gen","inorg","org","acbook","phys","bio","tech"];const C=[];
   ids.forEach(id=>{const c=CRS[id];if(!c||!c.L)return;
    C.push({id,n:c.n,L:c.L.map((l,i)=>{const X=(typeof LX!=="undefined"&&LX[l.id])||{};
