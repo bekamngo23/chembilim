@@ -50,7 +50,7 @@
   function sub(n) { return n > 1 ? "₀₁₂₃₄₅₆₇₈₉"[n] : ""; }
   VIZ.vsepr = function (el) {
     var st = { b: 4, e: 0, c: "C", x: "H", name: "CH₄" }, auto = !window.REDUCED, rx = -0.25, ry = 0.6, drag = null;
-    el.innerHTML = '<section class="tool vs"><h3>Молекула пішіндері (ЭЖТТ)</h3><p class="intro">Орталық атомның айналасындағы электрон жұптары бір-бірінен барынша алыс орналасады. Байланыс пен бөлінбеген жұп санын өзгертіп, пішінді бақыла. 3D модельді саусақпен айналдыр.</p>' +
+    el.innerHTML = '<section class="tool vs"><h3>Молекула пішіндері (ЭЖТТ)</h3><p class="intro">Орталық атомның айналасындағы электрон жұптары бір-бірінен барынша алыс орналасады. Байланыс пен бөлінбеген жұп санын өзгертіп, пішінді бақылаңыз. 3D модельді саусақпен айналдырыңыз.</p>' +
       '<div class="vs-pr" role="group" aria-label="Мысалдар">' + PR.map(function (p, i) { return '<button type="button" data-p="' + i + '">' + p[0] + '</button>'; }).join("") + '</div>' +
       '<div class="vs-g"><div class="vs-c"></div><div class="vs-side"><div class="vs-ct"><span>Байланыс (X)</span><button type="button" data-k="b" data-d="-1" aria-label="Байланысты азайту">−</button><b class="vs-nb"></b><button type="button" data-k="b" data-d="1" aria-label="Байланысты көбейту">+</button></div>' +
       '<div class="vs-ct"><span>Бөлінбеген жұп (E)</span><button type="button" data-k="e" data-d="-1" aria-label="Жұпты азайту">−</button><b class="vs-ne"></b><button type="button" data-k="e" data-d="1" aria-label="Жұпты көбейту">+</button></div><div class="vs-info" aria-live="polite"></div></div></div></section>';

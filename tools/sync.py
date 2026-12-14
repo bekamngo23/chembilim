@@ -16,7 +16,7 @@ FILES = [
   (ROOT + '/vendor/x3-haber.js', ['/* chembilim · 3D түсіндірме: «Аммиак синтезі»'], 'X.haber.v2 = 1;'),
   (ROOT + '/vendor/x3-sulf.js', ['/* chembilim · 3D түсіндірме: «Күкірт қышқылы»'], 'X.sulf.v2 = 1;'),
   (ROOT + '/vendor/x3-phos.js', ['/* chembilim · 3D түсіндірме: «Сары фосфор»'], 'X.phos.v2 = 1;'),
-  (ROOT + '/vendor/x3-ferro.js', ['/* chembilim · 3D түсіндірме: «Ферохром»'], 'X.ferro.v2 = 1;'),
+  (ROOT + '/vendor/x3-ferro.js', ['/* chembilim · 3D түсіндірме: «Феррохром»'], 'X.ferro.v2 = 1;'),
   (ROOT + '/vendor/x3-zinc.js', ['/* chembilim · 3D түсіндірме: «Мырыш электролизі»'], 'X.zinc.v2 = 1;'),
   (ROOT + '/vendor/x3-kariz.js', ['/* chembilim · 3D түсіндірме: «Кәріз суын тазарту»'], 'X.kariz.v2 = 1;'),
 ]

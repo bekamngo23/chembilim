@@ -159,7 +159,7 @@
     function find(a, b) { return REC.filter(function (r) { return (r[0] === a && r[1] === b) || (r[0] === b && r[1] === a); })[0]; }
     function draw() {
       var n = Object.keys(done).length;
-      box.innerHTML = hud([["Ашылды", "g10f", n + " / " + total], ["Кеңес", "g10h", hints]]) + '<p class="g10-q" id="g10q">' + (sel ? "<b>" + sel + "</b> таңдалды. Енді екінші затты бас." : "Екі затты кезекпен бас — олар әрекеттесе ме, көр. Жаңа заттар тізімге қосылады.") + "</p>" +
+      box.innerHTML = hud([["Ашылды", "g10f", n + " / " + total], ["Кеңес", "g10h", hints]]) + '<p class="g10-q" id="g10q">' + (sel ? "<b>" + sel + "</b> таңдалды. Енді екінші затты бас." : "Екі затты кезекпен бас — олар әрекеттесе ме, көріңіз. Жаңа заттар тізімге қосылады.") + "</p>" +
         '<div class="g10-inv" id="g10inv">' + inv.map(function (s) { return '<button type="button" class="g10-it' + (s === sel ? " g10-sel" : "") + (BASE.indexOf(s) < 0 ? " g10-new" : "") + '" data-s="' + E(s) + '">' + E(s) + "</button>"; }).join("") + "</div>" +
         '<p class="g10-fb" id="g10fb" aria-live="polite">' + (log[0] || "") + '</p><div class="g10-acts"><button type="button" class="btn" id="g10hint">Кеңес (−5 ұпай)</button><button type="button" class="btn" id="g10stop">Аяқтау</button></div>' +
         (log.length > 1 ? '<details class="g10-log"><summary>Ашылған реакциялар (' + (log.length) + ")</summary><ol>" + log.map(function (l) { return "<li>" + l + "</li>"; }).join("") + "</ol></details>" : "");
@@ -283,7 +283,7 @@
     function play() {
       var ch = list[ci], st = 0, tries = 0;
       function draw() {
-        box.innerHTML = hud([["Тізбек", "g10r", ci + 1 + " / 5"], ["Ұпай", "g10s", score]]) + '<p class="g10-q">Әр көрсеткіге қажетті реагентті таңда.</p><div class="g10-chain">' +
+        box.innerHTML = hud([["Тізбек", "g10r", ci + 1 + " / 5"], ["Ұпай", "g10s", score]]) + '<p class="g10-q">Әр көрсеткіге қажетті реагентті таңдаңыз.</p><div class="g10-chain">' +
           ch[0].map(function (s, k) { return (k ? '<span class="g10-arr' + (k - 1 < st ? " g10-pass" : k - 1 === st ? " g10-now" : "") + '"><small>' + (k - 1 < st ? E(ch[1][k - 1][0]) : k - 1 === st ? "?" : "") + "</small>→</span>" : "") + '<b class="g10-sub' + (k <= st ? " g10-got" : "") + '">' + E(s) + "</b>"; }).join("") + "</div>" +
           (st < ch[1].length ? '<p class="g10-q2"><b>' + E(ch[0][st]) + "</b> → <b>" + E(ch[0][st + 1]) + '</b> алу үшін не керек?</p><div class="g10-opts" id="g10o">' + shuf(ch[1][st]).map(function (o) { return '<button type="button" class="g10-op">' + E(o) + "</button>"; }).join("") + "</div>" : "") +
           '<p class="g10-fb" id="g10fb" aria-live="polite"></p>';
@@ -303,7 +303,7 @@
   /* ---------- 10. 60 секунд: символ ---------- */
   function gSym(box) {
     var g = this, score = 0, combo = 0, ok = 0, all = 0, lock, cur, POOL = EL.filter(function (e) { return e.z <= 56 || [78, 79, 80, 82].indexOf(e.z) >= 0; }), miss = {};
-    box.innerHTML = hud([["Уақыт", "g10t", "60"], ["Ұпай", "g10s", 0], ["Серия", "g10c", "×1"]]) + '<p class="g10-q">Элементтің химиялық таңбасын тап.</p><div class="g10-name" id="g10q"></div><div class="g10-opts g10-o4" id="g10o"></div><p class="g10-fb" id="g10fb" aria-live="polite"></p>';
+    box.innerHTML = hud([["Уақыт", "g10t", "60"], ["Ұпай", "g10s", 0], ["Серия", "g10c", "×1"]]) + '<p class="g10-q">Элементтің химиялық таңбасын табыңыз.</p><div class="g10-name" id="g10q"></div><div class="g10-opts g10-o4" id="g10o"></div><p class="g10-fb" id="g10fb" aria-live="polite"></p>';
     function next() {
       cur = pick(POOL); lock = false;
       var near = POOL.filter(function (e) { return e !== cur && (e.s[0] === cur.s[0] || e.n[0] === cur.n[0]); }), opts = shuf(near).slice(0, 3);
@@ -324,16 +324,16 @@
 
   /* ---------- тізім ---------- */
   var G = [
-    { id: "g-table", t: "Кестеге орналастыр", d: "Бос ұяшыққа элементті қой: период пен топты есте сақта.", ins: "Периодтық кесте пазлы", ic: '<rect x="3" y="4" width="5" height="5" rx="1"/><rect x="10" y="4" width="5" height="5" rx="1" stroke-dasharray="2 2"/><rect x="17" y="4" width="4" height="5" rx="1"/><rect x="3" y="11" width="5" height="5" rx="1"/><rect x="10" y="11" width="5" height="5" rx="1"/><rect x="17" y="11" width="4" height="5" rx="1" stroke-dasharray="2 2"/>', run: gTable },
+    { id: "g-table", t: "Кестеге орналастыр", d: "Бос ұяшыққа элементті қойыңыз: период пен топты есте сақта.", ins: "Периодтық кесте пазлы", ic: '<rect x="3" y="4" width="5" height="5" rx="1"/><rect x="10" y="4" width="5" height="5" rx="1" stroke-dasharray="2 2"/><rect x="17" y="4" width="4" height="5" rx="1"/><rect x="3" y="11" width="5" height="5" rx="1"/><rect x="10" y="11" width="5" height="5" rx="1"/><rect x="17" y="11" width="4" height="5" rx="1" stroke-dasharray="2 2"/>', run: gTable },
     { id: "g-war", t: "Элементтер соғысы", d: "Екі карта: атомдық нөмірі, массасы не электртерістілігі қайсысында үлкен?", ins: "Карта ойыны", ic: '<rect x="3" y="5" width="8" height="12" rx="1.5" transform="rotate(-8 7 11)"/><rect x="13" y="5" width="8" height="12" rx="1.5" transform="rotate(8 17 11)"/>', run: gWar },
     { id: "g-memo", t: "Жұбын тап", d: "Формула мен тұрмыстағы атауын жұптастыр: NaHCO₃ — ас содасы.", ins: "Есте сақтау ойыны", ic: '<rect x="3" y="4" width="7" height="7" rx="1.5"/><rect x="14" y="4" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7"/>', run: gMemo },
-    { id: "g-mol", t: "Молекула құрастыр", d: "Атауы берілген: атомдарды қосып, молекуланы жина. 90 секунд.", ins: "Молекула конструкторы", ic: '<circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="20" r="2"/><path d="M7 7.5l3 2.5M17 7.5l-3 2.5M12 15v3"/>', run: gMol },
+    { id: "g-mol", t: "Молекула құрастыр", d: "Атауы берілген: атомдарды қосып, молекуланы жинаңыз. 90 секунд.", ins: "Молекула конструкторы", ic: '<circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="20" r="2"/><path d="M7 7.5l3 2.5M17 7.5l-3 2.5M12 15v3"/>', run: gMol },
     { id: "g-alch", t: "Алхимия", d: "11 жай заттан бастап екі затты қосып, 40-қа жуық жаңа зат аш.", ins: "Қосып ашу ойыны", ic: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7.5 15h9"/>', run: gAlch },
     { id: "g-ph", t: "pH баспалдағы", d: "Ерітінділерді қышқылдан сілтілікке қарай ретте.", ins: "Сұрыптау пазлы", ic: '<path d="M4 20h4v-4h4v-4h4V8h4"/><path d="M4 4v16"/>', run: gPH },
     { id: "g-ppt", t: "Тұнба түсі", d: "Тұнба формуласы шықты — түсін тез бас! Жылдамдық артып отырады.", ins: "Аркада", ic: '<path d="M9 3h6M10 3v15a2 2 0 0 0 4 0V3"/><path d="M10 13h4"/><path d="M4 8l2 2M20 8l-2 2"/>', run: gPpt },
-    { id: "g-prod", t: "Өнімін тап", d: "Әрекеттесетін заттар берілген — өнімдерін таңда. 60 секунд.", ins: "Реакция викторинасы", ic: '<path d="M3 12h7M14 12h7M17 9l3 3-3 3"/><circle cx="12" cy="12" r="1.5"/>', run: gProd },
-    { id: "g-chain", t: "Айналу тізбегі", d: "Ca → CaO → Ca(OH)₂ → …: әр қадамға реагентті таңда.", ins: "Синтез пазлы", ic: '<circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="20" cy="12" r="2"/><path d="M6 12h4M14 12h4"/>', run: gChain },
-    { id: "g-sym", t: "60 секунд: символ", d: "Элемент атауы берілген — таңбасын тап. Серия ұпайды көбейтеді.", ins: "Жылдамдық сынағы", ic: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>', run: gSym }];
+    { id: "g-prod", t: "Өнімін тап", d: "Әрекеттесетін заттар берілген — өнімдерін таңдаңыз. 60 секунд.", ins: "Реакция викторинасы", ic: '<path d="M3 12h7M14 12h7M17 9l3 3-3 3"/><circle cx="12" cy="12" r="1.5"/>', run: gProd },
+    { id: "g-chain", t: "Айналу тізбегі", d: "Ca → CaO → Ca(OH)₂ → …: әр қадамға реагентті таңдаңыз.", ins: "Синтез пазлы", ic: '<circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="20" cy="12" r="2"/><path d="M6 12h4M14 12h4"/>', run: gChain },
+    { id: "g-sym", t: "60 секунд: символ", d: "Элемент атауы берілген — таңбасын табыңыз. Серия ұпайды көбейтеді.", ins: "Жылдамдық сынағы", ic: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>', run: gSym }];
   var BY = {}; G.forEach(function (g) { BY[g.id] = g; });
   function icon(s) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + s + "</svg>"; }
 

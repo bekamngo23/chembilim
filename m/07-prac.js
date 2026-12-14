@@ -30,12 +30,12 @@
   function prS() { try { return JSON.parse(localStorage.getItem("chb_pr") || "{}"); } catch (e) { return {}; } }
   function prSave(o) { try { localStorage.setItem("chb_pr", JSON.stringify(o)); } catch (e) {} }
   function tStat(t) { var m = modOf(t[0]), q = m && P.q ? P.q[m.id] : null, tk = t[2] && P.tk && P.tk.t ? P.tk.t[t[2]] : null; var a = []; if (q != null && m && m.quiz) a.push("тест " + q + "/" + m.quiz.length); if (tk && tk.a) a.push("есеп " + Math.round((tk.c || 0) / tk.a * 100) + " %"); return a.join(" · "); }
-  var CARDS = [["#practice/task", "step", "Есептер", "Тақырыпты таңда: үлгі шешім → өзің шығар → тексеру"], ["#practice/test", "test", "Тесттер", "Әр сабақ бойынша тест, әр жауапқа түсіндірме"], ["#play", "game", "Ойындар", "Теңдеу, элементтер, иондар — ойнап қайтала"], ["#ccalc", "calc", "Химиялық калькулятор", "Тұрақтылар, молярлық масса, формула бойынша шешім"], ["#train/fc", "card", "Флеш-карталар", "Иондар, формулалар, терминдер"], ["#train/exam", "exam", "Емтихан", "10 аралас есеп, 20 минут"], ["#train/nb", "nb", "Қателер дәптері", "Қателескен есептерді қайталау"], ["#missions", "hist", "Тарихи миссиялар", "Ғалымның орнында мәселе шеш"]];
+  var CARDS = [["#practice/task", "step", "Есептер", "Тақырыпты таңдаңыз: үлгі шешім → өзіңіз шығар → тексеру"], ["#practice/test", "test", "Тесттер", "Әр сабақ бойынша тест, әр жауапқа түсіндірме"], ["#play", "game", "Ойындар", "Теңдеу, элементтер, иондар — ойнап қайтала"], ["#ccalc", "calc", "Химиялық калькулятор", "Тұрақтылар, молярлық масса, формула бойынша шешім"], ["#train/fc", "card", "Флеш-карталар", "Иондар, формулалар, терминдер"], ["#train/exam", "exam", "Емтихан", "10 аралас есеп, 20 минут"], ["#train/nb", "nb", "Қателер дәптері", "Қателескен есептерді қайталау"], ["#missions", "hist", "Тарихи миссиялар", "Ғалымның орнында мәселе шеш"]];
   PAGES.practice = function (main, tab) {
     if (tab === "task" || tab === "test") return runner(main, tab);
     main.className = "main wide part-a prx";
     var nb = (P.nb && P.nb.length) || 0;
-    main.innerHTML = pageHead("Практика", "Практика", "Бөлімді таңда: есеп шығар, тест тапсыр, ойна.") + '<div class="prx-cards">' + CARDS.map(function (c) { var d = c[3]; if (c[0] === "#train/nb" && nb) d = nb + " есеп қайталауды күтіп тұр"; return '<a class="prh-c prx-card" href="' + c[0] + '">' + ic(c[1]) + '<span><b>' + c[2] + '</b><small>' + d + '</small></span><em aria-hidden="true">→</em></a>'; }).join("") + '</div>';
+    main.innerHTML = pageHead("Практика", "Практика", "Бөлімді таңдаңыз: есеп шығар, тест тапсыр, ойна.") + '<div class="prx-cards">' + CARDS.map(function (c) { var d = c[3]; if (c[0] === "#train/nb" && nb) d = nb + " есеп қайталауды күтіп тұр"; return '<a class="prh-c prx-card" href="' + c[0] + '">' + ic(c[1]) + '<span><b>' + c[2] + '</b><small>' + d + '</small></span><em aria-hidden="true">→</em></a>'; }).join("") + '</div>';
   };
   /* V223: барлық сала тең — сала таңдағыш (Есептер · Тесттер) */
   var BR = [["gen", "Жалпы"], ["inorg", "Бейорганикалық"], ["org", "Органикалық"], ["ac", "Аналитикалық"], ["phys", "Физикалық"], ["bio", "Биохимия"], ["tech", "Хим. технология"]];
@@ -61,7 +61,7 @@
     main.className = "main wide part-a prx";
     var S = prS(), key = mode === "task" ? "tt" : "tq", bk = mode === "task" ? "bt" : "bq";
     if (!S[bk] || !brOK(S[bk])) S[bk] = "gen"; S.lv = S.lv || 1;
-    main.innerHTML = pageHead("Практика", mode === "task" ? "Есептер" : "Тесттер", mode === "task" ? "Саланы және тақырыпты таңда. Алдымен үлгі шешімді қара, сосын өзің шығар — жауап бірден тексеріледі." : "Саланы және сабақты таңда: әр жауаптан кейін түсіндірме.") +
+    main.innerHTML = pageHead("Практика", mode === "task" ? "Есептер" : "Тесттер", mode === "task" ? "Саланы және тақырыпты таңдаңыз. Алдымен үлгі шешімді қара, сосын өзіңіз шығар — жауап бірден тексеріледі." : "Саланы және сабақты таңдаңыз: әр жауаптан кейін түсіндірме.") +
       '<div class="prx-br" role="tablist" aria-label="Химия салалары">' + BR.filter(function (b) { return brOK(b[0]); }).map(function (b) { return '<button type="button" role="tab" data-br="' + b[0] + '" aria-selected="' + (S[bk] === b[0]) + '">' + b[1] + '</button>'; }).join("") + '</div>' +
       '<div class="prx-g"><nav class="prx-tl" aria-label="Тақырыптар"><ol></ol></nav>' +
       '<section class="prx-w" aria-live="polite"><h2 class="prx-tt"></h2><div class="prx-sub"></div><div class="prx-box"></div></section></div>';
@@ -124,7 +124,7 @@
     if (!location.hash || location.hash === "#" || location.hash === "#home") { try { if (typeof window.chbRR === "function") window.chbRR(); } catch (e) {} }
   }
   /* Химиялық калькулятор — Практика ішіндегі жеке бет */
-  PAGES.ccalc = function (main) { main.className = "main wide part-a"; main.innerHTML = pageHead("Практика", "Химиялық калькулятор", "Сан мен тұрақтылармен есепте, не формуланы таңдап, шешу жолы мен түсіндірмесін көр.") + '<section class="cc" aria-label="Химиялық калькулятор"></section>'; try { var cr = main.querySelector(".mh .crumb"); if (cr) cr.innerHTML = '<a href="#practice">Практика</a>'; var bb = main.querySelector(".backbtn"); if (bb) bb.setAttribute("href", "#practice"); if (window.CHEMCALC) window.CHEMCALC(main.querySelector(".cc")); } catch (e) {} };
+  PAGES.ccalc = function (main) { main.className = "main wide part-a"; main.innerHTML = pageHead("Практика", "Химиялық калькулятор", "Сан мен тұрақтылармен есептеңіз, не формуланы таңдап, шешу жолы мен түсіндірмесін көріңіз.") + '<section class="cc" aria-label="Химиялық калькулятор"></section>'; try { var cr = main.querySelector(".mh .crumb"); if (cr) cr.innerHTML = '<a href="#practice">Практика</a>'; var bb = main.querySelector(".backbtn"); if (bb) bb.setAttribute("href", "#practice"); if (window.CHEMCALC) window.CHEMCALC(main.querySelector(".cc")); } catch (e) {} };
   /* ішкі беттер: «Есеп/Тест/Ойын» ауыстырғышы жасырылады; тақырып хабтан таңдалса — сол чип басылады; чиптер тасымалданады */
   ["calc", "steps", "train", "play"].forEach(function (k) {
     var f = PAGES[k]; if (!f) return;
