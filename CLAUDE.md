@@ -19,6 +19,7 @@
    V245: `split.py` басты беттің көшірмесін де (`src/home-snap.html`) және `m/cold.js`-ті жасайды; `?v=` — файл мазмұнының хэші (қолмен өзгертпе).
    app.js-ке жаңа ірі функция қосылса: `CHB_NOCOLD=1 python3 split.py && python3 tools/coldscan.py && python3 split.py`.
    Сабақ мәтіні өзгерсе: `python3 tools/learn.py` — `learn/` мәтіндік беттері мен `sitemap.xml` жаңарады.
+   V272: басты бетке керек емес модульдер `load`-тан кейін жүктеледі (`vendor/late.js`). Жаңа модуль басты бетте бірден керек болса, тегін `split.py` ішіндегі `KEEP` тізіміне қос.
 5. Тексер: `python3 tools/smoke.py` (Python Playwright: 390 және 1280 px, ашық/қараңғы тема, консоль қателері, көлденең шығу, офлайн). Жылдам: `--quick`; бір бет: `--only explore/haber`; тірі сайт: `--base https://bekamngo23.github.io/chembilim/`.
 6. `README.md` соңына нұсқа жазбасын (V2xx) қос, коммит жаса. Push — тек «жүкте» дегенде.
 

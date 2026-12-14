@@ -27,7 +27,8 @@ qc=Q(lite)
 import json
 LRN={d:' '.join(sorted(f[:-5] for f in os.listdir(D+'/learn/'+d) if f.endswith('.html'))) for d in sorted(os.listdir(D+'/learn')) if os.path.isdir(D+'/learn/'+d)}
 lp='<script>(function(){var L='+json.dumps(LRN,separators=(',',':'))+',c={};window.CHB_LPF=function(k){var a=k.split("/");if(a.length!==2||!L[a[0]]||(" "+L[a[0]]+" ").indexOf(" "+a[1]+" ")<0||!window.fetch)return null;return c[k]||(c[k]=fetch("learn/"+k+".html",{priority:"high"}).then(function(r){return r.ok?r.text():""}).catch(function(){return""}))};if(!(navigator.serviceWorker&&navigator.serviceWorker.controller))CHB_LPF(location.hash.slice(1));else window.CHB_LPF=null})()</script>'
-h=s.index('</head>');s=s[:h]+lp+'<script>'+pick+'</script><noscript><link rel="stylesheet" href="app.css'+qc+'"></noscript>'+s[h:]
+late_js='<script>'+re.sub(r'\s*\n\s*','',open(D+'/vendor/late.js',encoding='utf-8').read().split('*/',1)[1])+'</script>'
+h=s.index('</head>');s=s[:h]+lp+late_js+'<script>'+pick+'</script><noscript><link rel="stylesheet" href="app.css'+qc+'"></noscript>'+s[h:]
 a=s.index('<script>"use strict";var EPH=window.EPH');b=s.index('</script>',a)+len('</script>')
 js=s[a+len('<script>'):b-len('</script>')]
 s=s[:a]+'<!--APPJS-->'+s[b:]
@@ -106,9 +107,16 @@ if cold:
 # V245: m/*.js тегтерін app.js іске қосылған соң ғана жазамыз (document.write): әйтпесе браузер бәрін қатар жүктеп,
 # app.js кешігеді. Реті мен DOMContentLoaded тәртібі сол күйі; файлдардың бәрі preload арқылы қатар келеді.
 L=[x.strip('"')[2:] for x in mods]; js_=lambda x: '"'+x+'"'
-s=s.replace('<!--MODS-->','<script>(function(){var M=['+','.join(map(js_,L))+'],d=document;window.CHB_M=function(n){d.write(\'<script src="\'+M[n]+\'"><\\/script>\')};'
+# V272: басты бет (#home) ашылғанда қажет емес модульдер «load»-тан кейін, сол ретімен жүктеледі.
+# Басқа бетке тікелей кіргенде бәрі бұрынғыдай бірден жүктеледі. Жүктеліп жатқанда бет ауыстырылса,
+# <head>-тегі тыңдаушы маршрутты модульдер келгенше тоқтатып тұрады (CHB_LATE).
+KEEP='core1 core2 core3 core4 prac ui250 hin hubs refu shpu rfrx'.split()
+tags=[re.sub(r'^m/\d+-|\.js.*$','',x) for x in L]
+assert all(k in tags for k in KEEP), 'KEEP: модуль табылмады'
+late=[i for i,t in enumerate(tags) if t not in KEEP and not L[i].startswith('m/cold.js')]
+s=s.replace('<!--MODS-->','<script>(function(){var M=['+','.join(map(js_,L))+'],d=document,T=window.CHB_LATE,Z='+json.dumps(late,separators=(',',':'))+';window.CHB_M=function(n){if(T.on&&Z.indexOf(n)>=0)T.q.push(M[n]);else d.write(\'<script src="\'+M[n]+\'"><\\/script>\')};'
   +('var C=M.pop();addEventListener("load",function(){setTimeout(function(){var x=d.createElement("script");x.src=C;d.head.appendChild(x)},300)});' if cold else '')+
-  'd.write(M.map(function(u){return\'<link rel="preload" as="script" href="\'+u+\'">\'}).join(""));'
+  'd.write(M.filter(function(u,n){return!T.on||Z.indexOf(n)<0}).map(function(u){return\'<link rel="preload" as="script" href="\'+u+\'">\'}).join(""));'
   '})()</script>')
 # V245: басты беттің дайын көшірмесі (tools/prerender.py) — JS жүктелгенше көрінеді
 def page(snap):
