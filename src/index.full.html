@@ -17298,4 +17298,192 @@ var h=(location.hash||"").replace(/^#/,"").split("/")[0];if((h==="about"||h==="s
   document.head.appendChild(c);
   if (/^#gen\/l(1|2|3|5|6|13|17)(?!\d)/.test(location.hash) && window.chbRR) window.chbRR();
 })(0);
-/* SCN7-END */</script></body></html>
+/* SCN7-END */</script><script>/* CINE-BEGIN */
+/* chembilim · V268: «тірі кадр» — өзі қозғалатын үлкен көріністердің ортақ қозғалтқышы.
+   CHB_CINE.frames(host, [{id, h, ps:[[тақырып, мәтін]], eq, tip, aria, ctl, draw(c,S,dt), init(S,el)}])
+   Өлшем бірлігі: биіктігі кемінде 480, ені кемінде 400 (S.W, S.H); S.say(i) — i-мәтінді жарықтандыру. */
+(function () {
+  if (window.CHB_CINE) return;
+  var C = {}, SP = {}, ID = 0, NAMES = { ink: "--ink", ink2: "--ink2", line: "--line", pa: "--pa", sf: "--surface", st: "--cn-st", gl: "--cn-gl", hot: "--cn-hot", wt: "--cn-wt", met: "--cn-met" };
+  function cl(x, a, b) { return Math.max(a == null ? 0 : a, Math.min(b == null ? 1 : b, x)); }
+  function sm(x) { x = cl(x); return x * x * (3 - 2 * x); }
+  function seg(t, a, b) { return sm((t - a) / (b - a)); }
+  function mix(a, b, k) { return a + (b - a) * k; }
+  function calm() { return (window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches) || document.documentElement.classList.contains("look-calm"); }
+  var PAL = { O: ["#ff9d8c", "#d4432f", "#7e1c10"], H: ["#ffffff", "#dfe7ee", "#8799a8"], C: ["#8b949c", "#454e57", "#171c21"], N: ["#a9b8ff", "#4a62d8", "#1d2c80"], Cl: ["#c4f0b4", "#57b04a", "#1f5f1b"], Na: ["#d9c2ff", "#8f63d6", "#472590"], Fe: ["#ffd2a6", "#d27a3a", "#71380f"], Ca: ["#c8f5e6", "#45b892", "#125f48"], Ag: ["#ffffff", "#bcc6ce", "#66727c"], S: ["#fff3a8", "#e0bd2e", "#7d6406"], Pt: ["#f5f7f8", "#a9b3bb", "#59646d"], bl: ["#b5dcff", "#3f8fd6", "#134a7d"], A: ["#bfe6de", "#2f9385", "#0c4a41"] };
+  function sp(k) { if (SP[k]) return SP[k]; var v = document.createElement("canvas"); v.width = v.height = 128; var g = v.getContext("2d"), p = PAL[k], r = g.createRadialGradient(46, 40, 5, 64, 64, 63); r.addColorStop(0, p[0]); r.addColorStop(.5, p[1]); r.addColorStop(1, p[2]); g.fillStyle = r; g.beginPath(); g.arc(64, 64, 63, 0, 7); g.fill(); return SP[k] = v; }
+  function ball(c, k, x, y, r) { if (r > .2) c.drawImage(sp(k), x - r, y - r, 2 * r, 2 * r); }
+  function water(c, x, y, r, a) { for (var i = -1; i < 2; i += 2) { var b = a + Math.PI / 2 + i * .912; ball(c, "H", x + Math.cos(b) * r * 1.05, y + Math.sin(b) * r * 1.05, r * .66); } ball(c, "O", x, y, r); }
+  function two(c, k, x, y, r, a) { var d = r * .72, u = Math.cos(a || 0) * d, v = Math.sin(a || 0) * d; ball(c, k, x - u, y - v, r); ball(c, k, x + u, y + v, r); }
+  function co2(c, x, y, r, a) { var u = Math.cos(a || 0) * r * 1.35, v = Math.sin(a || 0) * r * 1.35; ball(c, "O", x - u, y - v, r); ball(c, "O", x + u, y + v, r); ball(c, "C", x, y, r * .95); }
+  function txt(c, t, x, y, s, f, al, w) { c.fillStyle = f || C.ink; c.font = (w || 600) + " " + s + "px " + C.font; c.textAlign = al || "center"; c.fillText(t, x, y); }
+  function tag(c, t, x, y, s, f) { c.font = "700 " + s + "px " + C.font; var w = c.measureText(t).width + s; c.fillStyle = C.sf; c.globalAlpha *= .92; rr(c, x - w / 2, y - s * 1.05, w, s * 1.55, 6); c.fill(); c.globalAlpha /= .92; txt(c, t, x, y, s, f, "center", 700); }
+  function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+  function flame(c, x, y, h, t) { [[1, "rgba(233,120,40,.85)"], [.62, "rgba(255,196,74,.95)"], [.3, "rgba(255,244,205,1)"]].forEach(function (q, i) { var s = h * q[0] * (1 + .07 * Math.sin(t * 9 + i * 2 + x)), w = s * .3, dx = s * .06 * Math.sin(t * 6 + i + x); c.fillStyle = q[1]; c.beginPath(); c.moveTo(x - w, y - w * .7); c.quadraticCurveTo(x - w * .9, y - s * .5, x + dx, y - s); c.quadraticCurveTo(x + w * .9, y - s * .5, x + w, y - w * .7); c.quadraticCurveTo(x, y + w * .7, x - w, y - w * .7); c.fill(); }); }
+  function arrow(c, x1, y1, x2, y2, f, w) { var a = Math.atan2(y2 - y1, x2 - x1), h = 10 + (w || 3) * 1.5; c.strokeStyle = c.fillStyle = f; c.lineWidth = w || 3; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2 - Math.cos(a) * h * .7, y2 - Math.sin(a) * h * .7); c.stroke(); c.beginPath(); c.moveTo(x2, y2); c.lineTo(x2 - Math.cos(a - .42) * h, y2 - Math.sin(a - .42) * h); c.lineTo(x2 - Math.cos(a + .42) * h, y2 - Math.sin(a + .42) * h); c.fill(); }
+  function cols() { var s = getComputedStyle(document.documentElement); for (var k in NAMES) C[k] = s.getPropertyValue(NAMES[k]).trim(); }
+  new MutationObserver(function () { cols(); LIVE.forEach(function (S) { S.re = 1; }); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-sty", "data-accent"] });
+  if (window.matchMedia) matchMedia("(prefers-color-scheme:dark)").addEventListener("change", function () { cols(); LIVE.forEach(function (S) { S.re = 1; }); });
+  var LIVE = [];
+  function stage(el, f, ps) {
+    var v = document.createElement("canvas"), c = v.getContext("2d"), b = document.createElement("button"), S = { play: !calm(), t: 0, see: false, re: 1, el: el, cfg: f };
+    if (calm()) S.t = f.still == null ? 8 : f.still;
+    v.setAttribute("role", "img"); v.setAttribute("aria-label", f.aria || f.h); b.type = "button"; b.className = "cn-pp"; el.appendChild(v); el.appendChild(b);
+    S.lab = function () { b.textContent = S.play ? "Тоқтату" : "Қосу"; }; S.lab(); b.onclick = function () { S.play = !S.play; S.lab(); S.re = 1; };
+    S.go = function () { S.play = true; S.lab(); S.re = 1; };
+    S.say = function (i) { if (S.i === i || !ps) return; S.i = i; ps.forEach(function (p, j) { p.classList.toggle("on", j === i); }); };
+    function size() { var d = Math.min(2, window.devicePixelRatio || 1), w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; v.width = w * d; v.height = h * d; S.k = Math.min(v.width / 400, v.height / 480); S.W = v.width / S.k; S.H = v.height / S.k; S.re = 1; if (f.size) f.size(S); }
+    new ResizeObserver(size).observe(el); size(); C.font = getComputedStyle(el).fontFamily || "sans-serif"; cols();
+    new IntersectionObserver(function (e) { S.see = e[e.length - 1].isIntersecting; }, { threshold: .12 }).observe(el);
+    if (f.init) f.init(S, el.parentNode);
+    LIVE.push(S); var last = 0, seen = 0;
+    (function loop(n) {
+      if (el.isConnected) seen = 1; else if (seen || n > 60000 + ID) { LIVE.splice(LIVE.indexOf(S), 1); return; }
+      requestAnimationFrame(loop); var dt = Math.min(.04, (n - last) / 1000 || 0); last = n; if (!S.see || document.hidden || !S.W) return;
+      if (S.play) S.t += dt; if (S.play || S.re) { S.re = 0; c.setTransform(S.k, 0, 0, S.k, 0, (v.height - 480 * S.k) / 2); c.clearRect(0, -S.H, S.W, S.H * 3); c.globalAlpha = 1; c.lineJoin = "round"; f.draw(c, S, S.play ? dt : 0); c.globalAlpha = 1; }
+    })(0);
+    return S;
+  }
+  function frames(host, L) {
+    return L.map(function (f, i) {
+      var s = document.createElement("section"); s.className = "cn-f" + (i % 2 ? " r" : ""); if (f.id) s.id = "cn-" + f.id;
+      s.innerHTML = '<div class="cn-st"></div><div class="cn-say"><h2>' + f.h + "</h2>" + (f.ps || []).map(function (p, j) { return '<p class="cn-p' + (j ? "" : " on") + '"><b>' + p[0] + "</b>" + p[1] + "</p>"; }).join("") + (f.ctl || "") + (f.eq ? '<div class="cn-eq">' + f.eq + "</div>" : "") + (f.tip ? '<p class="cn-tip">' + f.tip + "</p>" : "") + "</div>";
+      host.appendChild(s); return stage(s.firstChild, f, [].slice.call(s.querySelectorAll(".cn-p")));
+    });
+  }
+  var st = document.createElement("style");
+  st.textContent = ":root{--cn-st:#e8f0f3;--cn-gl:#8fa5b3;--cn-hot:#b4481c;--cn-wt:90,160,200;--cn-met:#a9b4bd}:root[data-theme=dark]{--cn-st:#1a252e;--cn-gl:#7d93a1;--cn-hot:#f2945f;--cn-wt:70,140,185;--cn-met:#6d7a85}@media(prefers-color-scheme:dark){:root:not([data-theme]){--cn-st:#1a252e;--cn-gl:#7d93a1;--cn-hot:#f2945f;--cn-wt:70,140,185;--cn-met:#6d7a85}}" +
+    ".cn-f{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:32px;align-items:center;margin:0 0 48px;scroll-margin-top:70px}.cn-f.r{grid-template-columns:minmax(0,1fr) minmax(0,1.75fr)}.cn-f.r .cn-st{order:2}.cn-st{position:relative;height:min(74vh,540px);background:var(--cn-st);border-radius:8px;overflow:hidden}.cn-st canvas{width:100%;height:100%;display:block}" +
+    ".cn-pp{position:absolute;right:10px;top:10px;min-width:44px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:600 15px var(--f-read,inherit);cursor:pointer}#main .cn-say h2{font:700 24px/1.25 var(--f-read,inherit);margin:0 0 10px;text-wrap:balance}#main .cn-p{margin:0;padding:9px 0;color:var(--ink2);opacity:.62;transition:opacity .3s;font-size:17px;line-height:1.5}#main .cn-p.on{opacity:1;color:var(--ink)}.cn-p b{display:block;font-size:18px}" +
+    ".cn-eq{margin:12px 0 0;padding:10px 0;border-top:1px solid var(--line);font-size:18px;font-weight:600;line-height:1.5;overflow-x:auto}#main .cn-tip{margin:6px 0 0;font-size:15px;color:var(--ink2)}.cn-ctl{margin:12px 0 0}.cn-ctl label{display:block;font-size:15px;color:var(--ink2);margin-top:8px}#main .cn-ctl input[type=range]{width:100%;height:44px!important;min-height:44px;-webkit-appearance:auto!important;appearance:auto!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;accent-color:var(--pa)!important}.cn-ctl button{min-height:48px;padding:0 16px;margin:0 8px 8px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:600 16px var(--f-read,inherit);cursor:pointer}.cn-ctl button.on{border-color:var(--pa);color:var(--pa)}" +
+    ".cn-pp:focus-visible,.cn-ctl :focus-visible{outline:2px solid var(--pa);outline-offset:2px}@media(max-width:1000px){.cn-f,.cn-f.r{grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:40px}.cn-f.r .cn-st{order:0}.cn-st{height:min(62vh,460px)}}@media(max-width:700px){.cn-st{height:min(56vh,430px);margin:0 -16px;border-radius:0}#main .cn-say h2{font-size:21px}#main .cn-p{padding:6px 0}}";
+  document.head.appendChild(st);
+  window.CHB_CINE = { C: C, cl: cl, sm: sm, seg: seg, mix: mix, calm: calm, ball: ball, water: water, two: two, co2: co2, txt: txt, tag: tag, rr: rr, flame: flame, arrow: arrow, stage: stage, frames: frames, live: LIVE };
+})();
+/* CINE-END */</script><script>/* WHY-BEGIN */
+/* chembilim · V268: «Тұрмыс химиясы» → «Неге?» — алты тірі көрініс (cine.js). Схемалар масштабсыз. */
+(function boot(n) {
+  if (window.CHB_WHY) return;
+  if (!window.CHB_CINE || typeof PAGES === "undefined" || !PAGES.everyday || !/flame|fw/.test(PAGES.everyday.toString())) { if ((n || 0) < 400) setTimeout(function () { boot((n || 0) + 1); }, 50); return; }
+  window.CHB_WHY = 1;
+  var K = CHB_CINE, C = K.C, seg = K.seg, mix = K.mix, cl = K.cl, sm = K.sm, txt = K.txt, tag = K.tag, ball = K.ball, TAU = Math.PI * 2;
+  function W(a) { return "rgba(" + C.wt + "," + a + ")"; }
+  function R(i, k) { var x = Math.sin(i * 127.1 + (k || 0) * 311.7) * 43758.5; return x - Math.floor(x); }
+  function bub(c, x, y, r) { c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = "rgba(255,255,255,.35)"; c.fill(); c.strokeStyle = "rgba(255,255,255,.9)"; c.lineWidth = 1.6; c.stroke(); }
+  function rgb(a, b, k) { return "rgb(" + a.map(function (v, i) { return Math.round(mix(v, b[i], k)); }).join(",") + ")"; }
+  function curve(c, p) { c.beginPath(); p.forEach(function (q, i) { if (!i) c.moveTo(q[0], q[1]); else if (q.length > 2) c.quadraticCurveTo(q[0], q[1], q[2], q[3]); else c.lineTo(q[0], q[1]); }); }
+  /* бас пен құйрық: (x,y) — бас ортасы, a — құйрық бағыты */
+  function soap(c, x, y, a, k, t) { k = k || 1; c.strokeStyle = "#d9822b"; c.lineWidth = 4.5 * k; c.lineCap = "round"; c.beginPath(); for (var i = 0; i < 8; i++) { var d = (8 + i * 5.4) * k, o = Math.sin(i * 1.9 + t * 3) * 3 * k, px = x + Math.cos(a) * d - Math.sin(a) * o, py = y + Math.sin(a) * d + Math.cos(a) * o; c[i ? "lineTo" : "moveTo"](px, py); } c.stroke(); c.lineCap = "butt"; ball(c, "bl", x, y, 9.5 * k); }
+
+  var L = [
+    { id: "soap", h: "Сабын майды қалай кетіреді?", aria: "Сабын молекулаларының құйрығы майға кіріп, май тамшысын матадан ажыратады",
+      ps: [["Екі шеті екі түрлі", "Сабын молекуласының басы суды, ал ұзын құйрығы майды «жақсы көреді»."], ["Құйрықтар майға кіреді", "Бастары су жақта қалады. Осылай май тамшысы жан-жағынан қоршалады."], ["Май матадан ажырайды", "Қоршалған тамшы (мицелла) суда жүзіп, шайған сумен бірге кетеді."]],
+      eq: "C₁₇H₃₅COONa — кәдімгі сабынның негізгі бөлігі", tip: "Бұл — химиялық реакция емес: май өзгермейді, тек суға оралып кетеді.",
+      draw: function (c, S) {
+        var t = S.t % 16, cx = S.W / 2, i, N = 24, b = seg(t, 3.2, 6.4), u = seg(t, 7.4, 9.6), out = seg(t, 11.4, 14.6), fy = 400, dx = cx + out * (S.W * .5 + 130), dy = mix(fy - 6, 214, u) + Math.sin(S.t * 1.4) * 5 * u, r = 56;
+        c.fillStyle = W(.2); c.fillRect(0, -S.H, S.W, S.H + fy);
+        c.fillStyle = C.gl; c.globalAlpha = .4; c.fillRect(0, fy, S.W, S.H); c.globalAlpha = 1; c.strokeStyle = C.sf; c.lineWidth = 7; for (i = 0; i < S.W / 26 + 1; i++) { c.beginPath(); c.moveTo(i * 26, fy + 10); c.quadraticCurveTo(i * 26 + 13, fy + (i % 2 ? 34 : 18), i * 26 + 26, fy + 10); c.moveTo(i * 26, fy + 38); c.quadraticCurveTo(i * 26 + 13, fy + (i % 2 ? 46 : 62), i * 26 + 26, fy + 38); c.stroke(); }
+        c.save(); if (u < .02) { c.beginPath(); c.rect(0, -S.H, S.W, S.H + fy + 8); c.clip(); }
+        var g = c.createRadialGradient(dx - 18, dy - 22, 6, dx, dy, r); g.addColorStop(0, "#ffe08a"); g.addColorStop(.7, "#dca52c"); g.addColorStop(1, "#a87312"); c.fillStyle = g; c.beginPath(); c.ellipse(dx, dy, mix(r * 1.35, r, u), mix(r * .9, r, u), 0, 0, TAU); c.fill(); c.restore();
+        for (i = 0; i < N; i++) { var a0 = Math.PI + (i + .5) / N * Math.PI, a1 = Math.PI * .5 + (i + .5) / N * TAU, a = mix(a0, a1, u), rx = mix(r * 1.35, r, u) + 12, ry = mix(r * .9, r, u) + 12, tx = dx + Math.cos(a) * rx, ty = dy + Math.sin(a) * ry, fx = R(i) * S.W, yy = 40 + R(i, 2) * 270 + Math.sin(S.t + i) * 12, kk = sm(cl(b * 1.7 - R(i, 5) * .7)); if (i % 3 === 0 && t < 3.4) yy = Math.max(yy, 190); var px = mix(fx, tx, kk), py = mix(yy, ty, kk), ad = R(i, 3) * TAU + S.t * .3, ta = Math.atan2(dy - py, dx - px); ad = ad + Math.atan2(Math.sin(ta - ad), Math.cos(ta - ad)) * kk; soap(c, px, py, ad, 1, S.t + i); }
+        var m = 1 - seg(t, 2.6, 3.4); if (m > .01) { c.globalAlpha = m; c.fillStyle = C.sf; K.rr(c, cx - 170, 64, 340, 112, 8); c.fill(); soap(c, cx - 90, 104, 0, 3.1, 0); txt(c, "суды сүйеді", cx - 92, 160, 16, C.ink, "center"); txt(c, "майды сүйеді", cx + 62, 160, 16, C.hot); c.globalAlpha = 1; }
+        if (t > 3.2 && t < 7) tag(c, "май", dx, dy - 12, 20); if (u > .9 && out < .05) tag(c, "мицелла", dx, dy + 8, 20); if (out > .8) tag(c, "мата таза", cx, fy - 30, 20, C.pa);
+        S.say(t < 3.2 ? 0 : t < 7.4 ? 1 : 2);
+      } },
+    { id: "dough", h: "Қамыр неге көтеріледі?", aria: "Ашытқы қантты ыдыратып, көмірқышқыл газының көпіршіктері қамырды көтереді",
+      ps: [["Ашытқы қантпен қоректенеді", "Ол — тірі саңырауқұлақ. Қантты этанол мен көмірқышқыл газына ыдыратады."], ["Газ қамалып қалады", "Қамырдың созылғыш торы көпіршіктерді жібермейді, қамыр қампиып өседі."], ["Пеште қатады", "Ыстықтан көпіршіктер ұлғаяды, этанол ұшып кетеді, қамыр қатып, нан болады."]],
+      eq: "C₆H₁₂O₆ → 2C₂H₅OH + 2CO₂↑", tip: "Сондықтан нанның ішінде тесік-тесік қуыстар қалады.",
+      draw: function (c, S) {
+        var t = S.t % 17, cx = S.W / 2, g = seg(t, 2.5, 9.5), ov = seg(t, 10.6, 13.6), i, by = 440, w = 150, top = mix(370, 262, g) - ov * 14;
+        if (ov > 0) { var q = c.createRadialGradient(cx, 480, 20, cx, 400, 330); q.addColorStop(0, "rgba(240,120,40," + .42 * ov + ")"); q.addColorStop(1, "rgba(240,120,40,0)"); c.fillStyle = q; c.fillRect(0, -S.H, S.W, S.H * 3); }
+        c.beginPath(); c.moveTo(cx - w + 22, by - 8); c.quadraticCurveTo(cx - w - 8, 390, cx - w + 4, mix(392, 350, g)); c.bezierCurveTo(cx - w + 10, top - 6, cx - 70, top, cx, top); c.bezierCurveTo(cx + 70, top, cx + w - 10, top - 6, cx + w - 4, mix(392, 350, g)); c.quadraticCurveTo(cx + w + 8, 390, cx + w - 22, by - 8); c.closePath(); var f = c.createLinearGradient(0, top, 0, by); f.addColorStop(0, rgb([250, 240, 215], [196, 120, 48], ov)); f.addColorStop(.35, rgb([244, 229, 196], [226, 168, 92], ov)); f.addColorStop(1, rgb([232, 212, 172], [214, 150, 76], ov)); c.fillStyle = f; c.fill();
+        c.save(); c.clip(); for (i = 0; i < 46; i++) { var gr = sm(cl(g * 1.5 - R(i) * .6)), x = cx + (R(i, 1) - .5) * 270, y = mix(by - 18 - R(i, 2) * 40, by - 22 - R(i, 2) * (by - top - 46), g), rr = (4 + R(i, 3) * 11) * gr * (1 + ov * .25); if (rr > 1) { c.beginPath(); c.ellipse(x, y, rr, rr * .86, 0, 0, TAU); c.fillStyle = rgb([255, 251, 238], [250, 226, 178], ov); c.fill(); c.strokeStyle = "rgba(150,110,50,.4)"; c.lineWidth = 1.5; c.stroke(); } } c.restore();
+        c.strokeStyle = C.gl; c.lineWidth = 6; curve(c, [[cx - w - 18, 372], [cx - w - 6, by + 6, cx - 84, by + 8], [cx + 84, by + 8], [cx + w + 6, by + 6, cx + w + 18, 372]]); c.stroke();
+        /* лупа */ var lx = cx, ly = 124, lr = 106, al = 1 - ov; if (al > .01) { c.globalAlpha = al; c.strokeStyle = C.gl; c.lineWidth = 2; c.beginPath(); c.moveTo(lx - 60, ly + 87); c.lineTo(cx - 12, top + 34); c.moveTo(lx + 60, ly + 87); c.lineTo(cx + 12, top + 34); c.stroke(); c.save(); c.beginPath(); c.arc(lx, ly, lr, 0, TAU); c.fillStyle = C.sf; c.fill(); c.clip();
+          c.fillStyle = "#d8c28c"; c.strokeStyle = "#9b7c35"; c.lineWidth = 3; c.beginPath(); c.ellipse(lx, ly, 44, 33, .2, 0, TAU); c.fill(); c.stroke(); c.beginPath(); c.arc(lx + 46, ly - 22, 15, 0, TAU); c.fill(); c.stroke(); c.fillStyle = "#a98a43"; c.beginPath(); c.arc(lx - 10, ly + 3, 11, 0, TAU); c.fill();
+          for (i = 0; i < 4; i++) { var e = (S.t * .3 + i / 4) % 1, hx = lx - 116 + e * 92, hy = ly - 46 + i * 30; c.globalAlpha = al * (1 - seg(e, .75, 1)); c.fillStyle = "#f5f0e4"; c.strokeStyle = C.hot; c.lineWidth = 3; c.beginPath(); for (var j = 0; j < 6; j++)c[j ? "lineTo" : "moveTo"](hx + Math.cos(j * TAU / 6) * 11, hy + Math.sin(j * TAU / 6) * 11); c.closePath(); c.fill(); c.stroke(); }
+          for (i = 0; i < 5; i++) { e = (S.t * .33 + i / 5) % 1; c.globalAlpha = al * seg(e, 0, .2); K.co2(c, lx + 42 + e * 76, ly + 40 - i * 20 + Math.sin(S.t * 2 + i) * 5, 7.5, i + S.t * .6); } c.restore(); c.globalAlpha = al; c.strokeStyle = C.gl; c.lineWidth = 6; c.beginPath(); c.arc(lx, ly, lr, 0, TAU); c.stroke(); tag(c, "қант", lx - 112, ly - 74, 18); tag(c, "CO₂", lx + 112, ly + 84, 18, C.hot); txt(c, "ашытқы", lx, ly + 62, 17); c.globalAlpha = 1; }
+        S.say(t < 4 ? 0 : t < 10.4 ? 1 : 2);
+      } },
+    { id: "rust", h: "Темір неге тоттанады?", aria: "Су тамшысының астында темір еріп, электрондар жиекке жүреді, жиекте тот түзіледі",
+      ps: [["Тамшының ортасында темір ериді", "Темір атомы екі электронын тастап, ионға айналады: Fe → Fe²⁺ + 2e⁻."], ["Электрондар металл бойымен жүреді", "Олар оттек көп жерге, тамшының жиегіне қарай ағады."], ["Жиекте оттек электронды алады", "O₂ + 2H₂O + 4e⁻ → 4OH⁻. Бұл — тамшының ішіндегі кішкентай гальвани элементі."], ["Тот түзіледі", "Fe²⁺ мен OH⁻ кездесіп, оттекпен әрі қарай тотығады. Тот кеуек, темірді қорғамайды."]],
+      eq: "4Fe + 3O₂ + 2nH₂O → 2(Fe₂O₃·nH₂O)", tip: "Бояу, май немесе мырыш қабаты оттек пен суды темірге жеткізбейді.",
+      draw: function (c, S) {
+        var t = S.t % 18, cx = S.W / 2, fy = 330, w = Math.min(S.W * .42, 250), h = 170, i, e, st = t < 4 ? 0 : t < 8 ? 1 : t < 12 ? 2 : 3, rs = seg(t, 9, 16);
+        var g = c.createLinearGradient(0, fy, 0, 480); g.addColorStop(0, "#c3ccd3"); g.addColorStop(1, "#7f8b95"); c.fillStyle = g; c.fillRect(0, fy, S.W, S.H);
+        c.beginPath(); c.moveTo(cx - w, fy); c.bezierCurveTo(cx - w * .95, fy - h * .75, cx - w * .5, fy - h, cx, fy - h); c.bezierCurveTo(cx + w * .5, fy - h, cx + w * .95, fy - h * .75, cx + w, fy); c.closePath(); c.fillStyle = W(.34); c.fill(); c.strokeStyle = W(.9); c.lineWidth = 3; c.stroke();
+        c.fillStyle = C.st; c.beginPath(); c.ellipse(cx, fy, 64, 10 + 16 * cl(S.t / 12), 0, 0, Math.PI); c.fill();
+        for (i = 0; i < 64; i++) { var o = sm(cl(rs * 2 - R(i) * 1.1)), s = i % 2 ? 1 : -1; if (o > 0) { c.fillStyle = i % 3 ? "#a5481a" : "#d9813f"; c.beginPath(); c.arc(cx + s * (w - 8 - R(i, 1) * 74), fy - 3 - R(i, 2) * 26 * (1 - R(i, 1) * .6), (4 + R(i, 3) * 8) * o, 0, TAU); c.fill(); } }
+        if (st >= 0) for (i = 0; i < 4; i++) { e = (S.t * .2 + i / 4) % 1; var sd = i % 2 ? 1 : -1; c.globalAlpha = Math.min(1, e * 6, (1 - e) * 5); var fx = cx + sd * (14 + e * (w - 80)), yy = fy - 14 - Math.sin(e * Math.PI) * 88; ball(c, "Fe", fx, yy, 16); txt(c, "Fe²⁺", fx, yy + 5, 12.5, "#2a1406", "center", 700); } c.globalAlpha = 1;
+        if (st >= 1) for (i = 0; i < 8; i++) { e = (S.t * .32 + i / 8) % 1; sd = i % 2 ? 1 : -1; c.globalAlpha = Math.min(1, e * 6, (1 - e) * 6); fx = cx + sd * (30 + e * (w - 52)); yy = fy + 40 + Math.sin(e * Math.PI) * 26; c.fillStyle = "#1b5fa8"; c.beginPath(); c.arc(fx, yy, 12, 0, TAU); c.fill(); txt(c, "e⁻", fx, yy + 5, 14, "#fff", "center", 700); } c.globalAlpha = 1;
+        if (st >= 2) for (i = 0; i < 4; i++) { e = (S.t * .28 + i / 4) % 1; sd = i % 2 ? 1 : -1; c.globalAlpha = Math.min(1, e * 5, (1 - e) * 5); K.two(c, "O", cx + sd * mix(w + 6, w - 34, e) * (S.W < 480 ? .97 : 1), mix(fy - 190, fy - 34, e), 11, .5); } c.globalAlpha = 1;
+        txt(c, "су тамшысы", cx, fy - h - 16, 18, C.ink2); txt(c, "темір", cx, 458, 20, "#26313a"); if (st >= 2) { tag(c, "O₂", cx - w + 14, fy - 200, 18, C.hot); tag(c, "O₂", cx + w - 14, fy - 200, 18, C.hot); } if (st === 3) tag(c, "тот", cx + w - 44, fy - 48, 19, C.hot);
+        S.say(st);
+      } },
+    { id: "scale", h: "Шәйнекте қақ қайдан шығады?", still: 6, aria: "Кермек суды қайнатқанда шәйнек түбіне кальций карбонаты шөгеді, сірке оны ерітеді",
+      ps: [["Қыздырамыз", "Кермек суда көзге көрінбейтін кальций мен гидрокарбонат иондары бар."], ["Қақ тұрады", "Қайнағанда гидрокарбонат ыдырайды. Ерімейтін CaCO₃ түбіне шөгеді, CO₂ ұшып кетеді."], ["Сірке құямыз", "Қышқыл карбонатпен әрекеттеседі: қақ көпіршіп ериді, шәйнек тазарады."]],
+      ctl: '<div class="cn-ctl"><button type="button" data-w="0">Қайта қайнату</button><button type="button" data-w="1">Сірке құю</button></div>',
+      eq: "Ca(HCO₃)₂ → CaCO₃↓ + CO₂↑ + H₂O<br>CaCO₃ + 2CH₃COOH → (CH₃COO)₂Ca + CO₂↑ + H₂O", tip: "Тазалаған соң шәйнекті сумен жақсылап шайып, суын төгіңіз.",
+      init: function (S, sec) { sec.querySelectorAll("[data-w]").forEach(function (b) { b.onclick = function () { S.t = b.dataset.w === "1" ? 10.2 : 0; S.go(); }; }); },
+      draw: function (c, S) {
+        var t = S.t % 18, cx = S.W / 2, i, e, w = 138, y0 = 132, y1 = 392, boil = seg(t, 1.5, 4) * (1 - seg(t, 9.6, 10.4)), grow = seg(t, 3, 9.2), ac = seg(t, 10.6, 16.2), q = grow * (1 - ac), pour = t > 10 && t < 12.6;
+        curve(c, [[cx - w + 14, y0], [cx - w - 18, y1 - 20, cx - w + 22, y1], [cx + w - 22, y1], [cx + w + 18, y1 - 20, cx + w - 14, y0]]); c.closePath(); c.save(); c.clip(); c.fillStyle = W(.32); c.fillRect(0, y0 + 44, S.W, 400); c.fillStyle = "rgba(225,190,90," + .16 * ac + ")"; c.fillRect(0, y0 + 44, S.W, 400);
+        for (i = 0; i < 60; i++) { var h = q * (14 + R(i) * 15); if (h > .5) { c.fillStyle = i % 2 ? "#f4f1e8" : "#dcd6c6"; c.beginPath(); c.ellipse(cx - w + i * (2 * w) / 59, y1 - h * .35, 11, h, 0, 0, TAU); c.fill(); } }
+        for (i = 0; i < 26; i++) { e = (S.t * (.35 + R(i) * .3) + R(i, 1)) % 1; var a = i < 13 ? boil : Math.sin(Math.PI * cl((t - 10.8) / 5.6)); if (a > .05) { c.globalAlpha = a; bub(c, cx + (R(i, 2) - .5) * 2 * (w - 20) + Math.sin(S.t * 4 + i) * 4, mix(y1 - 14, y0 + 50, e), (4 + R(i, 3) * 7) * (.6 + e * .6)); } } c.globalAlpha = 1;
+        for (i = 0; i < 8; i++) { var dn = sm(cl(grow * 1.6 - R(i, 4) * .6)), x = cx + (R(i, 5) - .5) * 190 + Math.sin(S.t * .9 + i) * 14, y = mix(y0 + 80 + R(i, 6) * 110 + Math.cos(S.t * .8 + i) * 10, y1 - 10, dn); c.globalAlpha = Math.max(1 - seg(dn, .85, 1), ac > .5 ? (ac - .5) * 2 : 0); if (ac > .5) y = y0 + 80 + R(i, 6) * 130; ball(c, "Ca", x, y, 15); txt(c, "Ca²⁺", x, y + 4.5, 12, "#06281d", "center", 700); } c.globalAlpha = 1; c.restore();
+        c.strokeStyle = C.gl; c.lineWidth = 8; curve(c, [[cx - w + 14, y0], [cx - w - 18, y1 - 20, cx - w + 22, y1 + 3], [cx + w - 22, y1 + 3], [cx + w + 18, y1 - 20, cx + w - 14, y0]]); c.stroke(); c.beginPath(); c.moveTo(cx + w - 6, 210); c.quadraticCurveTo(cx + w + 34, 200, cx + w + 42, 150); c.moveTo(cx - w - 2, 180); c.bezierCurveTo(cx - w - 56, 180, cx - w - 56, 320, cx - w - 8, 320); c.stroke();
+        if (boil > .05) { c.globalAlpha = boil; for (i = -2; i < 3; i++) K.flame(c, cx + i * 44, 448, 38, S.t); for (i = 0; i < 3; i++) { e = (S.t * .35 + i / 3) % 1; c.globalAlpha = boil * Math.sin(e * Math.PI) * .7; c.strokeStyle = C.gl; c.lineWidth = 5; c.lineCap = "round"; c.beginPath(); c.moveTo(cx - 50 + i * 50, y0 - 6 - e * 50); c.quadraticCurveTo(cx - 34 + i * 50, y0 - 24 - e * 50, cx - 50 + i * 50, y0 - 40 - e * 50); c.stroke(); c.lineCap = "butt"; } c.globalAlpha = 1; }
+        if (pour) { c.globalAlpha = Math.min(1, (t - 10) * 3, (12.6 - t) * 3); c.save(); c.translate(cx - 60, 52); c.rotate(.95); c.fillStyle = "#c9a13a"; K.rr(c, -56, -19, 74, 38, 8); c.fill(); c.fillRect(16, -9, 26, 18); c.fillStyle = "#8a5a1c"; c.fillRect(38, -10, 8, 20); c.restore(); c.strokeStyle = "rgba(225,180,70,.85)"; c.lineWidth = 7; c.beginPath(); c.moveTo(cx - 34, 92); c.quadraticCurveTo(cx - 24, 120, cx - 24, y0 + 48); c.stroke(); c.globalAlpha = 1; }
+        if (q > .6) tag(c, "қақ: CaCO₃", cx, y1 - 42, 18, C.hot); if (ac > .95) tag(c, "таза", cx, y1 - 30, 19, C.pa); if (t < 2.4) txt(c, "кермек су", cx, y0 - 26, 18, C.ink2);
+        S.say(t < 3.6 ? 0 : t < 10 ? 1 : 2);
+      } },
+    { id: "apple", h: "Кесілген алма неге қараяды?", still: 11, aria: "Екі жарты алма: біреуі ауада қараяды, лимон шырыны тамызылғаны ашық қалады",
+      ps: [["Кестік", "Пышақ жасушаларды жарады. Ішіндегі фенолдар ферментпен және ауадағы оттекпен кездеседі."], ["Сол жағы қарайды", "Фермент фенолдардың тотығуын жылдамдатады, қоңыр пигмент түзіледі."], ["Оң жағы ашық күйінде", "Лимонның қышқылы ферментті баяулатады, ал C витамині оттекпен бірінші өзі әрекеттеседі."]],
+      eq: "фенолдар + O₂ → хинондар → қоңыр пигмент", tip: "Фермент — полифенолоксидаза. Қараған алманы жеуге болады, бірақ дәмі өзгереді.",
+      draw: function (c, S) {
+        var t = S.t % 16, b = seg(t, 4, 13), d = Math.min(S.W * .25, 175), r = Math.min(88, d - 6), y = 262, cut = seg(t, .3, 1.3), drop = t > 1.6 && t < 4;
+        [-1, 1].forEach(function (s) {
+          var x = S.W / 2 + s * d, k = s < 0 ? b : b * .07, sh = function (q) { c.beginPath(); c.moveTo(x, y - r * .74 * q); c.bezierCurveTo(x + r * .35 * q, y - r * 1.12 * q, x + r * 1.12 * q, y - r * .8 * q, x + r * q, y); c.bezierCurveTo(x + r * .92 * q, y + r * .78 * q, x + r * .4 * q, y + r * 1.08 * q, x, y + r * .88 * q); c.bezierCurveTo(x - r * .4 * q, y + r * 1.08 * q, x - r * .92 * q, y + r * .78 * q, x - r * q, y); c.bezierCurveTo(x - r * 1.12 * q, y - r * .8 * q, x - r * .35 * q, y - r * 1.12 * q, x, y - r * .74 * q); };
+          sh(1); c.fillStyle = "#b8322b"; c.fill(); sh(.92); var g = c.createRadialGradient(x, y, 8, x, y, r); g.addColorStop(0, rgb([255, 249, 224], [166, 110, 54], k)); g.addColorStop(.75, rgb([252, 240, 200], [190, 136, 74], k)); g.addColorStop(1, rgb([240, 232, 178], [150, 96, 44], k)); c.fillStyle = g; c.globalAlpha = cut; c.fill(); c.globalAlpha = 1;
+          if (cut > .4) { c.save(); sh(.9); c.clip(); for (var i = 0; i < 40; i++) { var o = sm(cl(k * 1.8 - R(i, s + 2))); if (o > 0) { c.globalAlpha = o * .35; c.fillStyle = "#7a4a1e"; c.beginPath(); c.arc(x + (R(i, 7) - .5) * r * 1.8, y + (R(i, 8) - .5) * r * 1.8, 5 + R(i, 9) * 12, 0, TAU); c.fill(); } } c.globalAlpha = 1; c.restore(); c.strokeStyle = "rgba(150,120,60,.55)"; c.lineWidth = 3; c.beginPath(); c.ellipse(x, y + 4, r * .24, r * .36, 0, 0, TAU); c.stroke(); c.fillStyle = "#5a3214"; [-1, 1].forEach(function (z) { c.beginPath(); c.ellipse(x + z * r * .1, y + 4, 5, 11, z * .25, 0, TAU); c.fill(); }); }
+          c.strokeStyle = "#6b4420"; c.lineWidth = 6; c.beginPath(); c.moveTo(x, y - r * .72); c.quadraticCurveTo(x + 4, y - r * 1.05, x + 14, y - r * 1.22); c.stroke();
+          for (i = 0; i < 4; i++) { var e = (S.t * .25 + i / 4 + (s > 0 ? .12 : 0)) % 1; c.globalAlpha = Math.min(1, e * 5, (1 - e) * 5) * (t > 3.4 ? 1 : 0); K.two(c, "O", x + (i - 1.5) * r * .42, mix(y - r - 74, s < 0 ? y - r * .5 : y - r * .84, e), 8.5, i); } c.globalAlpha = 1;
+          txt(c, s < 0 ? "ештеңе жақпадық" : "лимон тамыздық", x, y + r + 50, S.W < 460 ? 16 : 19, C.ink);
+        });
+        var lx = S.W / 2 + d; if (drop) { c.globalAlpha = Math.min(1, (t - 1.6) * 4, (4 - t) * 4); c.fillStyle = "#f2d23c"; c.strokeStyle = "#c9a51a"; c.lineWidth = 3; c.beginPath(); c.ellipse(lx, 96, 42, 30, .3, 0, TAU); c.fill(); c.stroke(); for (var j = 0; j < 4; j++) { e = (S.t * .9 + j / 4) % 1; c.fillStyle = "rgba(240,205,60,.95)"; c.beginPath(); c.arc(lx - 12 + j * 8, mix(124, y - r * .5, e * e), 6, 0, TAU); c.fill(); } c.globalAlpha = 1; }
+        if (cut < 1) { c.strokeStyle = C.gl; c.lineWidth = 6; c.beginPath(); c.moveTo(0, y - 10); c.lineTo(S.W * cut, y - 10); c.stroke(); }
+        txt(c, "ауадағы O₂", 16, 40, 18, C.hot, "left"); S.say(t < 4 ? 0 : t < 9 ? 1 : 2);
+      } },
+    { id: "ice", h: "Тұз мұзды суықта қалай ерітеді?", still: 9, aria: "Бірдей температурада тұз себілген мұз ериді, тұзсыз мұз қатты күйінде қалады",
+      ps: [["Өте суық", "−21 °C-тан төменде тұз да көмектеспейді: екі мұз да қатты."], ["Тұзды мұз еріп жатыр", "Na⁺ мен Cl⁻ иондары су молекулаларының қайтадан мұз торына жиналуына кедергі жасайды. Қату температурасы төмендейді."], ["0 °C-тан жоғары", "Енді тұзсыз мұз да ериді."]],
+      ctl: '<div class="cn-ctl"><label>Ауа температурасын өзіңіз өзгертіңіз<input type="range" min="-25" max="5" step="0.5" value="-25" aria-label="Ауа температурасы"></label></div>',
+      tip: "Мұз бен ас тұзының қоспасы шамамен −21 °C-қа дейін сұйық бола алады. Одан да суықта жолға басқа тұздар себіледі.",
+      init: function (S, sec) { var r = S.rg = sec.querySelector("input"); r.oninput = function () { S.hand = 1; S.T = +r.value; S.go(); }; },
+      draw: function (c, S) {
+        var u = (S.t % 20) / 20, T = S.hand ? S.T : -25 + 30 * (u < .8 ? u / .8 : 1 - (u - .8) / .2), d = Math.min(S.W * .25, 170), y1 = 384, bw = Math.min(150, d * 1.72); if (!S.hand && S.rg) S.rg.value = T;
+        S.m = S.m || [0, 0]; var go = [T > 0 ? 1 : 0, T > -21 ? cl(.25 + (T + 21) / 14) : 0]; for (var j = 0; j < 2; j++)S.m[j] = S.re || K.calm() ? go[j] : S.m[j] + (go[j] - S.m[j]) * .02;
+        txt(c, (T < 0 ? "−" : "") + Math.abs(Math.round(T)) + " °C", 20, 46, 32, C.ink, "left", 700);
+        [-1, 1].forEach(function (s, q) {
+          var x = S.W / 2 + s * d, m = S.m[q], h = 150 * (1 - m * .94), i; c.fillStyle = W(.4); var lv = m * 62; c.fillRect(x - bw / 2 - 6, y1 - lv, bw + 12, lv);
+          if (h > 12) { var g = c.createLinearGradient(x - bw / 2, y1 - h, x + bw / 2, y1); g.addColorStop(0, "#f7fcff"); g.addColorStop(.5, "#c3e1f1"); g.addColorStop(1, "#93c1da"); c.fillStyle = g; K.rr(c, x - bw / 2 + 12 + m * 16, y1 - h - 3, bw - 24 - m * 32, h, 12); c.fill(); c.strokeStyle = "rgba(255,255,255,.9)"; c.lineWidth = 3; c.beginPath(); c.moveTo(x - bw * .22, y1 - h * .8); c.lineTo(x - bw * .05, y1 - h * .45); c.moveTo(x + bw * .18, y1 - h * .7); c.lineTo(x + bw * .06, y1 - h * .25); c.stroke(); }
+          if (s > 0) for (i = 0; i < 12; i++) { var k = i % 2 ? "Na" : "Cl", fx = x + (R(i) - .5) * (bw - 36), top = y1 - h - 10, fy = m > .25 ? y1 - 10 - R(i, 2) * Math.max(6, lv - 18) : top - R(i, 2) * 6; S.p = S.p || []; S.p[i] = S.p[i] == null ? fy : S.p[i] + (fy - S.p[i]) * .05; ball(c, k, fx + (m > .25 ? Math.sin(S.t * 1.3 + i) * 7 : 0), S.p[i], k === "Na" ? 8 : 11); }
+          c.strokeStyle = C.gl; c.lineWidth = 6; c.beginPath(); c.moveTo(x - bw / 2 - 10, y1 - 88); c.lineTo(x - bw / 2 - 10, y1 + 3); c.lineTo(x + bw / 2 + 10, y1 + 3); c.lineTo(x + bw / 2 + 10, y1 - 88); c.stroke(); txt(c, s < 0 ? "тұзсыз" : "тұз септік", x, y1 + 38, 20); txt(c, m < .06 ? "қатты" : go[q] < m - .04 ? "қайта қатып жатыр" : m > .9 ? "еріді" : "еріп жатыр", x, y1 + 66, 18, m < .06 ? C.ink2 : C.hot);
+        });
+        S.say(T < -21 ? 0 : T <= 0 ? 1 : 2);
+      } }];
+
+  var old = PAGES.everyday;
+  PAGES.everyday = function (m, a) {
+    var id = /^why(-|$)/.test(a || "") ? (a || "").slice(4) : "", first = !a || /^why/.test(a);
+    old.call(this, m, /^why/.test(a || "") ? "" : a);
+    var tb = m.querySelector(".ev-tabs"); if (!tb || tb.querySelector('[data-ev="why"]')) return;
+    tb.insertAdjacentHTML("afterbegin", '<button type="button" role="tab" data-ev="why" aria-selected="false">Неге?</button>');
+    var h = document.createElement("div"); h.setAttribute("data-evp", "why"); h.hidden = true; h.className = "why"; tb.parentNode.insertBefore(h, tb.nextSibling); var made = 0;
+    function show() { m.querySelectorAll("[data-evp]").forEach(function (e) { e.hidden = e !== h; }); m.querySelectorAll("[data-ev]").forEach(function (b) { var t = b.getAttribute("data-ev") === "why"; b.classList.toggle("on", t); b.setAttribute("aria-selected", t); }); if (!made) { made = 1; h.innerHTML = '<div class="why-n" role="navigation" aria-label="Сұрақтар">' + L.map(function (f) { return '<button type="button" data-go="' + f.id + '">' + f.h + "</button>"; }).join("") + "</div>"; K.frames(h, L); h.querySelector(".why-n").onclick = function (e) { var b = e.target.closest("[data-go]"); if (b) document.getElementById("cn-" + b.dataset.go).scrollIntoView({ block: "start", behavior: K.calm() ? "auto" : "smooth" }); }; } }
+    tb.querySelector('[data-ev="why"]').addEventListener("click", function (e) { e.stopPropagation(); show(); });
+    if (first) { show(); if (id) setTimeout(function () { var f = document.getElementById("cn-" + id); if (f) f.scrollIntoView({ block: "start" }); }, 60); }
+  };
+  var s = document.createElement("style"); s.textContent = ".why[hidden]{display:none!important}.why-n{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}.why-n button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:600 15px var(--f-read,inherit);cursor:pointer}@media(max-width:700px){.why-n{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px 16px;padding:0 16px;scrollbar-width:none}.why-n button{flex:none}}"; document.head.appendChild(s);
+  window.CHB_WHYL = L; if (/^#everyday/.test(location.hash) && window.chbRR) window.chbRR();
+})(0);
+/* WHY-END */</script></body></html>
