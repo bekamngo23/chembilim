@@ -11,6 +11,7 @@
   function ci(x, y, r, c) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" class="' + c + '"/>'; }
   function G(a, s) { return "<g " + a + ">" + s + "</g>"; }
   function rep(n, f) { for (var s = "", i = 0; i < n; i++) s += f(i); return s; }
+  function sb(s) { return s.replace(/_(max|M|i)/g, "<sub>$1</sub>"); }
   var AR = ' marker-end="url(#@a)"';
 
   /* ---- глюкоза: Хеуорс сақинасы. an: "a" | "b" | "" (C1 орынбасарын бөлек саламыз) ---- */
@@ -143,7 +144,7 @@
 
   VIZ.scn = function (el, id) {
     var S = SC[id]; if (!S) return; var u = "sc" + (++uid), st = 0, mov = [], on = true, vis = false, raf = 0, hasMv = S.s.some(function (q) { return q.mv; });
-    el.innerHTML = '<figure class="scn"><figcaption class="scn-h">' + S.t + '</figcaption><div class="scn-w"><svg role="img" aria-label="' + S.t + '"></svg>' + (hasMv && !still.matches ? '<button type="button" class="scn-p">Тоқтату</button>' : "") + "</div>" + (S.key ? '<p class="scn-k"><i class="e"></i>электрон<i class="p"></i>протон H⁺</p>' : "") + '<div class="scn-b" role="group" aria-label="Қадамдар">' + S.s.map(function (q, i) { return '<button type="button" data-i="' + i + '"><b>' + (i + 1) + "</b>" + q.n + "</button>"; }).join("") + '</div><p class="scn-x" aria-live="polite"></p></figure>';
+    el.innerHTML = '<figure class="scn"><figcaption class="scn-h">' + S.t + '</figcaption><div class="scn-w"><svg role="img" aria-label="' + S.t + '"></svg>' + (hasMv && !still.matches ? '<button type="button" class="scn-p">Тоқтату</button>' : "") + "</div>" + (S.key ? '<p class="scn-k"><i class="e"></i>электрон<i class="p"></i>протон H⁺</p>' : "") + '<div class="scn-b" role="group" aria-label="Қадамдар">' + S.s.map(function (q, i) { return '<button type="button" data-i="' + i + '"><b>' + (i + 1) + "</b><span>" + sb(q.n) + "</span></button>"; }).join("") + '</div><p class="scn-x" aria-live="polite"></p></figure>';
     var svg = el.querySelector("svg"), x = el.querySelector(".scn-x"), pb = el.querySelector(".scn-p"), ly, cam = null;
     function has(e, k) { return e.getAttribute(k).split(",").indexOf(String(st)) >= 0; }
     function build() { svg.innerHTML = '<defs><marker id="' + u + '" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" class="l" style="stroke:context-stroke;stroke-width:1.6"/></marker></defs>' + S.d(small.matches).replace(/#@a/g, "#" + u) + '<g class="mv"></g>'; ly = svg.querySelector(".mv"); cam = null; }
@@ -151,7 +152,7 @@
     function target() { if (!small.matches) return [0, 0, S.w, S.h]; var c = S.cams ? S.cams[S.s[st].cam] : [170, 340]; return [c[0], 0, c[1], S.h]; }
     function go(i, first) {
       st = i; [].forEach.call(el.querySelectorAll(".scn-b button"), function (b, k) { b.setAttribute("aria-pressed", String(k === i)); });
-      x.textContent = S.s[i].x;
+      x.innerHTML = sb(S.s[i].x);
       [].forEach.call(svg.querySelectorAll("[data-f]"), function (e) { e.classList.toggle("dim", !has(e, "data-f")); });
       [].forEach.call(svg.querySelectorAll("[data-v]"), function (e) { e.classList.toggle("hid", !has(e, "data-v")); });
       [].forEach.call(svg.querySelectorAll("[data-m]"), function (e) { var q = (e.getAttribute("data-m").split(";")[i] || "0,0").split(","); e.style.transform = "translate(" + q[0] + "px," + q[1] + "px) rotate(" + (q[2] || 0) + "deg) scale(" + (q[3] || 1) + ")"; });
@@ -198,7 +199,7 @@
     ".scn .l{fill:none;stroke:var(--sk);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.scn .l.b1{stroke-width:1}.scn .l.b2{stroke-width:3}.scn .l.b3{stroke-width:4}.scn .l.b4{stroke-width:4}.scn .l.hot{stroke:var(--sh);stroke-width:2.6}.scn .l.mut{stroke:var(--ink2)}.scn .l.hot.b3{stroke-width:3.4}.scn .l.tail{stroke:var(--st);stroke-width:2}.scn .l.tail.b1{stroke-width:1}.scn .l.tail.b4{stroke-width:4}.scn .l.sun{stroke:#dd9a1c;stroke-width:2.4}.scn .l.iod{stroke:#4a5bb5;stroke-width:5;stroke-dasharray:2 11}.scn .l.hb{stroke:var(--se);stroke-dasharray:3 5}.scn .l.cyc{stroke:var(--sg);stroke-width:3}.scn .ring{fill:var(--s2)}.scn .hx{fill:var(--s2);stroke:var(--sk);stroke-width:1.1}.scn .hx.e{fill:var(--sg)}.scn .hotf{fill:var(--sh)}.scn .cb{fill:var(--sk)}.scn .lip{fill:var(--sc)}.scn .wat{fill:var(--sw)}.scn .oil{fill:var(--s3)}" +
     ".scn .f1{fill:var(--s1)}.scn .f2{fill:var(--s2)}.scn .f3{fill:var(--s3)}.scn .f4{fill:var(--s4)}.scn .f5{fill:var(--s5);stroke:var(--sh);stroke-width:1.2}.scn .l.way{stroke-width:1;stroke-dasharray:3 5;opacity:.7}.scn .l.way.e{stroke:var(--se)}.scn .l.way.p{stroke:var(--sh)}.scn .m.e{fill:var(--se)}.scn .m.p{fill:var(--sh)}.scn .m.c{fill:var(--sk)}.scn rect.m.n{fill:var(--s2);stroke:var(--se)}.scn rect.m.p{fill:var(--s5);stroke:var(--sh)}.scn [data-f],.scn [data-v]{transition:opacity .35s}.scn [data-m]{transition:transform .8s cubic-bezier(.3,.7,.2,1)}.scn .dim{opacity:.28}.scn .hid{opacity:0;visibility:hidden}" +
     '#main [id^="n23-s"],#main #lx-vz,#main #lx-qz{scroll-margin-top:130px}' +
-    "@media(max-width:640px){.scn-b{grid-template-columns:1fr 1fr;padding:12px 12px 0}.scn-h{padding:12px 14px 10px}.scn .scn-x{padding:12px 14px 16px}.scn .scn-k{padding:10px 14px 0}}@media(prefers-reduced-motion:reduce){.scn *{transition:none!important}}@media print{.scn-b,.scn-p{display:none}}";
+    "@media(max-width:640px){.scn-b{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px 12px 0}.scn-h{padding:12px 14px 10px}.scn .scn-x{padding:12px 14px 16px}.scn .scn-k{padding:10px 14px 0}}@media(max-width:380px){.scn-b{gap:6px;padding-inline:8px}.scn-b button{font-size:13px;padding:6px;gap:5px}.scn-b button span{min-width:0;overflow-wrap:anywhere}}@media(prefers-reduced-motion:reduce){.scn *{transition:none!important}}@media print{.scn-b,.scn-p{display:none}}";
   document.head.appendChild(c);
   if (/^#bio\/b_(carb|lip|photo)/.test(location.hash) && window.chbRR) window.chbRR();
 })(0);
