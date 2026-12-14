@@ -170,8 +170,7 @@
     } };
 
   /* ---- сабақтарға қосу ---- */
-  var put = K.put, V = K.V, EX = K.EX, Q = K.Q;
-  function rm(id, v) { CRS.bio.L.forEach(function (l) { if (l.id === id) l.body = l.body.filter(function (b) { return !(b.t === "viz" && b.id === v); }); }); }
+  var put = K.put, rm = K.rm, V = K.V, EX = K.EX, Q = K.Q;
   rm("b1", "fig93"); rm("b2", "fig94"); rm("b3", "fig95"); rm("b4", "fig96");
   put("b1", "Үш негізгі қоректік зат", [V("kcal")]);
   put("b1", "Ас қорыту — химиялық процесс", [V("digest")]);
