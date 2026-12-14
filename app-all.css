@@ -960,7 +960,7 @@ small,.small,.hint,.note,.sub,.cap,figcaption,.pill,.chip,.tag,.badge,label{font
 .hm-i svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .hm-go{margin-top:auto}
 @keyframes hmIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@media(max-width:820px){.hm-hero{grid-template-columns:1fr}.hm-stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:820px){.hm-hero{grid-template-columns:minmax(0,1fr)}.hm-stats{grid-template-columns:repeat(2,1fr)}}
 @media(prefers-reduced-motion:reduce){.hm-c{animation:none}}
 
 /* V22 bento */
