@@ -6,8 +6,34 @@ body:has(.chb-wait) :is(.chb-fb,.chb-copy){display:none}
 .chb-late .chb-snap>*{animation:chbShow .01s .4s both}
 /* көшірме шын бетпен ауысқанда кіру анимациясы қайталанбасын (жыпылық) */
 .chb-boot #main,.chb-boot #main *{animation-duration:.001s!important;animation-delay:0s!important;transition:none!important}
+.lp-st{margin:0 0 16px;font-size:14px;color:var(--ink2,#526170)}
 @keyframes chbShow{from{visibility:hidden}to{visibility:visible}}</style><script>(function(){var D=document.documentElement;try{var s=localStorage.getItem("chb_sty"),l=JSON.parse(localStorage.getItem("chb-look")||"{}");if((!s||s==="ref")&&(l.theme==="dark"||l.theme==="light"))D.setAttribute("data-theme",l.theme);}catch(e){}
 if(navigator.serviceWorker&&navigator.serviceWorker.controller)D.classList.add("chb-late");
 D.classList.add("chb-boot");addEventListener("load",function(){setTimeout(function(){D.classList.remove("chb-boot","chb-late");},600);});
 D.setAttribute("data-rt",location.hash.slice(1).split("/")[0]||"home");})();</script><div id="root"><div class="chb-snap">__SNAP__<div class="chb-ld" role="status">Жүктелуде…</div></div></div><script>(function(){var r=location.hash.slice(1).split("/")[0];if(r&&r!=="home"){var m=document.getElementById("main");if(m){m.className="main";m.innerHTML='<p class="chb-wait">Жүктелуде…</p>';}var l=document.querySelector(".chb-ld");if(l)l.remove();}
-document.getElementById("root").addEventListener("click",function(e){var l=document.querySelector(".chb-snap .chb-ld");if(l&&e.target.closest("a,button")){l.style.animation="none";l.textContent="Ашылып жатыр, сәл күтіңіз…";}});})();</script>
+/* V261: сабақ сілтемесімен алғаш кіргенде мәтіні бірден көрінеді (learn/*.html), код келген соң толық сабаққа ауысады */
+var D=document,W=window,cur="",pos=null;
+function hs(x){return x.textContent.replace(/\s+/g," ").trim();}
+function wt(){return D.querySelector(".chb-snap")||D.querySelector("#main>.chb-wait");}
+function show(){var k=location.hash.slice(1),m=D.getElementById("main");if(!m||!wt()||!W.CHB_LPF)return false;
+var f=W.CHB_LPF(k);if(!f)return false;if(cur===k)return true;cur=k;m.className="main";
+if(!m.querySelector(".chb-wait,.lp-pre"))m.innerHTML='<p class="chb-wait">Жүктелуде…</p>';
+f.then(function(t){m=D.getElementById("main");if(!t||cur!==k||!m||!wt())return;
+var d=new DOMParser().parseFromString(t,"text/html").querySelector("main");if(!d)return;
+var h=d.querySelector("h1"),l=d.querySelector(".lead"),c=k.split("/")[0],o='<div class="lp-pre"><div class="mh"><h1>'+h.innerHTML+"</h1>"+(l&&l.innerHTML?'<p class="lead">'+l.innerHTML+"</p>":"")+'</div><p class="lp-st" role="status">Мәтінді оқи беріңіз. Анимация мен тест жүктеліп жатыр…</p><div class="prose">',x=d.querySelector(".open");
+for(x=x&&x.nextElementSibling;x;x=x.nextElementSibling){if(x.tagName==="NAV"||x.tagName==="FOOTER"||x.tagName==="H2"&&hs(x)==="Біліміңді тексер")break;o+=x.outerHTML;}
+m.innerHTML=o+"</div></div>";W.CHB_LPN=m.firstChild;W.CHB_LPN.k=k;W.scrollTo(0,0);
+[].forEach.call(m.querySelectorAll("a[href]"),function(a){var q=/^([\w]+)\.html$/.exec(a.getAttribute("href"));if(q)a.setAttribute("href","#"+c+"/"+q[1]);});
+var b=D.querySelector(".chb-snap .chb-ld");if(b)b.remove();});return true;}
+show();
+W.addEventListener("hashchange",show);
+/* оқып тұрған жері сақталады: көрініп тұрған тақырыпты есте сақтап, толық сабақта соған қайта барамыз */
+W.addEventListener("scroll",function(){if(!D.querySelector(".lp-pre"))return;pos=null;if(W.scrollY<60)return;
+[].forEach.call(D.querySelectorAll(".lp-pre h2,.lp-pre h3"),function(x){var y=x.getBoundingClientRect().top;if(y<innerHeight*.5)pos=[hs(x),y];});},{passive:true});
+var n=0,iv=setInterval(function(){if(D.querySelector(".lp-pre"))return;if(cur&&!D.getElementById("lx-th")&&n++<40)return;clearInterval(iv);
+if(!pos||location.hash.slice(1)!==cur)return;var go=function(){[].some.call(D.querySelectorAll("#main h2,#main h3"),function(x){if(hs(x).indexOf(pos[0])<0||!x.offsetHeight)return false;W.scrollTo({top:W.scrollY+x.getBoundingClientRect().top-pos[1],behavior:"instant"});return true;});};
+var mv=0,st=function(){mv=1;};["wheel","touchstart","keydown","mousedown"].forEach(function(t){W.addEventListener(t,st,{passive:true,once:true});});
+var ag=function(){if(!mv&&location.hash.slice(1)===cur)go();};go();setTimeout(ag,250);
+/* модульдер келген соң бет қайта салынуы мүмкін: адам өзі жылжытпаса, орнын тағы бір рет түзетеміз */
+var ld=function(){setTimeout(ag,60);setTimeout(ag,400);};if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",ld);if(D.readyState!=="complete")W.addEventListener("load",ld);},50);
+D.getElementById("root").addEventListener("click",function(e){var l=D.querySelector(".chb-snap .chb-ld");if(l&&e.target.closest("a,button")){l.style.animation="none";l.textContent="Ашылып жатыр, сәл күтіңіз…";}});})();</script>

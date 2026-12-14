@@ -12,7 +12,11 @@ def statements(s):
     tstack = []  # template literal brace tracking: depth at which ${ opened
     first_word = None
     def skip_ws(j):
-        while j < n and s[j] in ' \t\r\n': j += 1
+        while j < n:
+            if s[j] in ' \t\r\n': j += 1
+            elif s.startswith('/*', j): j = s.index('*/', j) + 2   # V261: функциядан кейінгі түсініктеме келесі функцияны жабыстырмасын
+            elif s.startswith('//', j): j = s.find('\n', j) if s.find('\n', j) >= 0 else n
+            else: break
         return j
     while i < n:
         c = s[i]

@@ -107,8 +107,8 @@ r3build#0
 real3D#0
 l3add#0
 l3view#0
-l3solid#0
 l3hno3#0
+l3solid#0
 l3flame#0
 l3merge#0
 l3prof#0

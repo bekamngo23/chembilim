@@ -23,7 +23,11 @@ s=s[:css.start()]+s[css.end():]
 # V188: стиль <head> ішінде болуы керек — әйтпесе бет алдымен стильсіз салынып, кейін «секіреді» (CLS)
 pick=open(D+'/vendor/csspick.js').read().replace('__QA__',Q(css.group(1))).replace('__Q__',Q(lite))
 qc=Q(lite)
-h=s.index('</head>');s=s[:h]+'<script>'+pick+'</script><noscript><link rel="stylesheet" href="app.css'+qc+'"></noscript>'+s[h:]
+# V261: сабақ сілтемесімен алғаш кіргенде learn/ мәтіні <head>-тен-ақ сұралады (vendor/snap.html көрсетеді)
+import json
+LRN={d:' '.join(sorted(f[:-5] for f in os.listdir(D+'/learn/'+d) if f.endswith('.html'))) for d in sorted(os.listdir(D+'/learn')) if os.path.isdir(D+'/learn/'+d)}
+lp='<script>(function(){var L='+json.dumps(LRN,separators=(',',':'))+',c={};window.CHB_LPF=function(k){var a=k.split("/");if(a.length!==2||!L[a[0]]||(" "+L[a[0]]+" ").indexOf(" "+a[1]+" ")<0||!window.fetch)return null;return c[k]||(c[k]=fetch("learn/"+k+".html",{priority:"high"}).then(function(r){return r.ok?r.text():""}).catch(function(){return""}))};if(!(navigator.serviceWorker&&navigator.serviceWorker.controller))CHB_LPF(location.hash.slice(1));else window.CHB_LPF=null})()</script>'
+h=s.index('</head>');s=s[:h]+lp+'<script>'+pick+'</script><noscript><link rel="stylesheet" href="app.css'+qc+'"></noscript>'+s[h:]
 a=s.index('<script>"use strict";var EPH=window.EPH');b=s.index('</script>',a)+len('</script>')
 js=s[a+len('<script>'):b-len('</script>')]
 s=s[:a]+'<!--APPJS-->'+s[b:]
@@ -103,8 +107,9 @@ if cold:
 # app.js кешігеді. Реті мен DOMContentLoaded тәртібі сол күйі; файлдардың бәрі preload арқылы қатар келеді.
 L=[x.strip('"')[2:] for x in mods]; js_=lambda x: '"'+x+'"'
 s=s.replace('<!--MODS-->','<script>(function(){var M=['+','.join(map(js_,L))+'],d=document;window.CHB_M=function(n){d.write(\'<script src="\'+M[n]+\'"><\\/script>\')};'
+  +('var C=M.pop();addEventListener("load",function(){setTimeout(function(){var x=d.createElement("script");x.src=C;d.head.appendChild(x)},300)});' if cold else '')+
   'd.write(M.map(function(u){return\'<link rel="preload" as="script" href="\'+u+\'">\'}).join(""));'
-  +('d.write(\'<script defer src="\'+M[M.length-1]+\'"><\\/script>\');' if cold else '')+'})()</script>')
+  '})()</script>')
 # V245: басты беттің дайын көшірмесі (tools/prerender.py) — JS жүктелгенше көрінеді
 def page(snap):
     t=s
