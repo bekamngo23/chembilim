@@ -729,7 +729,7 @@
 
   var prevL = crsLesson;
   crsLesson = function (A, t, a) {
-    if (t && t.id === "gen" && a && /^l[123]$/.test(a.id)) { if (A && A.classList) A.classList.remove("tbk-on", "tbk-test", "tbk-v2", "tbk-v3"); prevL(A, t, a); return; }
+    if (t && t.id === "gen" && a && /^l[1-9]$/.test(a.id)) { if (A && A.classList) A.classList.remove("tbk-on", "tbk-test", "tbk-v2", "tbk-v3"); prevL(A, t, a); return; }
     if (t && t.id === "gen" && a && B[a.id]) { try { render(A, t, a, prevL); return; } catch (e) { console.warn("tbook", e); A.classList.remove("tbk-on"); } }
     if (A && A.classList) A.classList.remove("tbk-on", "tbk-test", "tbk-v2", "tbk-v3");
     prevL(A, t, a);
