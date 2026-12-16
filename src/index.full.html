@@ -19861,7 +19861,164 @@ var h=(location.hash||"").replace(/^#/,"").split("/")[0];if((h==="about"||h==="s
     };
   }
 
-  var WORLDS = { atom: atomWorld, rxn: rxnWorld };
+  /* ---------- «Қышқыл, сілті және pH» (V279 сынақ: мәтін заттың өзінен шыққан нұсқармен шығады) ---------- */
+  var CM = null;
+  function callout(c, ax, ay, bx, by, txt, t0, t1, u, o) {
+    o = o || {}; if (u < t0 || !CM) return; var a = 1 - sm(t1 - .3, t1, u); if (a <= 0) return;
+    var M = c.getTransform(), I = CM.inverse(), P = I.transformPoint(M.transformPoint(new DOMPoint(ax, ay))), Q = I.transformPoint(M.transformPoint(new DOMPoint(bx, by)));
+    if (P.x < -10 || P.x > W + 10 || P.y < -10 || P.y > H + 10) return;
+    c.save(); c.setTransform(CM); c.globalAlpha *= a;
+    var col = o.col || "#ffd27a", fs = o.size || 15; c.font = "700 " + fs + "px " + FONT;
+    var tw = c.measureText(txt).width, wf = tw + 24, h = fs * 2.2, dx = Q.x - P.x, dy = Q.y - P.y, L = Math.hypot(dx, dy) || 1, LL = o.len || 56; dx = dx / L * LL; dy = dy / L * LL;
+    var dir = dx >= 0 ? 1 : -1, ex = P.x + dx;
+    if (dir > 0 && ex + 6 + wf > W - 12) ex = W - 18 - wf; else if (dir < 0 && ex - 6 - wf < 12) ex = 18 + wf;
+    var ey = cl(P.y + dy, h / 2 + 10, H - h / 2 - 16), ax2 = P.x, ay2 = P.y;
+    var p1 = eio(cl((u - t0) / .4, 0, 1)), pu = .5 + .5 * Math.sin(u * 6);
+    c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 2; c.beginPath(); c.arc(ax2, ay2, 5 + 5 * pu * p1, 0, 7); c.stroke(); c.beginPath(); c.arc(ax2, ay2, 3, 0, 7); c.fill();
+    var tx = ax2 + (ex - ax2) * p1, ty = ay2 + (ey - ay2) * p1; c.lineWidth = 2.2; c.lineCap = "round"; c.beginPath(); c.moveTo(ax2, ay2); c.lineTo(tx, ty); c.stroke();
+    var an = Math.atan2(ey - ay2, ex - ax2); c.beginPath(); c.moveTo(tx + 3 * Math.cos(an), ty + 3 * Math.sin(an)); c.lineTo(tx - 10 * Math.cos(an - .45), ty - 10 * Math.sin(an - .45)); c.lineTo(tx - 10 * Math.cos(an + .45), ty - 10 * Math.sin(an + .45)); c.closePath(); c.fill();
+    var p2 = sm(t0 + .35, t0 + .6, u); if (p2 > 0) {
+      var w = wf * eio(p2), x = dir > 0 ? ex + 6 : ex - 6 - w, x0 = dir > 0 ? ex + 6 : ex - 6 - wf;
+      rr(c, x, ey - h / 2, w, h, 7); c.fillStyle = "#ffffff"; c.fill(); c.strokeStyle = col; c.lineWidth = 2; c.stroke();
+      var p3 = cl((u - t0 - .5) / (.025 * txt.length + .15), 0, 1); c.save(); c.beginPath(); c.rect(Math.max(x, x0), ey - h / 2, 12 + tw * p3, h); c.clip();
+      c.fillStyle = "#0A1330"; c.textAlign = "left"; c.textBaseline = "middle"; c.fillText(txt, x0 + 12, ey + 1); c.restore();
+    }
+    c.restore();
+  }
+  function acidWorld(v) {
+    var S0 = { x: 0, y: 0, s: 1, w: [-9, 999] }, S1 = { x: -170, y: 0, s: .05, w: [2.6, 10.4] }, S2 = { x: 170, y: 10, s: .05, w: [11.0, 15.6] }, S5 = { x: 760, y: 352, s: .05, w: [38.6, 44.6] };
+    function K(t, st, x, y, z) { return { t: t, x: st.x + x * st.s, y: st.y + y * st.s, z: z / st.s }; }
+    var CAM = [K(0, S0, -170, 0, 1.3), K(2.3, S0, -170, 0, 1.5), K(3.8, S1, 0, 0, 1), K(8.6, S1, 0, 0, 1.08), K(9.9, S0, 0, 0, 1.0), K(10.4, S0, 0, 0, 1.0), K(11.4, S0, 170, 10, 1.6),
+      K(12.8, S2, 0, 0, 1), K(14.0, S2, 0, 0, 1.06), K(15.2, S0, 170, 10, 1.5), K(16.4, S0, 170, 10, 1.45), K(17.6, S0, 0, 290, 1.0), K(31.4, S0, 0, 290, 1.03), K(32.2, S0, 0, 270, 1.0),
+      K(34.7, S0, 0, 270, 1.02), K(35.8, S0, 760, 290, 1.0), K(38.4, S0, 760, 300, 1.05), K(39.7, S5, 0, 0, 1), K(43.0, S5, 0, 0, 1.08), K(44.4, S0, 760, 290, 1.0), K(51, S0, 760, 290, .96)];
+    function cam(u) {
+      if (u <= CAM[0].t) return CAM[0];
+      for (var i = 0; i < CAM.length - 1; i++) {
+        var a = CAM[i], b = CAM[i + 1]; if (u > b.t) continue;
+        var e = eio((u - a.t) / (b.t - a.t)), z = Math.exp(Math.log(a.z) + (Math.log(b.z) - Math.log(a.z)) * e), w;
+        if (Math.abs(Math.log(b.z / a.z)) < .4) { w = e; z = z * (1 - .06 * Math.sin(Math.PI * e) * (Math.abs(b.x - a.x) * a.z > 200 ? 1 : 0)); } else w = (1 / z - 1 / a.z) / (1 / b.z - 1 / a.z);
+        return { x: a.x + (b.x - a.x) * w, y: a.y + (b.y - a.y) * w, z: z };
+      }
+      return CAM[CAM.length - 1];
+    }
+    var UI = ["#d7263d", "#e4422c", "#ef6a2d", "#f4902f", "#f9b233", "#f6d63b", "#d9e03c", "#8cc63f", "#3fae49", "#1f9d8a", "#1c8fc4", "#2463b5", "#3a3c9e", "#4b2c8a", "#5a1f78"];
+    function hion(c, x, y, k) { k = k || 1; var g = c.createRadialGradient(x, y, 0, x, y, 22 * k); g.addColorStop(0, "rgba(255,210,122,.45)"); g.addColorStop(1, "rgba(255,210,122,0)"); c.fillStyle = g; c.beginPath(); c.arc(x, y, 22 * k, 0, 7); c.fill(); ball(c, x, y, 10 * k, "#f2f4f8"); c.fillStyle = "#e5484d"; c.font = "800 " + 13 * k + "px " + FONT; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("+", x, y + 1); }
+    function ohion(c, x, y, an, k) { k = k || 1; var hx = x + 22 * k * Math.cos(an), hy = y + 22 * k * Math.sin(an); ball(c, hx, hy, 9 * k, "#e9eef6"); ball(c, x, y, 15 * k, "#e5484d"); c.fillStyle = "#fff"; c.font = "800 " + 15 * k + "px " + FONT; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("−", x, y + 1); }
+    function water(c, x, y, an, al) { c.save(); c.globalAlpha *= al; c.translate(x, y); c.rotate(an); ball(c, -15, 11, 8, "#e9eef6"); ball(c, 15, 11, 8, "#e9eef6"); ball(c, 0, 0, 12, "#e5484d"); c.restore(); }
+    function wpos(i, u, sp) { var bx = -300 + 600 * rnd(i * 7 + 1), by = -165 + 330 * rnd(i * 7 + 2), f1 = .3 + .5 * rnd(i * 7 + 3), f2 = .3 + .5 * rnd(i * 7 + 4); return [bx + 60 * sp * Math.sin(u * f1 + i), by + 40 * sp * Math.cos(u * f2 + 2 * i)]; }
+    function bg(c, u, n) { for (var i = 0; i < n; i++) { var p = wpos(i + 50, u, .4); water(c, p[0], p[1], u * .3 + i, .25); } }
+    S1.d = function (c, u) {
+      bg(c, u, 16);
+      for (var i = 0; i < 16; i++) { var p = wpos(i, u, 1.6); if (i === 5 && u > 6.2) for (var g = 1; g < 5; g++) { var q = wpos(i, u - .09 * g, 1.6); c.save(); c.globalAlpha *= .14; c.fillStyle = "#ffd27a"; c.beginPath(); c.arc(q[0], q[1], 10, 0, 7); c.fill(); c.restore(); } hion(c, p[0], p[1]); }
+      var a0 = wpos(0, u, 1.6), a5 = wpos(5, u, 1.6);
+      callout(c, a0[0], a0[1] - 12, a0[0] + 50, a0[1] - 60, "H⁺ — сутек ионы", 4.0, 6.5, u);
+      callout(c, a5[0] + 12, a5[1], a5[0] + 70, a5[1] + 45, "еркін қозғалады", 6.5, 9.0, u);
+    };
+    S2.d = function (c, u) {
+      bg(c, u, 16);
+      for (var i = 0; i < 13; i++) { var p = wpos(i + 20, u, 1.3); ohion(c, p[0], p[1], u * .8 + i); }
+      if (S2.k == null) { var bd = 1e9; for (var j = 0; j < 13; j++) { var q = wpos(j + 20, 13.2, 1.3), d = Math.hypot(q[0] + 60, q[1] - 30); if (d < bd) { bd = d; S2.k = j + 20; } } } var a = wpos(S2.k, u, 1.3); callout(c, a[0], a[1] - 16, a[0] + 50, a[1] - 64, "OH⁻ — гидроксид ионы", 12.9, 14.4, u);
+    };
+    var MP = [[-150, -80], [-40, -100], [80, -70], [-120, 60], [10, 80], [140, 50]];
+    S5.d = function (c, u) {
+      bg(c, u, 10);
+      MP.forEach(function (m, k) {
+        var tk = 39.4 + k * .55, e = eio(cl((u - (tk - 1.3)) / 1.3, 0, 1)), sH = [-300 + 30 * k, -150 + 60 * k], sO = [300 - 25 * k, 160 - 60 * k];
+        if (u < tk) { var w1 = wpos(k + 70, u, .8), w2 = wpos(k + 80, u, .8); hion(c, sH[0] + (m[0] - 20 - sH[0]) * e + (1 - e) * (w1[0] * .2), sH[1] + (m[1] - sH[1]) * e); ohion(c, sO[0] + (m[0] + 14 - sO[0]) * e, sO[1] + (m[1] - sO[1]) * e + (1 - e) * w2[1] * .2, 0); }
+        else { var t = (u - tk) / .6; water(c, m[0], m[1], .2 * Math.sin(u + k), 1);
+          if (t < 1) { c.save(); c.globalAlpha *= 1 - t; c.strokeStyle = "#ffd27a"; c.lineWidth = 3; c.beginPath(); c.arc(m[0], m[1], 14 + 40 * t, 0, 7); c.stroke(); c.restore(); } }
+      });
+      callout(c, MP[0][0] + 10, MP[0][1] - 14, MP[0][0] + 60, MP[0][1] - 62, "H⁺ + OH⁻ → H₂O", 40.0, 43.3, u);
+    };
+    function beaker(c, x, y, rot, lev, col, al) {
+      c.save(); c.translate(x, y); c.rotate(rot); c.globalAlpha *= al == null ? 1 : al;
+      if (lev > 0) { var top = 55 - 110 * lev, xw = 38 + 7 * (55 - top) / 110; c.fillStyle = col; c.globalAlpha *= .75; c.beginPath(); c.moveTo(-xw, top); c.lineTo(xw, top); c.lineTo(38, 55); c.lineTo(-38, 55); c.closePath(); c.fill(); c.globalAlpha /= .75; }
+      c.strokeStyle = "#5b6f8c"; c.lineWidth = 3; c.lineJoin = "round"; c.beginPath(); c.moveTo(-45, -58); c.lineTo(-38, 55); c.lineTo(38, 55); c.lineTo(45, -58); c.stroke(); c.restore();
+    }
+    S0.d = function (c, u) {
+      /* лимон */
+      c.save(); c.translate(-170, 0); var lp = back(sm(.1, .7, u)); c.scale(lp, lp);
+      c.fillStyle = "#f5c518"; c.beginPath(); c.arc(0, 0, 80, 0, 7); c.fill(); c.fillStyle = "#fff6bf"; c.beginPath(); c.arc(0, 0, 70, 0, 7); c.fill();
+      for (var k = 0; k < 9; k++) { var a = k * 6.283 / 9; c.fillStyle = "#ffe066"; c.beginPath(); c.moveTo(6 * Math.cos(a + .35), 6 * Math.sin(a + .35)); c.arc(0, 0, 64, a + .08, a + .62); c.closePath(); c.fill(); }
+      c.restore();
+      callout(c, -150, -40, -70, -95, "лимон — қышқыл", .8, 3.0, u, { col: "#0040EC" });
+      /* сабын */
+      var sl = u > 14.6 ? 50 * Math.sin(Math.PI * sm(14.6, 16.2, u)) : 0;
+      c.save(); c.translate(170 + sl, 10); var spp = back(sm(9.6, 10.2, u)); c.scale(spp, spp);
+      rr(c, -70, -38, 140, 76, 22); c.fillStyle = "#9fd3f5"; c.fill(); rr(c, -58, -28, 116, 56, 16); c.fillStyle = "#bfe4fb"; c.fill();
+      for (k = 0; k < 9; k++) { var bx = -60 + 120 * rnd(k + 3), by = -40 - 26 * rnd(k + 9) - 10 * Math.sin(u * 2 + k), r = 6 + 9 * rnd(k + 5); c.strokeStyle = "rgba(90,150,210,.7)"; c.lineWidth = 2; c.beginPath(); c.arc(bx, by, r, 0, 7); c.stroke(); }
+      if (sl) { c.strokeStyle = "rgba(90,150,210," + .6 * Math.sin(Math.PI * sm(14.6, 16.2, u)) + ")"; c.lineWidth = 2; for (k = 0; k < 3; k++) { c.beginPath(); c.moveTo(-90 - 20 * k, -15 + 15 * k); c.lineTo(-130 - 20 * k, -15 + 15 * k); c.stroke(); } }
+      c.restore();
+      c.strokeStyle = "#b9c8de"; c.lineWidth = 3; c.beginPath(); c.moveTo(60, 50); c.lineTo(300, 50); c.stroke();
+      callout(c, 150, -20, 90, -80, "сабын — сілті", 10.7, 13.5, u, { col: "#0040EC" });
+      callout(c, 200 + sl, 40, 240, 92, "сілті — тайғақ", 14.9, 17.2, u, { col: "#0040EC" });
+      /* pH шкаласы */
+      var cw = 36, x0 = -7.5 * cw;
+      for (k = 0; k < 15; k++) {
+        var pp = back(sm(17.9 + k * .1, 18.3 + k * .1, u)); if (pp <= 0) continue; var cx = x0 + k * cw + cw / 2;
+        var hl = k <= 6 ? sm(25.6, 26.2, u) * (1 - sm(27.6, 28, u)) : k === 7 ? sm(27.9, 28.4, u) * (1 - sm(29.6, 30, u)) : sm(29.9, 30.4, u) * (1 - sm(31.5, 32, u));
+        c.save(); c.translate(cx, 300 - 10 * hl); c.scale(pp, pp); rr(c, -cw / 2 + 1, -26, cw - 2, 52, 5); c.fillStyle = UI[k]; c.fill();
+        c.fillStyle = k >= 4 && k <= 8 ? "#0A1330" : "#ffffff"; c.font = "800 16px " + FONT; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(k, 0, 1); c.restore();
+      }
+      callout(c, x0, 280, x0 + 40, 220, "pH шкаласы", 19.0, 22.4, u, { col: "#0040EC" });
+      callout(c, x0 + cw / 2, 328, x0 + 60, 380, "0", 22.7, 25.0, u, { col: "#0040EC", size: 17 });
+      callout(c, -x0 - cw / 2, 328, -x0 - 60, 380, "14", 23.4, 25.0, u, { col: "#0040EC", size: 17 });
+      function brace(a, b, t0, t1, txt, col) { var p = sm(t0, t0 + .4, u) * (1 - sm(t1 - .3, t1, u)); if (p <= 0) return; var xa = x0 + a * cw + 3, xb = x0 + (b + 1) * cw - 3, m = (xa + xb) / 2;
+        c.save(); c.globalAlpha *= p; c.strokeStyle = col; c.lineWidth = 3; c.beginPath(); c.moveTo(xa, 340); c.lineTo(xa, 350); c.lineTo(m - (m - xa) * (1 - eio(p)), 350); c.moveTo(xb, 340); c.lineTo(xb, 350); c.lineTo(m + (xb - m) * (1 - eio(p)), 350); c.stroke(); c.restore();
+        callout(c, m, 352, m + (m < -10 ? -5 : 5), 400, txt, t0 + .3, t1, u, { col: col, len: m > -10 && m < 40 ? 92 : 50 }); }
+      brace(0, 6, 25.5, 31.5, "қышқыл  (pH < 7)", "#d7263d"); brace(7, 7, 27.8, 31.5, "бейтарап", "#3fae49"); brace(8, 14, 29.8, 31.5, "сілті  (pH > 7)", "#3a3c9e");
+      /* индикатор қағазы */
+      var ip = sm(31.9, 32.4, u) * (1 - sm(34.6, 35.2, u)); if (ip > 0) {
+        var px = x0 + cw * (2.5 + 8 * sm(33.3, 34.2, u)), dip = 30 * Math.sin(Math.PI * sm(32.3, 33.0, u)) + 30 * Math.sin(Math.PI * sm(34.0, 34.6, u));
+        var pc = u < 32.7 ? "#f3ead2" : u < 34.3 ? mix("#f3ead2", UI[2], sm(32.6, 32.9, u)) : mix(UI[2], UI[10], sm(34.2, 34.5, u));
+        c.save(); c.globalAlpha *= ip; c.translate(px, 200 + dip); rr(c, -12, -50, 24, 100, 4); c.fillStyle = "#f3ead2"; c.fill(); rr(c, -12, 10, 24, 40, 4); c.fillStyle = pc; c.fill(); c.strokeStyle = "#b9c8de"; c.lineWidth = 1.5; rr(c, -12, -50, 24, 100, 4); c.stroke(); c.restore();
+        callout(c, px + 12, 170 + dip, px + 70, 140, "индикатор қағазы", 32.1, 35.0, u, { col: "#0040EC" });
+      }
+      /* бейтараптану */
+      var nb = sm(35.0, 35.6, u); if (nb > 0) {
+        var acidC = UI[1], baseC = UI[12];
+        var tl = sm(35.6, 36.1, u) * (1 - sm(37.0, 37.5, u)), tr2 = sm(36.8, 37.3, u) * (1 - sm(38.0, 38.5, u));
+        var lev = .45 * sm(35.9, 37.2, u) + .25 * sm(37.0, 38.3, u), mc = u < 43.5 ? mix(acidC, baseC, sm(37.0, 38.3, u) * .55) : mix(mix(acidC, baseC, .55).replace(/rgb\((\d+),(\d+),(\d+)\)/, function (m, r, g, b) { return "#" + [r, g, b].map(function (x) { return ("0" + (+x).toString(16)).slice(-2); }).join(""); }), UI[7], sm(43.5, 44.8, u));
+        var L0 = [600 + 85 * tl, 300 - 75 * tl], R0 = [920 - 85 * tr2, 300 - 75 * tr2];
+        c.save(); c.globalAlpha *= nb;
+        if (tl > .6) { var lx = L0[0] + 45 * Math.cos(1.1 * tl) + 58 * Math.sin(1.1 * tl), ly = L0[1] + 45 * Math.sin(1.1 * tl) - 58 * Math.cos(1.1 * tl); c.strokeStyle = acidC; c.lineWidth = 7; c.lineCap = "round"; c.beginPath(); c.moveTo(lx, ly); c.quadraticCurveTo(lx + 20, ly + 10, 752, 390 - 110 * lev); c.stroke(); }
+        if (tr2 > .6) { var rx = R0[0] - 45 * Math.cos(1.1 * tr2) - 58 * Math.sin(1.1 * tr2), ry = R0[1] + 45 * Math.sin(1.1 * tr2) - 58 * Math.cos(1.1 * tr2); c.strokeStyle = baseC; c.lineWidth = 7; c.lineCap = "round"; c.beginPath(); c.moveTo(rx, ry); c.quadraticCurveTo(rx - 20, ry + 10, 768, 390 - 110 * lev); c.stroke(); }
+        beaker(c, L0[0], L0[1], 1.1 * tl, .6 - .45 * sm(35.9, 37.2, u), acidC); beaker(c, R0[0], R0[1], -1.1 * tr2, .5 - .25 * sm(37.0, 38.3, u), baseC); beaker(c, 760, 335, 0, lev, mc);
+        c.restore();
+        callout(c, L0[0] - 30, L0[1] - 20, L0[0] - 80, L0[1] - 70, "қышқыл", 35.4, 38.4, u, { col: "#d7263d" }); callout(c, R0[0] + 30, R0[1] - 20, R0[0] + 80, R0[1] - 70, "сілті", 35.7, 38.4, u, { col: "#3a3c9e" });
+        callout(c, 790, 350, 850, 300, "pH ≈ 7 — бейтарап", 44.6, 47.7, u, { col: "#3fae49" });
+      }
+    };
+    var ST = [S0, S1, S2, S5];
+    return function (c, u) {
+      CM = c.getTransform(); var C = cam(u), toN = 0; [S1, S2, S5].forEach(function (s) { var ta = sm(s.w[0], s.w[0] + .5, u) * (1 - sm(s.w[1] - .5, s.w[1], u)); toN = Math.max(toN, ta * sm(.15, .45, s.s * C.z)); });
+      c.fillStyle = mix("#F3F6FB", "#0A1330", toN); c.fillRect(0, 0, W, H);
+      [[1, .5], [10, 1]].forEach(function (q) {
+        var g = Math.pow(10, Math.ceil(Math.log(36 / C.z) / Math.LN10)) * q[0], sp = g * C.z, al = (q[1] === 1 ? .12 : .07) * sm(10, 40, sp); if (al <= 0) return;
+        c.strokeStyle = toN > .5 ? "rgba(140,170,255," + al + ")" : "rgba(0,64,236," + al * .8 + ")"; c.lineWidth = 1; c.beginPath();
+        var x0 = W / 2 - ((C.x % g) + g) % g * C.z, y0 = H / 2 - ((C.y % g) + g) % g * C.z;
+        for (var x = x0 - Math.ceil(x0 / sp) * sp; x < W; x += sp) { c.moveTo(x, 0); c.lineTo(x, H); }
+        for (var y = y0 - Math.ceil(y0 / sp) * sp; y < H; y += sp) { c.moveTo(0, y); c.lineTo(W, y); }
+        c.stroke();
+      });
+      ST.forEach(function (st) {
+        var ss = st.s * C.z, ta = sm(st.w[0], st.w[0] + .5, u) * (1 - sm(st.w[1] - .5, st.w[1], u)), a = ta * (st === S0 ? 1 - sm(2.5, 7, ss) : sm(.1, .3, ss));
+        if (a < .01) return;
+        c.save(); c.globalAlpha = a; c.translate(W / 2 + (st.x - C.x) * C.z, H / 2 + (st.y - C.y) * C.z); c.scale(ss, ss); st.d(c, u, C); c.restore();
+      });
+      var st = sm(48.0, 48.45, u); if (st > 0) {
+        c.save(); c.translate(W / 2, 64); var k = back(st) * (1 + .5 * (1 - st)); c.scale(k, k); c.globalAlpha = st;
+        c.font = "800 26px " + FONT; var tw = c.measureText("Бейтараптану").width + 48; rr(c, -tw / 2, -28, tw, 56, 10); c.fillStyle = "#ffffff"; c.fill(); c.strokeStyle = "#0040EC"; c.lineWidth = 3; c.stroke();
+        c.fillStyle = "#0040EC"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("Бейтараптану", 0, 1); c.restore();
+        var rg = (u - 48.0) / .8; if (rg > 0 && rg < 1) { c.strokeStyle = "rgba(0,64,236," + (1 - rg) + ")"; c.lineWidth = 3; c.beginPath(); c.arc(W / 2, 64, 100 + 160 * rg, 0, 7); c.stroke(); }
+      }
+      if (u < 3.2) { var M = sm(0, .5, u) * (1 - sm(2.5, 3.2, u)); if (M > 0) { c.save(); c.globalAlpha = M; c.font = "800 22px " + FONT; var w = c.measureText(v.n).width + 40;
+        c.fillStyle = "#0040EC"; c.fillRect(24, H - 92, w, 6); c.fillStyle = "rgba(255,255,255,.92)"; c.fillRect(24, H - 86, w, 52); c.fillStyle = "#0A1330"; c.textBaseline = "middle"; c.textAlign = "left"; c.fillText(v.n, 44, H - 60); c.restore(); } }
+      var tot = v.sc.reduce(function (s, q) { return s + q.d; }, 0); c.fillStyle = "#0040EC"; c.fillRect(0, H - 4, W * cl(u / tot, 0, 1), 4);
+    };
+  }
+
+  var WORLDS = { atom: atomWorld, rxn: rxnWorld, acid: acidWorld };
   NF.VID.forEach(function (v) {
     var mk = WORLDS[v.id]; if (!mk || !v.voice) return;
     v.cam = mk(v); var st = 0;
