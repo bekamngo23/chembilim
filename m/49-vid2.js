@@ -236,7 +236,211 @@
     };
   }
 
-  var WORLDS = { atom: atomWorld };
+  /* ---------- «Реакция қалай жүреді?» әлемі (V278 сынақ: қосымша қозғалыс + мәтіннің сөзбе-сөз шығуы) ---------- */
+  function sayCard(c, txt, t0, t1, u) {
+    var a = sm(t0, t0 + .25, u) * (1 - sm(t1 - .3, t1, u)); if (a <= 0) return;
+    var ws = txt.split(" "), fs = 16; c.save(); c.globalAlpha = a; c.font = "700 " + fs + "px " + FONT;
+    var sp = c.measureText(" ").width, tw = 0; ws.forEach(function (w) { tw += c.measureText(w.replace(/\*/g, "")).width + sp; }); tw -= sp;
+    var x = 24 - 24 * (1 - sm(t0, t0 + .35, u)), y = 22, h = 40;
+    rr(c, x, y, tw + 34, h, 8); c.fillStyle = "rgba(255,255,255,.95)"; c.fill(); c.fillStyle = "#0040EC"; c.fillRect(x, y + 6, 4, h - 12);
+    var cx = x + 18; c.textBaseline = "middle"; c.textAlign = "left";
+    ws.forEach(function (w, k) {
+      var tk = t0 + .15 + k * .11, wa = sm(tk, tk + .2, u), hi = w.charAt(0) === "*", s = w.replace(/\*/g, ""), ww = c.measureText(s).width;
+      if (wa > 0) { c.save(); c.beginPath(); c.rect(cx - 1, y + 4, ww + 2, h - 8); c.clip(); c.globalAlpha = a * wa; c.fillStyle = hi ? "#0040EC" : "#0A1330"; c.fillText(s, cx, y + h / 2 + 1 + 14 * (1 - back(wa))); c.restore(); }
+      cx += ww + sp;
+    });
+    c.restore();
+  }
+  function rxnWorld(v) {
+    var S0 = { x: 0, y: 0, s: 1, w: [-9, 999] }, S1 = { x: -150, y: 20, s: .2, w: [-9, 999] }, S2 = { x: -150 + 720 * .2, y: 20, s: .2, w: [37.4, 50.8] };
+    function K(t, st, x, y, z) { return { t: t, x: st.x + x * st.s, y: st.y + y * st.s, z: z / st.s }; }
+    var CAM = [K(0, S0, -150, 10, 1.45), K(4.4, S0, -150, 10, 1.3), K(5.6, S0, 20, 0, 1.0), K(8.0, S0, 20, 0, 1.04), K(8.9, S0, 0, -20, 1.0), K(11.7, S0, 0, -20, 1.03),
+      K(13.3, S1, 0, 0, 1.0), K(18.9, S1, 0, 0, 1.12), K(19.45, S1, 0, 0, 1.28), K(22.4, S1, 0, 0, 1.0), K(28.2, S1, 0, 0, 1.06), K(31.5, S1, 0, 0, 1.1), K(32.4, S1, 30, 0, .92),
+      K(37.7, S1, 30, 0, .95), K(38.8, S2, 0, 0, 1.0), K(46.3, S2, 0, 0, 1.03), K(47.3, S2, 0, 330, 1.0), K(50.2, S2, 0, 330, 1.05), K(51.8, S0, 40, -10, 1.0), K(53.5, S0, 40, -10, .96)];
+    function cam(u) {
+      var C = CAM[CAM.length - 1];
+      if (u <= CAM[0].t) C = CAM[0]; else for (var i = 0; i < CAM.length - 1; i++) {
+        var a = CAM[i], b = CAM[i + 1]; if (u > b.t) continue;
+        var e = eio((u - a.t) / (b.t - a.t)), z = Math.exp(Math.log(a.z) + (Math.log(b.z) - Math.log(a.z)) * e), w;
+        if (Math.abs(Math.log(b.z / a.z)) < .4) { w = e; z = z * (1 - .06 * Math.sin(Math.PI * e) * (Math.abs(b.x - a.x) * a.z > 200 ? 1 : 0)); } else w = (1 / z - 1 / a.z) / (1 / b.z - 1 / a.z);
+        C = { x: a.x + (b.x - a.x) * w, y: a.y + (b.y - a.y) * w, z: z }; break;
+      }
+      var sh = u > 19.45 && u < 20.6 ? 6 * Math.exp(-(u - 19.45) * 5) : 0;
+      return sh ? { x: C.x + Math.sin(u * 97) * sh / C.z, y: C.y + Math.cos(u * 83) * sh / C.z, z: C.z } : C;
+    }
+    var HC = "#e9eef6", OC = "#e5484d", HR = 12, OR = 18;
+    function atomB(c, x, y, o, k) { ball(c, x, y, (o ? OR : HR) * (k || 1), o ? OC : HC); }
+    function bnd(c, a, b, al, w) { if (al <= 0) return; c.save(); c.globalAlpha *= al; c.strokeStyle = "#cfd8e6"; c.lineCap = "round"; c.lineWidth = w || 7; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); c.restore(); }
+    function lerp2(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }
+    /* S1 атомдары: H1 H2 H3 H4 O1 O2 */
+    function pre(u) { return [[-190 + 18 * Math.sin(u * .9), -95 + 14 * Math.cos(u * 1.1), u * .7], [-190 + 16 * Math.cos(u * .8), 100 + 12 * Math.sin(u * 1.2), 1 - u * .6], [175 + 14 * Math.sin(u * .7 + 1), 5 + 16 * Math.cos(u * .9), u * .5]]; }
+    var MT = [[-46, -27], [-46, 31], [38, 2]];
+    function molP(u) {
+      var p = pre(u), e = eio(cl((u - 12.8) / 6.6, 0, 1)), out = [];
+      var M = p.map(function (q, i) { var m = lerp2(q, MT[i], e); return [m[0], m[1], q[2]]; });
+      [[0, 17], [1, 17], [2, 22]].forEach(function (q, i) { var m = M[q[0]], d = q[1], ca = Math.cos(m[2]) * d, sa = Math.sin(m[2]) * d; out.push([m[0] - ca, m[1] - sa], [m[0] + ca, m[1] + sa]); });
+      return [out[0], out[1], out[2], out[3], out[4], out[5]];
+    }
+    var P19 = null, F = [[-165, -55], [-85, -110], [-150, 105], [-70, 140], [95, -80], [95, 92]];
+    var WA = [[-126, -3], [-54, -3], 0, 0, [-90, -30], 0], WB = [0, 0, [54, 67], [126, 67], 0, [90, 40]];
+    var TG = [WA[0], WA[1], WB[2], WB[3], WA[4], WB[5]], TS = [23.3, 23.3, 24.1, 24.1, 23.3, 24.1];
+    function pos(u) {
+      if (u < 19.45) return molP(u);
+      P19 = P19 || molP(19.45);
+      return P19.map(function (p, i) {
+        var f = [F[i][0] + 5 * Math.sin(u * 1.7 + i), F[i][1] + 5 * Math.cos(u * 1.3 + i * 2)], q = lerp2(p, f, back(cl((u - 19.45) / 1.1, 0, 1)));
+        var t = cl((u - TS[i]) / 1.3, 0, 1); if (t > 0) q = lerp2(q, TG[i], back(t));
+        if (u > 25.4) { var j = u > 31.8 && u < 38.2 ? 2.6 * sm(31.8, 32.4, u) : .8; q = [q[0] + j * Math.sin(u * 37 + i * 1.7), q[1] + j * Math.cos(u * 41 + i)]; }
+        return q;
+      });
+    }
+    function bonds(u) { var hh = 1 - sm(19.42, 19.62, u), a = sm(24.4, 24.8, u), b = sm(25.2, 25.6, u); return [[0, 1, hh], [2, 3, hh], [4, 5, hh, 1], [4, 0, a], [4, 1, a], [5, 2, b], [5, 3, b]]; }
+    function drawAtoms(c, P, B, al) {
+      c.save(); c.globalAlpha *= al; B.forEach(function (q) { bnd(c, P[q[0]], P[q[1]], q[2], q[3] ? 9 : 7); if (q[3] && q[2] > 0) { c.save(); c.globalAlpha *= q[2]; c.strokeStyle = "#0A1330"; c.lineWidth = 2; var m = lerp2(P[q[0]], P[q[1]], .5); c.beginPath(); c.moveTo(P[q[0]][0], P[q[0]][1] - 3); c.lineTo(P[q[1]][0], P[q[1]][1] - 3); c.stroke(); c.restore(); } });
+      P.forEach(function (p, i) { atomB(c, p[0], p[1], i >= 4); }); c.restore();
+    }
+    S1.d = function (c, u, C) {
+      var ss = S1.s * C.z; c.save(); if (ss < .9) { c.beginPath(); c.arc(0, 0, 380, 0, 7); c.clip(); }
+      /* жылу */
+      var hz = sm(31.8, 32.6, u) * (1 - sm(37.6, 38.3, u));
+      if (hz > 0) {
+        [[-90, -10], [90, 50]].forEach(function (q, k) { var r = 120 + 14 * Math.sin(u * 6 + k), g = c.createRadialGradient(q[0], q[1], 0, q[0], q[1], r); g.addColorStop(0, "rgba(255,150,60," + .55 * hz + ")"); g.addColorStop(1, "rgba(255,120,40,0)"); c.fillStyle = g; c.beginPath(); c.arc(q[0], q[1], r, 0, 7); c.fill(); });
+        c.save(); c.strokeStyle = "rgba(255,190,120," + .45 * hz + ")"; c.lineWidth = 2;
+        for (var k = 0; k < 8; k++) { var ph = ((u * .45 + k * .125) % 1), x0 = -210 + k * 60; c.globalAlpha = hz * Math.sin(Math.PI * ph); c.beginPath(); for (var yy = 0; yy <= 70; yy += 5) { var Y = 170 - ph * 340 - yy; c.lineTo(x0 + 7 * Math.sin(yy * .12 + u * 5), Y); } c.stroke(); }
+        c.restore();
+        c.save(); c.globalAlpha *= hz; c.translate(285, 0); rr(c, -10, -95, 20, 170, 10); c.fillStyle = "rgba(255,255,255,.14)"; c.fill(); c.strokeStyle = "#c9d6ee"; c.lineWidth = 2; c.stroke();
+        var hgt = 30 + 120 * sm(32.2, 35.5, u); c.fillStyle = "#ff6a3d"; rr(c, -5, 70 - hgt, 10, hgt, 5); c.fill(); ball(c, 0, 84, 16, "#ff6a3d"); c.restore();
+        pill(c, 285, -120, "жылу", { pop: sm(32.4, 32.9, u), a: hz, bg: "#ff6a3d", fg: "#fff" });
+      }
+      /* іздер */
+      var tr = (u > 13 && u < 19.45) || (u > 19.45 && u < 20.6) || (u > 23.3 && u < 25.5);
+      if (tr) for (var g = 3; g >= 1; g--) { var Pg = pos(u - .07 * g); c.save(); c.globalAlpha *= .12 / g * 2; Pg.forEach(function (p, i) { c.fillStyle = i >= 4 ? OC : HC; c.beginPath(); c.arc(p[0], p[1], (i >= 4 ? OR : HR) * .9, 0, 7); c.fill(); }); c.restore(); }
+      var P = pos(u), B = bonds(u); drawAtoms(c, P, B, 1);
+      /* соқтығысу */
+      if (u > 19.4 && u < 20.6) {
+        var t = (u - 19.4) / 1.2, g2 = c.createRadialGradient(0, 0, 0, 0, 0, 160); g2.addColorStop(0, "rgba(255,255,255," + .9 * (1 - t) + ")"); g2.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g2; c.beginPath(); c.arc(0, 0, 160, 0, 7); c.fill();
+        c.strokeStyle = "rgba(255,210,122," + (1 - t) + ")"; c.lineWidth = 4 * (1 - t) + 1; c.beginPath(); c.arc(0, 0, 30 + 330 * eio(t), 0, 7); c.stroke();
+        P19 && [[0, 1], [2, 3], [4, 5]].forEach(function (q) { var m = lerp2(P19[q[0]], P19[q[1]], .5); c.strokeStyle = "rgba(255,210,122," + (1 - t) + ")"; c.lineWidth = 2; for (var k = 0; k < 6; k++) { var an = k * 1.047 + .3, r1 = 8 + 40 * t, r2 = 18 + 60 * t; c.beginPath(); c.moveTo(m[0] + r1 * Math.cos(an), m[1] + r1 * Math.sin(an)); c.lineTo(m[0] + r2 * Math.cos(an), m[1] + r2 * Math.sin(an)); c.stroke(); } });
+      }
+      /* жаңа байланыс ұшқындары */
+      [[4, 0, 24.4], [4, 1, 24.5], [5, 2, 25.2], [5, 3, 25.3]].forEach(function (q) {
+        var t = (u - q[2]) / .7; if (t <= 0 || t >= 1) return; var m = lerp2(P[q[0]], P[q[1]], .5);
+        c.save(); c.globalAlpha *= 1 - t; c.fillStyle = "#ffd27a"; for (var k = 0; k < 5; k++) { var an = k * 1.256 + q[2], r = 6 + 34 * eio(t); c.beginPath(); c.arc(m[0] + r * Math.cos(an), m[1] + r * Math.sin(an), 3 * (1 - t) + 1, 0, 7); c.fill(); } c.restore();
+      });
+      /* белгілер */
+      var la = sm(13.4, 13.9, u) * (1 - sm(18.6, 19.2, u));
+      if (la > 0) { var m1 = lerp2(P[0], P[1], .5), m2 = lerp2(P[2], P[3], .5), m3 = lerp2(P[4], P[5], .5); pill(c, m1[0], m1[1] - 34, "H₂", { a: la, size: 13 }); pill(c, m2[0], m2[1] + 34, "H₂", { a: la, size: 13 }); pill(c, m3[0], m3[1] - 40, "O₂", { a: la, size: 13, bg: OC, fg: "#fff" }); }
+      var wa = sm(28.4, 28.9, u) * (1 - sm(31.4, 31.9, u)); if (wa > 0) { pill(c, -90, -78, "H₂O", { pop: sm(28.4, 28.9, u), a: wa, bg: "#4f8cff", fg: "#fff" }); pill(c, 90, 112, "H₂O", { pop: sm(28.6, 29.1, u), a: wa, bg: "#4f8cff", fg: "#fff" }); }
+      var fa = sm(34.6, 35.1, u) * (1 - sm(37.6, 38.1, u)); if (fa > 0) pill(c, 0, 150, "өнімі — тек су", { pop: sm(34.6, 35.1, u), a: fa, size: 14 });
+      c.restore();
+    };
+    /* S2: санау тақтасы */
+    var L = [[-247, -35, 0], [-213, -35, 0], [-247, 40, 0], [-213, 40, 0], [-142, 2, 1], [-98, 2, 1]], RG = [[94, -8, 0], [166, -8, 0], [174, 67, 0], [246, 67, 0], [130, -35, 1], [210, 40, 1]];
+    var LT = [41.0, 41.3, 41.6, 41.9, 42.4, 42.7], RT = [44.6, 44.85, 45.1, 45.35, 45.7, 45.95];
+    function group(c, A, Bd, ticks, u, k) {
+      Bd.forEach(function (q) { bnd(c, [A[q[0]][0] * k, A[q[0]][1] * k], [A[q[1]][0] * k, A[q[1]][1] * k], 1, 7 * k); });
+      A.forEach(function (p, i) {
+        var t = ticks ? (u - ticks[i]) / .5 : -1; atomB(c, p[0] * k, p[1] * k, p[2], k * (t > 0 && t < 1 ? 1 + .3 * Math.sin(Math.PI * t) : 1));
+        if (ticks && u > ticks[i]) { c.strokeStyle = "#ffd27a"; c.lineWidth = 2.5; c.beginPath(); c.arc(p[0], p[1], (p[2] ? OR : HR) + 5, 0, 7); c.stroke(); }
+      });
+    }
+    var LB = [[0, 1], [2, 3], [4, 5]], RB = [[4, 0], [4, 1], [5, 2], [5, 3]];
+    S2.d = function (c, u) {
+      var a0 = sm(37.8, 38.6, u);
+      c.save(); c.globalAlpha *= a0;
+      pill(c, -175, -88, "басында", { pop: sm(38.4, 38.9, u), size: 14 }); pill(c, 170, -88, "соңында", { pop: sm(38.6, 39.1, u), size: 14 });
+      group(c, L, LB, LT, u, 1); group(c, RG, RB, RT, u, 1);
+      c.fillStyle = "#c9d6ee"; c.font = "800 34px " + FONT; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("→", 0, 10);
+      c.font = "700 18px " + FONT; c.fillText("+", -176, 4);
+      function cnt(tk, a, b) { var n = 0; for (var i = a; i < b; i++) if (u > tk[i]) n++; return n; }
+      [[-175, LT], [170, RT]].forEach(function (q) { var h = cnt(q[1], 0, 4), o = cnt(q[1], 4, 6); pill(c, q[0] - 42, 125, "H: " + h, { pop: sm(q[1][0] - .3, q[1][0], u), size: 16 }); pill(c, q[0] + 42, 125, "O: " + o, { pop: sm(q[1][0] - .3, q[1][0], u), size: 16, bg: OC, fg: "#fff" }); });
+      var eq = sm(46.0, 46.4, u); if (eq > 0) { var gl = 1 + .15 * Math.sin(Math.PI * sm(46.0, 46.7, u)); c.save(); c.translate(0, 125); c.scale(gl, gl); c.globalAlpha *= eq; c.fillStyle = "#ffd27a"; c.font = "800 30px " + FONT; c.fillText("=", 0, 2); c.restore(); }
+      /* таразы */
+      var ba = sm(46.8, 47.4, u); if (ba > 0) {
+        c.save(); c.globalAlpha *= ba; c.translate(0, 290); var an = u > 47.2 ? .14 * Math.sin((u - 47.2) * 4.2) * Math.exp(-(u - 47.2) * 1.3) : .14;
+        c.strokeStyle = "#c9d6ee"; c.lineWidth = 5; c.lineCap = "round"; c.beginPath(); c.moveTo(0, -70); c.lineTo(0, 110); c.moveTo(-60, 110); c.lineTo(60, 110); c.stroke();
+        var ca = Math.cos(an), sa = Math.sin(an);
+        c.beginPath(); c.moveTo(-200 * ca, -70 - 200 * sa); c.lineTo(200 * ca, -70 + 200 * sa); c.stroke();
+        [[-1, L, LB], [1, RG, RB]].forEach(function (q) {
+          var px = q[0] * 200 * ca, py = -70 + q[0] * 200 * sa; c.lineWidth = 2; c.beginPath(); c.moveTo(px, py); c.lineTo(px - 70, py + 90); c.moveTo(px, py); c.lineTo(px + 70, py + 90); c.stroke();
+          c.lineWidth = 5; c.beginPath(); c.moveTo(px - 85, py + 90); c.lineTo(px + 85, py + 90); c.stroke();
+          var cxm = q[0] < 0 ? -172 : 170; c.save(); c.translate(px - cxm * .45, py + 62); group(c, q[1], q[2], null, u, .45); c.restore();
+        });
+        c.restore();
+        pill(c, 0, 450, "m(бастапқы) = m(соңғы)", { pop: sm(48.2, 48.7, u), a: ba, size: 15, bg: "#ffd27a" });
+      }
+      c.restore();
+    };
+    /* S0: тығыз жабық колба таразы үстінде */
+    var BL = [[[-34, -20, 0], [0, -20, 0], [-34, 26, 0], [0, 26, 0], [44, -6, 1], [44, 34, 1]], [[-40, -14, 0], [20, -14, 0], [-10, 44, 0], [50, 44, 0], [-10, -34, 1], [20, 22, 1]]];
+    S0.d = function (c, u, C) {
+      var lt = 1 - sm(.35, .8, S1.s * C.z);
+      c.save(); c.translate(-150, 20);
+      c.fillStyle = "rgba(120,170,255," + .16 * lt + ")"; c.beginPath(); c.arc(0, 0, 76, 0, 7); c.fill();
+      c.strokeStyle = "#5b6f8c"; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, 76, -1.33, 4.47); c.lineTo(-18, -120); c.moveTo(18, -74); c.lineTo(18, -120); c.stroke();
+      rr(c, -24, -136, 48, 20, 5); c.fillStyle = "#8a6d5a"; c.fill();
+      c.fillStyle = "#c9d3e2"; rr(c, -95, 80, 190, 8, 3); c.fill(); rr(c, -100, 88, 200, 42, 8); c.fillStyle = "#dfe6f0"; c.fill(); c.strokeStyle = "#b9c8de"; c.lineWidth = 2; c.stroke();
+      rr(c, -42, 96, 84, 26, 5); c.fillStyle = "#0A1330"; c.fill(); c.fillStyle = "#6ff0b0"; c.font = "700 16px " + FONT; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("m", 0, 110);
+      c.restore();
+      /* атомдар қайта жиналады */
+      var ba = sm(.4, .9, u) * (1 - sm(8.2, 8.8, u)); if (ba > 0) {
+        c.save(); c.translate(150, 10); c.globalAlpha *= ba; var mt = sm(5.6, 7.2, u);
+        var P = BL[0].map(function (p, i) { var q = lerp2(p, BL[1][i], back(cl((u - 5.6 - i * .12) / 1.2, 0, 1))); return [q[0], q[1] - 30 * Math.sin(Math.PI * cl((u - 5.6 - i * .12) / 1.2, 0, 1)), p[2]]; });
+        var b1 = 1 - sm(5.5, 5.7, u), b2 = sm(6.9, 7.3, u);
+        [[0, 1, b1], [2, 3, b1], [4, 5, b1], [4, 0, b2], [4, 1, b2], [5, 2, b2], [5, 3, b2]].forEach(function (q) { bnd(c, P[q[0]], P[q[1]], q[2], 6); });
+        P.forEach(function (p, i) { var pp = back(sm(.5 + i * .22, .9 + i * .22, u)); if (pp > 0) atomB(c, p[0], p[1], p[2], .85 * pp); });
+        c.restore();
+        pill(c, 150, -78, "6 атом", { pop: sm(1.9, 2.4, u), a: ba, size: 14 });
+        var keep = sm(3.0, 3.5, u); if (keep > 0) pill(c, 150, 100, "+0  −0", { pop: keep, a: ba * (1 - sm(5.2, 5.6, u)), size: 14, bg: "#0040EC", fg: "#fff" });
+      }
+      /* теңдеу бөлік-бөлік */
+      var ea = sm(8.5, 8.9, u) * (1 - sm(12.2, 12.8, u)); if (ea > 0) {
+        var E = [["2H₂", -30, "сутек"], ["+", 35], ["O₂", 90, "оттек"], ["→", 155], ["2H₂O", 240, "су"]];
+        E.forEach(function (q, k) {
+          var t0 = 8.7 + k * .42, pp = back(sm(t0, t0 + .4, u)); if (pp <= 0) return;
+          c.save(); c.globalAlpha *= ea; c.translate(q[1], -96 + 16 * (1 - pp)); c.scale(pp, pp);
+          c.fillStyle = q[2] ? "#0A1330" : "#0040EC"; c.font = "800 " + (q[2] ? 32 : 28) + "px " + FONT; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(q[0], 0, 0);
+          if (q[2]) { c.font = "600 12px " + FONT; c.fillStyle = "#43575f"; c.fillText(q[2], 0, 26); } c.restore();
+        });
+      }
+    };
+    var ST = [S0, S1, S2];
+    var SAY = [["Атом *жоғалмайды* та, *пайда* *болмайды* да", .5, 5.1], ["Атомдар тек *қайта* *жиналады*", 5.4, 8.3], ["Молекулалар *жақындайды*", 13.0, 18.2],
+      ["Ескі байланыстар *үзіледі*", 19.5, 22.9], ["Жаңа байланыстар *түзіледі*", 23.3, 28.2], ["Жаңа зат — *су*", 28.5, 31.5], ["*Жылу* бөлінеді, сутек — таза отын", 32.0, 38.0],
+      ["Атомдарды *санайық*", 38.4, 46.5], ["Атом саны өзгермейді → *масса* *өзгермейді*", 46.8, 50.3]];
+    return function (c, u) {
+      var C = cam(u), toN = sm(.35, .8, S1.s * C.z) * (1 - sm(50.2, 51.2, u)), hot = sm(31.8, 32.6, u) * (1 - sm(37.6, 38.4, u));
+      c.fillStyle = mix(mix("#F3F6FB", "#0A1330", toN).replace(/rgb\((\d+),(\d+),(\d+)\)/, function (m, r, g, b) { return "#" + [r, g, b].map(function (x) { return ("0" + (+x).toString(16)).slice(-2); }).join(""); }), "#2a1410", hot); c.fillRect(0, 0, W, H);
+      [[1, .5], [10, 1]].forEach(function (q) {
+        var g = Math.pow(10, Math.ceil(Math.log(36 / C.z) / Math.LN10)) * q[0], sp = g * C.z, al = (q[1] === 1 ? .12 : .07) * sm(10, 40, sp); if (al <= 0) return;
+        c.strokeStyle = toN > .5 ? "rgba(140,170,255," + al + ")" : "rgba(0,64,236," + al * .8 + ")"; c.lineWidth = 1; c.beginPath();
+        var x0 = W / 2 - ((C.x % g) + g) % g * C.z, y0 = H / 2 - ((C.y % g) + g) % g * C.z;
+        for (var x = x0 - Math.ceil(x0 / sp) * sp; x < W; x += sp) { c.moveTo(x, 0); c.lineTo(x, H); }
+        for (var y = y0 - Math.ceil(y0 / sp) * sp; y < H; y += sp) { c.moveTo(0, y); c.lineTo(W, y); }
+        c.stroke();
+      });
+      ST.forEach(function (st) {
+        var ss = st.s * C.z, ta = sm(st.w[0], st.w[0] + .5, u) * (1 - sm(st.w[1] - .5, st.w[1], u)), a = ta * sm(st === S0 ? .02 : .05, st === S0 ? .08 : .12, ss) * (st === S0 ? 1 - sm(1.6, 3, ss) : 1);
+        if (a < .01) return;
+        c.save(); c.globalAlpha = a; c.translate(W / 2 + (st.x - C.x) * C.z, H / 2 + (st.y - C.y) * C.z); c.scale(ss, ss); st.d(c, u, C); c.restore();
+      });
+      /* соқтығысу жарқылы */
+      if (u > 19.42 && u < 19.8) { c.fillStyle = "rgba(255,255,255," + .35 * (1 - (u - 19.42) / .38) + ")"; c.fillRect(0, 0, W, H); }
+      SAY.forEach(function (q) { sayCard(c, q[0], q[1], q[2], u); });
+      /* соңғы мөр */
+      var st = sm(50.5, 50.95, u); if (st > 0) {
+        c.save(); c.translate(W / 2, 64); var k = back(st) * (1 + .5 * (1 - st)); c.scale(k, k); c.globalAlpha = st;
+        c.font = "800 26px " + FONT; var tw = c.measureText("Масса сақталу заңы").width + 48; rr(c, -tw / 2, -28, tw, 56, 10); c.fillStyle = "#ffffff"; c.fill(); c.strokeStyle = "#0040EC"; c.lineWidth = 3; c.stroke();
+        c.fillStyle = "#0040EC"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("Масса сақталу заңы", 0, 1); c.restore();
+        var rg = (u - 50.5) / .8; if (rg > 0 && rg < 1) { c.strokeStyle = "rgba(0,64,236," + (1 - rg) + ")"; c.lineWidth = 3; c.beginPath(); c.arc(W / 2, 64, 120 + 160 * rg, 0, 7); c.stroke(); }
+      }
+      if (u < 3.2) { var M = sm(0, .5, u) * (1 - sm(2.5, 3.2, u)); if (M > 0) { c.save(); c.globalAlpha = M; c.font = "800 22px " + FONT; var w = c.measureText(v.n).width + 40;
+        c.fillStyle = "#0040EC"; c.fillRect(24, H - 92, w, 6); c.fillStyle = "rgba(255,255,255,.92)"; c.fillRect(24, H - 86, w, 52); c.fillStyle = "#0A1330"; c.textBaseline = "middle"; c.textAlign = "left"; c.fillText(v.n, 44, H - 60); c.restore(); } }
+      var tot = v.sc.reduce(function (s, q) { return s + q.d; }, 0); c.fillStyle = "#0040EC"; c.fillRect(0, H - 4, W * cl(u / tot, 0, 1), 4);
+    };
+  }
+
+  var WORLDS = { atom: atomWorld, rxn: rxnWorld };
   NF.VID.forEach(function (v) {
     var mk = WORLDS[v.id]; if (!mk || !v.voice) return;
     v.cam = mk(v); var st = 0;
