@@ -801,7 +801,7 @@
     h += '<div class="gl-links">' + (a.game ? '<a class="btn" href="#' + a.game + '">Тәжірибеде көру →</a>' : "") + (a.more ? '<a class="btn" href="#' + a.more + '">Толығырақ →</a>' : "") + "</div>";
     h += '<nav class="gl-pager" aria-label="Сабақтар">' + (sp ? '<a class="btn" href="#' + t.id + "/" + sp.id + '">← ' + fmt(sp.t) + "</a>" : "<span></span>") + (nx ? '<a class="btn pri" href="#' + t.id + "/" + nx.id + '">' + fmt(nx.t) + " →</a>" : '<a class="btn pri" href="#' + t.id + '">Сабақтар тізіміне</a>') + "</nav>";
     A.classList.remove("tbk-test", "tbk-v2"); A.classList.add("tbk-on", "tbk-v3"); A.innerHTML = h;
-    [].forEach.call(A.querySelectorAll(".tbk-3d"), function (d) { if (window.CHB_TB3D) CHB_TB3D.mount(d, d.getAttribute("data-k")); });
+    [].forEach.call(A.querySelectorAll(".tbk-3d"), function (d) { (function go(n) { if (!d.isConnected) return; if (window.CHB_TB3D) CHB_TB3D.mount(d, d.getAttribute("data-k")); else if (n < 200) setTimeout(function () { go(n + 1); }, 100); })(0); });
     each(A.querySelectorAll(".viz"), function (el2) { var f = VIZ[el2.getAttribute("data-viz")]; if (f) try { f(el2, el2.getAttribute("data-p") || undefined); } catch (e) {} });
     A.querySelector(".tbk-map").addEventListener("click", function (e) { var b = e.target.closest("[data-go]"); if (!b) return; var sec = A.querySelector('.tbk-sec[data-s="' + b.getAttribute("data-go") + '"]'); if (sec) sec.scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "start" }); });
     A.querySelector(".tbk-go").addEventListener("click", function () { A.classList.remove("tbk-v3"); testView(A, t, a, prev); });
