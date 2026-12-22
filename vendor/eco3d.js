@@ -348,6 +348,6 @@
     }
   };
 
-  window.CHB_ECO3D = { mount: mount, kinds: K, cycles: CY, u: { all: all, press: press, rnd: rnd, sm: sm } };
+  window.CHB_ECO3D = { mount: mount, kinds: K, cycles: CY, u: { NS: NS, all: all, press: press, rnd: rnd, sm: sm } };
   all(document, ".eco-3d").forEach(function (e) { mount(e, e.getAttribute("data-k")); });
 })();
