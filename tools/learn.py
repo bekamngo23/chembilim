@@ -7,7 +7,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 'https://bekamngo23.github.io/chembilim/'
 EV = r"""()=>{
   const strip=h=>h.replace(/<div class="viz"[^>]*><\/div>/g,'').replace(/<(button|svg|canvas)[\s\S]*?<\/\1>/g,'').replace(/<span class="acd-cnt">[^<]*<\/span>/g,'').replace(/\son\w+="[^"]*"/g,'');
-  const ids=["gen","inorg","org","acbook","phys","bio","tech"];const C=[];
+  const ids=["gen","inorg","org","acbook","phys","bio","tech","eco"];const C=[];
   ids.forEach(id=>{const c=CRS[id];if(!c||!c.L)return;
    C.push({id,n:c.n,L:c.L.map((l,i)=>{const X=(typeof LX!=="undefined"&&LX[l.id])||{};
     const body=l.body.concat(X.add||[]).filter(x=>x.t!=="viz");let h="";
@@ -68,7 +68,7 @@ def main():
                    '<a href="%s.html">← %s</a>' % (pv['id'], pv['t']) if pv else '<span></span>', '<a href="%s.html">%s →</a>' % (nx['id'], nx['t']) if nx else ''))
             page(l['tt'] + ' · ' + c['n'], txt(l['lead']) or l['tt'], 'learn/%s/%s.html' % (c['id'], l['id']), body, 2)
         idx += '</ol>'
-    page('Химия сабақтары', 'Қазақ тіліндегі химия сабақтары: жалпы, бейорганикалық, органикалық, аналитикалық, физикалық химия, биохимия, химиялық технология.', 'learn/index.html', idx, 1)
+    page('Химия сабақтары', 'Қазақ тіліндегі химия сабақтары: жалпы, бейорганикалық, органикалық, аналитикалық, физикалық химия, биохимия, химиялық технология, химиялық экология.', 'learn/index.html', idx, 1)
     rx = '<p class="crumb"><a href="index.html">Сабақтар</a> · Анықтамалық</p><h1>Сапалық реакциялар</h1><p class="lead">Катиондар мен аниондарды анықтайтын реакциялар: реактив, байқалатын белгі және иондық теңдеу.</p><a class="open" href="../#ref/qcat">Интерактив кестені ашу →</a>' + ''.join('<h2>%s — %s <small>(%s)</small></h2><table><tr><th>Реактив</th><th>Белгі</th><th>Теңдеу</th></tr>%s</table>' % (x['f'], x['n'], x['k'], ''.join('<tr><td>%s</td><td>%s</td><td>%s</td></tr>' % tuple(r) for r in x['rx'])) for x in D['ION'])
     page('Сапалық реакциялар', 'Катиондар мен аниондарға сапалық реакциялар: реактив, белгі, иондық теңдеу.', 'learn/reactions.html', rx, 1)
     gl = '<p class="crumb"><a href="index.html">Сабақтар</a> · Сөздік</p><h1>Химиялық терминдер сөздігі</h1><a class="open" href="../#glossary">Интерактив сөздікті ашу →</a><dl>' + ''.join('<dt><b>%s</b></dt><dd>%s</dd>' % tuple(g) for g in D['G']) + '</dl>'
