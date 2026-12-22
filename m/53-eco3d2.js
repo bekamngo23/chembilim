@@ -25,7 +25,7 @@
     return "<b>Күшті сілтілі су.</b> CO₃²⁻ басым. Суды әкпен жұмсартқанда pH-ты осылай көтеріп, кальцийді CaCO₃ түрінде тұндырады.";
   }
   K.eco4 = {
-    own: 1, cam: { az: -.35, ev: .2, d: 12.2, t: [0, -.2, 0] },
+    own: 1, cam: { az: -.35, ev: .2, asp: 1.42, d: 12.2, t: [0, -.2, 0] },
     html: '<label class="eco-rg"><span>Судың pH-ы <b></b></span><input type="range" min="4" max="12" step="0.1" value="7"></label><div class="eco-bt" role="group" aria-label="pH мәні">' + [[5.6, "жаңбыр"], [6.35, "pK₁"], [8.3, "HCO₃⁻ ең көп"], [10.33, "pK₂"]].map(function (q) { return '<button type="button" data-p="' + q[0] + '">' + String(q[0]).replace(".", ",") + " <small>" + q[1] + "</small></button>"; }).join("") + '</div><div class="eco-bars">' + SP.map(function (c) { return '<div><span>' + c[0] + '</span><i><u style="background:' + c[1] + '"></u></i><b></b></div>'; }).join("") + '</div><div class="eco-tx" aria-live="polite"><p></p></div>',
     ui: function (el, st) {
       st.p = 7; var r = el.querySelector("input"), o = el.querySelector(".eco-rg b"), bs = all(el, ".eco-bars div");
@@ -79,7 +79,7 @@
   function steps(el, st, L, at, show) { all(el, "[" + at + "]").forEach(function (b) { b.onclick = function () { st.i = +b.getAttribute(at); show(); }; }); all(el, "[data-n]").forEach(function (b) { b.onclick = function () { st.i = (st.i + +b.getAttribute("data-n") + L.length) % L.length; show(); }; }); }
   var NAV = '<button type="button" data-n="-1" aria-label="Алдыңғы">◀</button><button type="button" data-n="1" aria-label="Келесі">▶</button>';
   K.eco5 = {
-    own: 1, cam: { az: -.3, ev: .3, d: 15.4, t: [0, -.35, 0] },
+    own: 1, cam: { az: -.3, ev: .3, asp: 1.42, d: 15.4, t: [0, -.35, 0] },
     html: '<ol class="eco-fl eco-stp">' + LK.map(function (l, i) { return '<li><button type="button" data-l="' + i + '"><b>' + (i + 1) + "</b>" + l[0] + "</button></li>"; }).join("") + '</ol><div class="eco-bars">' + LB5.map(function (c) { return '<div><span>' + c[0] + '</span><i><u style="background:' + c[1] + '"></u></i></div>'; }).join("") + '</div><div class="eco-tx" aria-live="polite"><div class="eco-eq"></div><p></p></div><div class="eco-ft">' + NAV + '<span class="eco-kd">жолақтар — шартты шкала</span></div>',
     ui: function (el, st) { st.i = 0; function show() { var l = LK[st.i], b = all(el, ".eco-bars u"); press(el, "data-l", st.i); el.querySelector(".eco-eq").textContent = l[2]; el.querySelector(".eco-tx p").textContent = l[1]; l[4].forEach(function (x, i) { b[i].style.width = x + "%"; }); if (st.set) st.set(); } steps(el, st, LK, "data-l", show); show(); },
     scene: function (T, W, st) {
@@ -87,7 +87,7 @@
       function rr(x, z) { return Math.hypot((x - .55) / 3.1, (z - 1.5) / 3.1); }
       function hg(x, z) { var r = rr(x, z), hl = .55 * Math.exp(-(Math.pow(x - 3.2, 2) / 1.6 + Math.pow(z + 2.2, 2) / .8)); return r < 1 ? .14 - 2.0 * sm((1 - r) * 1.75) + .03 * Math.sin(x * 4 + z * 3) : .14 + .1 * sm((r - 1) * 2) + hl + .02 * Math.sin(x * 4 + z * 2); }
       var g = new T.PlaneGeometry(X1 - X0, Z1 - Z0, 120, 70); g.rotateX(-Math.PI / 2); g.translate(0, 0, (Z0 + Z1) / 2);
-      var a = g.attributes.position, cl = new Float32Array(a.count * 3), c1 = C("#7fae58"), c2 = C("#97bd68"), sd = C("#d8c48f"), bd = C("#6f624d"), c = new T.Color();
+      var a = g.attributes.position, cl = new Float32Array(a.count * 3), c1 = C("#6f9a50"), c2 = C("#86a85c"), sd = C("#d8c48f"), bd = C("#6f624d"), c = new T.Color();
       for (i = 0; i < a.count; i++) { var x = a.getX(i), z = a.getZ(i), r = rr(x, z); a.setY(i, hg(x, z)); c.copy(c1).lerp(c2, .5 + .5 * Math.sin(x * 2.3) * Math.cos(z * 3)); if (r < 1.07) c.lerp(sd, sm((1.07 - r) / .08)); if (r < .93) c.lerp(bd, sm((.93 - r) / .25)); cl.set([c.r, c.g, c.b], i * 3); }
       g.setAttribute("color", new T.BufferAttribute(cl, 3)); g.computeVertexNormals(); add(g, M("ground", { vertexColors: true, roughness: .95 })).castShadow = false;
       var P = [], CC = []; function quad(p, q, col) { P.push(p[0], p[1], p[2], q[0], q[1], q[2], p[3], p[4], p[5], p[3], p[4], p[5], q[0], q[1], q[2], q[3], q[4], q[5]); if (col) for (var k = 0; k < 6; k++) CC.push(col.r, col.g, col.b); }
@@ -97,14 +97,16 @@
       function geo(col) { var q = new T.BufferGeometry(); q.setAttribute("position", new T.Float32BufferAttribute(P, 3)); if (col) q.setAttribute("color", new T.Float32BufferAttribute(CC, 3)); q.computeVertexNormals(); return q; }
       add(geo(1), M("ground", { vertexColors: true, roughness: .93, side: T.DoubleSide })).castShadow = false;
       /* су */
-      var top = new T.MeshPhysicalMaterial({ color: C("#3f9fc4"), roughness: .08, transparent: true, opacity: .55, depthWrite: false }), fr = new T.MeshStandardMaterial({ color: C("#2f86ad"), roughness: .3, transparent: true, opacity: .42, depthWrite: false, side: T.DoubleSide });
+      var top = M("water", { color: "#2f8fb8", roughness: .06, wave: .05, envMapIntensity: 1.6, transparent: true, opacity: .55, depthWrite: false }, 1), fr = new T.MeshStandardMaterial({ color: C("#2f86ad"), roughness: .3, transparent: true, opacity: .42, depthWrite: false, side: T.DoubleSide });
       var wg = new T.PlaneGeometry(6.5, 3.4, 50, 26); wg.rotateX(-Math.PI / 2); wg.translate(.55, 0, .2); var wm = add(wg, top); wm.castShadow = false; wm.renderOrder = 4; var wp = wg.attributes.position;
       P = []; for (i = 0; i < 100; i++) { var xa = X0 + (X1 - X0) * i / 100, xb = X0 + (X1 - X0) * (i + 1) / 100, ya = Math.min(0, hg(xa, Z1)), yb = Math.min(0, hg(xb, Z1)); if (ya < 0 || yb < 0) quad([xa, 0, Z1, xa, ya, Z1], [xb, 0, Z1, xb, yb, Z1]); } var wf = add(geo(), fr); wf.castShadow = wf.receiveShadow = false; wf.renderOrder = 5;
       /* жаға: егістік, ағаш, ферма */
-      var gd = M("life", { color: "#d9b64a", roughness: .95 }); for (i = 0; i < 6; i++) { var fg = new T.BoxGeometry(.12, .12, 1.5, 1, 1, 12), fa = fg.attributes.position, fx = -4.0 + i * .19; for (j = 0; j < fa.count; j++) fa.setY(j, hg(fx, .6 + fa.getZ(j)) + (fa.getY(j) > 0 ? .12 : -.02)); fg.computeVertexNormals(); add(fg, gd, fx, 0, .6); }
-      var tk = M("life", { color: "#7a5a3c" }), gr = [M("life", { color: "#2f6b3f", flatShading: true }), M("life", { color: "#43894f", flatShading: true })];
-      for (i = 0, j = 0; i < 90 && j < 22; i++) { var tx = X0 + .25 + rnd(i, 1) * 7.9, tz = Z0 + .2 + rnd(i, 2) * 1.7; if (rr(tx, tz) < 1.13 || (tx < -2 && tz > -1.1)) continue; j++; var h = hg(tx, tz), k = .7 + rnd(i, 3) * .5; add(new T.CylinderGeometry(.03, .04, .2 * k, 7), tk, tx, h + .1 * k, tz); add(new T.ConeGeometry(.21 * k, .36 * k, 9), gr[0], tx, h + .33 * k, tz); add(new T.ConeGeometry(.15 * k, .3 * k, 9), gr[1], tx, h + .53 * k, tz); }
-      var hs = new T.Group(); hs.position.set(-3.3, hg(-3.3, -1.3), -1.3); S.add(hs); add(new T.BoxGeometry(.6, .34, .42), M("tech", { color: "#b5493a" }), 0, .17, 0, hs); var rs = new T.Shape(); rs.moveTo(-.28, 0); rs.lineTo(.28, 0); rs.lineTo(0, .22); var rf = add(new T.ExtrudeGeometry(rs, { depth: .66, bevelEnabled: false }), M("tech", { color: "#e9e4da" }), -.33, .34, 0, hs); rf.rotation.y = Math.PI / 2;
+      var gd = M("ground", { color: "#7a5636", roughness: 1 }); for (i = 0; i < 6; i++) { var fg = new T.BoxGeometry(.13, .05, 1.5, 1, 1, 12), fa = fg.attributes.position, fx = -4.0 + i * .2; for (j = 0; j < fa.count; j++) fa.setY(j, hg(fx, .6 + fa.getZ(j)) + (fa.getY(j) > 0 ? .035 : -.02)); fg.computeVertexNormals(); add(fg, gd, fx, 0, .6); }
+      W.grass(1100, function (i) { var x = -4.0 + (i % 6) * .2 + (rnd(i, 41) - .5) * .07, z = -.13 + rnd(i, 42) * 1.44; return [x, hg(x, z) + .03, z]; }, ["#8f9a3a", "#f0cf62"], .16, .022);
+      W.grass(2600, function (i) { var x = X0 + .05 + rnd(i, 31) * 8.3, z = Z0 + .05 + rnd(i, 32) * 4.4; if (rr(x, z) < 1.1 || (x < -2.85 && z > -.25)) return null; return [x, hg(x, z), z]; }, ["#557f3a", "#93b563"], .08);
+      W.grass(260, function (i) { var a = rnd(i, 51) * 6.28, r = .97 + rnd(i, 52) * .1, x = .55 + Math.cos(a) * 3.1 * r, z = 1.5 + Math.sin(a) * 3.1 * r; return z > Z1 - .05 || z < Z0 + .05 || x > X1 - .05 || a % .9 < .35 ? null : [x, Math.max(-.02, hg(x, z)), z]; }, ["#4d7f36", "#9fb95a"], .26, .02);
+      var TL = []; for (i = 0; i < 120 && TL.length < 26; i++) { var tx = X0 + .25 + rnd(i, 1) * 7.9, tz = Z0 + .2 + rnd(i, 2) * 1.7; if (rr(tx, tz) < 1.13 || (tx < -2 && tz > -1.1) || Math.hypot(tx + 3.3, tz + 1.3) < .55) continue; TL.push([tx, hg(tx, tz), tz, .75 + rnd(i, 3) * .4, TL.length % 4 === 1]); } W.trees(TL);
+      W.house(-3.3, hg(-3.3, -1.3), -1.3, .15, "#a8452f", 1.7);
       /* нүктелік бөлшектер */
       var m4 = new T.Matrix4(), qt = new T.Quaternion(), eu = new T.Euler(), v = new T.Vector3(), s = new T.Vector3();
       function inst(ge, col, n, em) { var m = new T.InstancedMesh(ge, new T.MeshStandardMaterial({ color: C(col), roughness: .45, emissive: C(em || "#000000"), emissiveIntensity: em ? .3 : 0 }), n); m.frustumCulled = false; m.renderOrder = 6; S.add(m); return m; }
@@ -112,7 +114,7 @@
       var nA = 420, nS = 110, nO = 90, nP = 60, nH = 40, nW = 60, pt = {};
       var al = inst(new T.SphereGeometry(.055, 10, 8), "#5b9a2f", nA, "#3f7a1a"), sk = inst(new T.SphereGeometry(.035, 8, 6), "#6d6a2c", nS), ox = inst(new T.SphereGeometry(.036, 10, 8), "#7fd0ff", nO, "#4ab3f0"), ph = inst(new T.SphereGeometry(.045, 10, 8), "#e0702c", nP, "#c2521a"), hy = inst(new T.SphereGeometry(.045, 10, 8), "#e8d23c", nH, "#b89a10"), wd = inst(new T.ConeGeometry(.035, .5, 5), "#3f8a3a", nW);
       function pts(n, k) { return pt[k] || (pt[k] = Array.apply(null, Array(n)).map(function (_, i) { return inLake(i, k); })); }
-      var fish = []; for (i = 0; i < 5; i++) { var G = new T.Group(), fm = M("life", { color: i % 2 ? "#c98b45" : "#8a9ba8", roughness: .4 }), bo = add(new T.SphereGeometry(.13, 18, 12), fm, 0, 0, 0, G); bo.scale.set(1.45, .7, .42); var tl = add(new T.ConeGeometry(.09, .14, 4), fm, -.23, 0, 0, G); tl.rotation.z = -Math.PI / 2; tl.scale.z = .3; G.userData = { a: rnd(i, 60) * 6.28, y: -.45 - rnd(i, 61) * .55, r: .5 + rnd(i, 62) * .5, x: .2 + (i - 2) * .55, w: (i % 2 ? 1 : -1) * (.35 + rnd(i, 63) * .2), fl: 0 }; S.add(G); fish.push(G); }
+      var fish = []; for (i = 0; i < 5; i++) { var G = W.fishy(["#c98b45", "#6f8796", "#d9772e"][i % 3], 1.05); G.userData = { a: rnd(i, 60) * 6.28, y: -.45 - rnd(i, 61) * .55, r: .5 + rnd(i, 62) * .5, x: .2 + (i - 2) * .55, w: (i % 2 ? 1 : -1) * (.35 + rnd(i, 63) * .2), fl: 0 }; S.add(G); fish.push(G); }
       var cur = {}, k0; for (k0 in LK[0][3]) cur[k0] = LK[0][3][k0]; var cT = [C("#3f9fc4"), C("#5c9a3c")], cF = [C("#2f86ad"), C("#6b8a3f")], LB = [W.label("балдыр", 1.3, .28, 1.7), W.label("O₂", -.2, -1.0, 1.95), W.label("фосфат, нитрат", -2.6, .62, 1.0), W.label("өлген балдыр", 1.6, -.95, 1.95), W.label("H₂S", .8, -1.35, 1.95), W.label("түптік шөгінді", .55, -2.12, 1.95), W.label("су өсімдіктері", 2.2, -.75, 1.95)];
       st.set = function () { var i = st.i; [i > 1, i < 3, i === 1, i === 3, i === 4, i !== 4, i === 0].forEach(function (o, k) { LB[k].on = o; }); }; st.set();
       return { tick: function (dt, t) {
@@ -148,11 +150,11 @@
     ui: function (el, st) { st.i = 0; function show() { var l = PL[st.i]; press(el, "data-l", st.i); el.querySelector(".eco-eq").textContent = l[2]; el.querySelector(".eco-tx p").textContent = l[3]; if (st.set) st.set(); } steps(el, st, PL, "data-l", show); show(); },
     scene: function (T, W, st) {
       var S = W.S, C = W.C, M = W.M, add = W.add, i, con = M("tech", { color: "#c9ced3", roughness: .85 }), dk = M("tech", { color: "#56636f", roughness: .5, metalness: .3 }), pipe = M("tech", { color: "#3f7f9d", roughness: .4, metalness: .2 }), brn = M("tech", { color: "#7a5638", roughness: .5 });
-      add(new T.BoxGeometry(13.4, .3, 4.2), M("ground", { color: "#86ad60", roughness: .95 }), 0, -.75, -.2); add(new T.BoxGeometry(13.4, .7, 4.2), M("ground", { color: "#8b6a48", roughness: .95 }), 0, -1.25, -.2); add(new T.BoxGeometry(13.4, .35, 4.2), M("ground", { color: "#8f949b" }), 0, -1.77, -.2);
+      add(new T.BoxGeometry(13.4, .3, 4.2), M("ground", { color: "#6f9a50", roughness: .95 }), 0, -.75, -.2); add(new T.BoxGeometry(13.4, .7, 4.2), M("ground", { color: "#8b6a48", roughness: .95 }), 0, -1.25, -.2); add(new T.BoxGeometry(13.4, .35, 4.2), M("ground", { color: "#8f949b" }), 0, -1.77, -.2);
       /* ыдыстар: алдыңғы жағы ашық кесік */
       var TK = [{ x: -5.35, w: 1.2, c: "#8a7350", o: .72 }, { x: -3.8, w: 1.4, c: "#857553", o: .66 }, { x: -1.95, w: 1.8, c: "#7f8158", o: .55, hop: 1 }, { x: .55, w: 2.7, c: "#8c6a44", o: .6 }, { x: 3.05, w: 1.8, c: "#5fa9bd", o: .42, hop: 1 }, { x: 4.85, w: 1.3, c: "#4fb3dc", o: .36 }], H = 1.35, D = 1.7, Y = -.6;
       TK.forEach(function (k) {
-        add(new T.BoxGeometry(k.w, .08, D), con, k.x, Y + .04, 0); add(new T.BoxGeometry(k.w, H, .08), con, k.x, Y + H / 2, -D / 2); [-1, 1].forEach(function (s) { add(new T.BoxGeometry(.07, H, D), con, k.x + s * (k.w / 2 - .035), Y + H / 2, 0); }); add(new T.BoxGeometry(k.w, .07, .1), con, k.x, Y + .035, D / 2 - .05);
+        add(new T.BoxGeometry(k.w, .08, D), con, k.x, Y + .04, 0); add(W.rbox(k.w, H, .08, .012), con, k.x, Y + H / 2, -D / 2); [-1, 1].forEach(function (s) { add(W.rbox(.075, H, D, .012), con, k.x + s * (k.w / 2 - .035), Y + H / 2, 0); }); add(new T.BoxGeometry(k.w, .07, .1), con, k.x, Y + .035, D / 2 - .05);
         var w = add(new T.BoxGeometry(k.w - .15, H - .3, D - .06), new T.MeshPhysicalMaterial({ color: C(k.c), roughness: .12, transparent: true, opacity: k.o, depthWrite: false }), k.x, Y + (H - .3) / 2 + .08, .01); w.castShadow = false; w.renderOrder = 5; k.top = Y + H - .22;
         if (k.hop) { var sh = new T.Shape(), hw = k.w / 2 - .08; sh.moveTo(-hw, 0); sh.lineTo(-hw, .5); sh.lineTo(-.22, .06); sh.lineTo(.22, .06); sh.lineTo(hw, .5); sh.lineTo(hw, 0); add(new T.ExtrudeGeometry(sh, { depth: D - .12, bevelEnabled: false }), con, k.x, Y + .08, -D / 2 + .06); }
       });
@@ -161,16 +163,17 @@
       for (i = 0; i < 5; i++) { var a = TK[i], b = TK[i + 1]; tube([[a.x + a.w / 2 - .05, .35, -.2], [b.x - b.w / 2 + .05, .35, -.2]], pipe, .085); }
       tube([[-6.6, .35, -.2], [-5.9, .35, -.2]], brn, .11); tube([[5.45, .3, -.2], [6.05, .3, -.2], [6.2, 0, -.2], [6.2, -.5, -.2]], pipe, .085);
       tube([[3.05, -.55, .6], [3.05, -.95, .95], [.8, -.95, .95], [.55, -.95, .95], [.55, -.62, .8]], brn, .06);
-      var rv = add(new T.BoxGeometry(.85, .06, 4.1), new T.MeshPhysicalMaterial({ color: C("#3f9fc4"), roughness: .08 }), 6.28, -.6, -.2); rv.castShadow = false;
+      var rv = add(new T.BoxGeometry(.85, .06, 4.1), M("water", { color: "#2f8fb8", roughness: .06, wave: .05 }, 1), 6.28, -.6, -.2); rv.castShadow = false;
       /* тор, сырғыш, шамдар, ауа таратқыш, қалақшалар */
       for (i = 0; i < 15; i++) { var br = add(new T.CylinderGeometry(.018, .018, 1.35, 8), dk, -5.2, Y + .68, -.74 + i * .105); br.rotation.z = -.2; }
-      add(new T.BoxGeometry(.5, .12, 1.5), dk, -5.0, Y + H + .06, 0);
+      add(W.rbox(.5, .12, 1.5, .015), dk, -5.0, Y + H + .06, 0);
       for (i = 0; i < 4; i++) { var pp = add(new T.CylinderGeometry(.03, .03, D - .25, 10), dk, -.45 + i * .67, Y + .16, 0); pp.rotation.x = Math.PI / 2; } add(new T.CylinderGeometry(.04, .04, 2.3, 10), dk, .55, Y + .16, -.7).rotation.z = Math.PI / 2; tube([[-.55, Y + .16, -.7], [-.62, .4, -.75], [-.62, 1.0, -.9], [-.4, 1.05, -1.6]], dk, .045);
-      add(new T.BoxGeometry(1.5, .8, .8), M("tech", { color: "#e6e0d4" }), .3, -.2, -1.75); add(new T.BoxGeometry(1.62, .08, .92), dk, .3, .24, -1.75);
+      add(W.rbox(1.5, .8, .8, .012), M("tech", { color: "#e6e0d4" }), .3, -.2, -1.75); add(W.rbox(1.62, .08, .92, .012), dk, .3, .24, -1.75); for (i = 0; i < 4; i++) add(W.rbox(.2, .22, .02, .005), M("tech", { color: "#4f7690", roughness: .12, metalness: .3, tex: null }), -.25 + i * .37, -.12, -1.35);
       var uv = new T.MeshStandardMaterial({ color: C("#b99cff"), emissive: C("#8a5cff"), emissiveIntensity: 1.6 }), lamps = []; for (i = 0; i < 5; i++) { var lm = add(new T.CylinderGeometry(.032, .032, .95, 12), uv, 4.55 + i * .15, Y + .68, .25 - (i % 2) * .4); lamps.push(lm); }
       var arm = [2, 4].map(function (k) { var g = new T.Group(); g.position.set(TK[k].x, TK[k].top + .16, 0); add(new T.BoxGeometry(TK[k].w - .25, .05, .12), dk, 0, 0, 0, g); add(new T.CylinderGeometry(.07, .07, .14, 16), dk, 0, .04, 0, g); add(new T.CylinderGeometry(.022, .022, .95, 8), dk, 0, -.5, 0, g); S.add(g); return g; });
       /* ағаштар */
-      var t1 = M("life", { color: "#7a5a3c" }), t2 = M("life", { color: "#387a47", flatShading: true }); for (i = 0; i < 16; i++) { var x = -6.3 + i * .82 + rnd(i, 1) * .3, z = -2.05 + rnd(i, 2) * .25, kk = .8 + rnd(i, 3) * .5; if (Math.abs(x - .3) < 1.05 || x > 5.7) continue; add(new T.CylinderGeometry(.04, .05, .25, 7), t1, x, -.48, z); add(new T.ConeGeometry(.24 * kk, .75 * kk, 9), t2, x, -.36 + .4 * kk, z); }
+      var TL = []; for (i = 0; i < 22; i++) { var x = -6.4 + i * .58 + rnd(i, 1) * .3, z = -2.05 + rnd(i, 2) * .4; if (Math.abs(x - .3) < 1.05 || x > 5.6) continue; TL.push([x, -.6, z, .95 + rnd(i, 3) * .5, i % 3 === 1]); } W.trees(TL);
+      W.grass(3000, function (i) { var x = -6.65 + rnd(i, 31) * 12.4, z = -2.25 + rnd(i, 32) * 4.1; if (Math.abs(z) < .92 && x > -6 && x < 5.55) return null; return [x, -.6, z]; }, ["#557f3a", "#93b563"], .085);
       /* бөлшектер */
       var m4 = new T.Matrix4(), qt = new T.Quaternion(), eu = new T.Euler(), v = new T.Vector3(), s = new T.Vector3();
       function inst(g, col, n, em) { var m = new T.InstancedMesh(g, new T.MeshStandardMaterial({ color: C(col), roughness: .6, emissive: C(em || "#000"), emissiveIntensity: em ? .35 : 0 }), n); m.frustumCulled = false; m.renderOrder = 3; S.add(m); return m; }
@@ -193,7 +196,7 @@
     }
   };
 
-  var c = document.createElement("style"); c.textContent = ".eco-rg{display:block;font-size:15px}.eco-rg span{display:flex;justify-content:space-between}.eco-rg b{font-size:18px}.main .eco-rg input[type=range]{width:100%;height:5px!important;min-height:0!important;margin:16px 0;padding:0;accent-color:var(--pa);touch-action:pan-y}.eco-stp button{padding-top:3px;padding-bottom:3px;min-height:38px}.eco-stp b{flex:none;width:20px;text-align:center;color:var(--pa)}.eco-b .eco-stp{gap:5px}.eco-3d[data-k=eco6]{grid-template-columns:minmax(0,1fr)}.eco-3d[data-k=eco6] .eco-pn{border-left:0;border-top:1px solid var(--line)}@media(min-width:901px){.eco-3d[data-k=eco6] .eco-st{min-height:400px}.eco-3d[data-k=eco6] .eco-stp{display:flex;flex-wrap:wrap}.eco-3d[data-k=eco6] .eco-pn{display:grid;grid-template-columns:minmax(0,1fr) auto}.eco-3d[data-k=eco6] .eco-stp{grid-column:1/-1}}.eco-bars div:not(:has(b)){grid-template-columns:86px minmax(0,1fr)}@media(max-width:900px){.eco-stp button{min-height:40px}}"; document.head.appendChild(c);
+  var c = document.createElement("style"); c.textContent = ".eco-rg{display:block;font-size:15px}.eco-rg span{display:flex;justify-content:space-between}.eco-rg b{font-size:18px}.main .eco-rg input[type=range]{width:100%;height:5px!important;min-height:0!important;margin:16px 0;padding:0;accent-color:var(--pa);touch-action:pan-y}.eco-stp button{padding-top:3px;padding-bottom:3px;min-height:38px}.eco-stp b{flex:none;width:20px;text-align:center;color:var(--pa)}.eco-stp{gap:5px!important}.eco-3d[data-k=eco6]{grid-template-columns:minmax(0,1fr)}.eco-3d[data-k=eco6] .eco-pn{border-left:0;border-top:1px solid var(--line)}@media(min-width:901px){.eco-3d[data-k=eco6] .eco-st{min-height:400px}.eco-3d[data-k=eco6] .eco-stp{display:flex;flex-wrap:wrap}.eco-3d[data-k=eco6] .eco-pn{display:grid;grid-template-columns:minmax(0,1fr) auto}.eco-3d[data-k=eco6] .eco-stp{grid-column:1/-1}}.eco-bars div:not(:has(b)){grid-template-columns:86px minmax(0,1fr)}@media(max-width:900px){.eco-stp button{min-height:40px}}"; document.head.appendChild(c);
   all(document, ".eco-3d").forEach(function (e) { CHB_ECO3D.mount(e, e.getAttribute("data-k")); });
 })(0);
 /* ECO3D2-END */

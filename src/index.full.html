@@ -20911,8 +20911,8 @@ var h=(location.hash||"").replace(/^#/,"").split("/")[0];if((h==="about"||h==="s
 })(0);
 /* VID3D-END */</script><script>/* ECO-BEGIN */
 /* chembilim · V284: «Химиялық экология» бөлімі (CRS.eco), 1-модуль «Негіздер»: ec1, ec2, ec3.
-   Мазмұны осында, тізімі (атауы, lead, key) негізгі кодтағы CRS.eco-да. Сабақ беті: атауы бар тақырып блоктары 2 бағанда,
-   бір 3D көрініс (vendor/eco3d.js), сұрақтар соңындағы «Өзіңді тексер» бетінде.
+   Мазмұны осында, тізімі (атауы, lead, key) негізгі кодтағы CRS.eco-да. Сабақ беті — жалпы химияныкімен бірдей
+   (бір баған, crsLesson); блоктар conv() арқылы сол беттің блоктарына айналады, көрнекілік — бір 3D көрініс (vendor/eco3d.js).
    Жаңа сабақ қосу: CRS.eco.L-ге {id,t,lead,key,body:[],check:[]}, mods санын өзгерту, осында D.<id> жазу.
    Дереккөздер әр сабақтың соңында (src) көрсетілген. */
 (function boot(n) {
@@ -20923,7 +20923,9 @@ var h=(location.hash||"").replace(/^#/,"").split("/")[0];if((h==="about"||h==="s
   function TB(h, r) { return { t: "tbl", h: h, r: r }; }
   /* блок: түрі (def|rule|deep|warn|calc|life|tbl), атауы, мазмұны, кең бе */
   function b(k, l, x, w) { return { k: k, l: l, x: x, w: w }; }
-  function calc(q, giv, st, ans) { return b("calc", "Есеп шығару үлгісі", [P("**" + q + "**"), P("Берілгені: " + giv), O(st), P("Жауабы: **" + ans + "**")]); }
+  /* есеп үлгісі: сұрақ, берілгені («;» арқылы), қадамдар («Атауы: есептеу»), жауабы, табу керегі */
+  function stp(x) { var m = x.match(/^([^:=]*[^\s:=]): (.+)$/) || x.match(/^([^=≈]{1,40}?) [=≈] /); return m ? [m[2] ? m[1] : m[1] + " мәні", m[2] || x] : ["Қорытынды", x]; }
+  function calc(q, giv, st, ans, f) { return { k: "calc", x: [{ t: "ex", title: q, given: giv.replace(/\.$/, "").split("; "), find: f || "жауабын есептеу", steps: st.map(stp), ans: ans }] }; }
   function fig(id, cap) { return { fig: id, cap: cap }; }
   var D = {};
 
@@ -20954,7 +20956,7 @@ var h=(location.hash||"").replace(/^#/,"").split("/")[0];if((h==="about"||h==="s
       { h: "Ластағыштың концентрациясын өрнектеу", b: [
         b("def", "Өлшем бірліктері", [U(["**мг/м³** — 1 м³ ауадағы заттың массасы. Санитарлық нормалар осы бірлікте беріледі.", "**ppm** — газдың миллион бөлшекке шаққандағы көлемдік үлесі: 1 ppm = 10^{-4} %.", "**ppb** — миллиард бөлшекке шаққандағы үлес: 1 ppm = 1000 ppb.", "Сұйылтылған сулы ерітіндіде 1 мг/л ≈ 1 ppm (массалық үлес)."])]),
         b("rule", "Бірлікті айналдыру", [E("C(мг/м³) = C(ppm) · M / V_{m}", "M — молярлық масса, г/моль; V_{m} = 24,47 л/моль (25 °C, 101,3 кПа)"), P("Молярлық көлем температураға тәуелді, сондықтан мг/м³ мәнімен бірге өлшеу температурасы көрсетіледі. ppm температураға тәуелсіз.")]),
-        calc("Ауадағы SO₂ үлесі 0,20 ppm. Массалық концентрациясын табыңыз (25 °C, 101,3 кПа).", "C = 0,20 ppm; M(SO₂) = 64,06 г/моль; V_{m} = 24,47 л/моль.", ["1 м³ ауадағы SO₂ көлемі: 0,20 · 10^{-6} · 1000 л = 2,0 · 10^{-4} л.", "Зат мөлшері: 2,0 · 10^{-4} / 24,47 = 8,17 · 10^{-6} моль.", "Массасы: 8,17 · 10^{-6} · 64,06 = 5,24 · 10^{-4} г = 0,52 мг."], "≈ 0,52 мг/м³"),
+        calc("Ауадағы SO₂ үлесі 0,20 ppm. Массалық концентрациясын табыңыз (25 °C, 101,3 кПа).", "C = 0,20 ppm; M(SO₂) = 64,06 г/моль; V_{m} = 24,47 л/моль.", ["1 м³ ауадағы SO₂ көлемі: 0,20 · 10^{-6} · 1000 л = 2,0 · 10^{-4} л.", "Зат мөлшері: 2,0 · 10^{-4} / 24,47 = 8,17 · 10^{-6} моль.", "Массасы: 8,17 · 10^{-6} · 64,06 = 5,24 · 10^{-4} г = 0,52 мг."], "≈ 0,52 мг/м³", "C, мг/м³"),
         b("def", "Шекті рауалы концентрация (ШРК)", [P("**ШРК** — адам денсаулығына өмір бойы әсер еткенде де зиян келтірмейтін, заңмен бекітілген ең жоғары концентрация. Бағыттас әсер ететін бірнеше зат болса, олардың үлестері қосылады:"), E("C_1/ШРК_1 + C_2/ШРК_2 + … ≤ 1"), P("Әр зат нормадан аспағанымен, қосынды 1-ден асса, ауа ластанған деп есептеледі.")])
       ] }
     ],
@@ -20976,12 +20978,12 @@ var h=(location.hash||"").replace(/^#/,"").split("/")[0];if((h==="about"||h==="s
         b("def", "Тасымал түрлері", [U(["**Адвекция** — затты желдің немесе ағыстың өзімен бірге алып кетуі. Алысқа тасымалдың негізгі жолы.", "**Диффузия** — концентрациясы жоғары жерден төмен жерге молекулалардың жылулық қозғалысымен таралуы.", "**Турбуленттік араласу** — құйындар арқылы араласу; ауа мен өзенде молекулалық диффузиядан әлдеқайда жылдам.", "**Шөгу** — бөлшектің ауырлық күшімен түсуі (құрғақ) немесе жауынмен шайылуы (ылғалды)."])]),
         b("rule", "Фик заңы", [E("J = −D · dC/dx", "J — диффузиялық ағын, моль/(м²·с); D — диффузия коэффициенті, м²/с"), P("Минус таңбасы ағынның концентрация азаятын бағытқа жүретінін көрсетеді. Айырма үлкен әрі қашықтық аз болса, ағын күшті.")]),
         b("rule", "Ағын суда араласу", [P("Ақаба су өзенге құйылып, толық араласса, заттың массасы сақталады:"), E("C = (Q_1C_1 + Q_2C_2) / (Q_1 + Q_2)", "Q — су шығыны, м³/с; C — концентрация, мг/л; 1 — өзен, 2 — ақаба су"), P("Сұйылту ластағышты жоймайды, тек концентрациясын төмендетеді.")]),
-        calc("Өзен суында 0,020 мг/л фенол бар, шығыны 20 м³/с. Оған фенолы 8,0 мг/л ақаба су 0,50 м³/с құйылады. Толық араласқаннан кейінгі концентрация қандай?", "Q₁ = 20; C₁ = 0,020; Q₂ = 0,50; C₂ = 8,0.", ["Массалық ағындар: 20 · 0,020 = 0,40 г/с; 0,50 · 8,0 = 4,0 г/с.", "Жалпы шығын: 20 + 0,50 = 20,5 м³/с.", "C = 4,40 / 20,5 = 0,215 мг/л."], "≈ 0,21 мг/л, бастапқыдан 10 есе жоғары")
+        calc("Өзен суында 0,020 мг/л фенол бар, шығыны 20 м³/с. Оған фенолы 8,0 мг/л ақаба су 0,50 м³/с құйылады. Толық араласқаннан кейінгі концентрация қандай?", "Q₁ = 20; C₁ = 0,020; Q₂ = 0,50; C₂ = 8,0.", ["Массалық ағындар: 20 · 0,020 = 0,40 г/с; 0,50 · 8,0 = 4,0 г/с.", "Жалпы шығын: 20 + 0,50 = 20,5 м³/с.", "C = 4,40 / 20,5 = 0,215 мг/л."], "≈ 0,21 мг/л, бастапқыдан 10 есе жоғары", "C, мг/л")
       ] },
       { h: "Орта бөліктері арасында таралу", b: [
         fig("eco2", "1 км² үлгі ортаға түскен заттың тепе-теңдіктегі таралуы. Затты ауыстырып, пайыздарды салыстырыңыз."),
         b("def", "Таралу коэффициенттері", [P("Тепе-теңдікте заттың екі фазадағы концентрацияларының қатынасы тұрақты:"), U(["**K_{aw}** (ауа/су) = H / RT, мұндағы H — Генри тұрақтысы. Үлкен болса, зат суда қалмай, ауаға ұшады.", "**K_{ow}** (октанол/су) — заттың майда ерігіштігінің өлшемі. Әдетте lg K_{ow} түрінде беріледі.", "**K_{oc}** (органикалық көміртек/су) — топырақ пен шөгіндінің органикалық затына сіңуі.", "**K_{d}** = K_{oc} · f_{oc}, мұндағы f_{oc} — топырақтағы органикалық көміртек үлесі."])]),
-        calc("Бензолдың ауа/су таралу коэффициентін 25 °C-та есептеңіз.", "H = 5,5 · 10^{-3} атм·м³/моль; R = 8,206 · 10^{-5} атм·м³/(моль·К); T = 298 К.", ["RT = 8,206 · 10^{-5} · 298 = 0,02445 атм·м³/моль.", "K_{aw} = 5,5 · 10^{-3} / 0,02445 = 0,225."], "K_{aw} ≈ 0,22: ауадағы концентрация судағыдан төрттен бір бөлігіндей, бірақ ауа көлемі мыңдаған есе үлкен, сондықтан бензолдың негізгі массасы ауада"),
+        calc("Бензолдың ауа/су таралу коэффициентін 25 °C-та есептеңіз.", "H = 5,5 · 10^{-3} атм·м³/моль; R = 8,206 · 10^{-5} атм·м³/(моль·К); T = 298 К.", ["RT = 8,206 · 10^{-5} · 298 = 0,02445 атм·м³/моль.", "K_{aw} = 5,5 · 10^{-3} / 0,02445 = 0,225."], "K_{aw} ≈ 0,22: ауадағы концентрация судағыдан төрттен бір бөлігіндей, бірақ ауа көлемі мыңдаған есе үлкен, сондықтан бензолдың негізгі массасы ауада", "K_{aw}"),
         b("tbl", "1-кесте. Үш ластағыштың таралуын анықтайтын қасиеттер (25 °C)", [TB(["Зат", "H, атм·м³/моль", "lg K_{ow}", "lg K_{oc}", "Негізінен қайда жиналады"], [["Бензол C_6H_6", "5,5 · 10^{-3}", "2,13", "1,8–1,9", "ауада"], ["Фенол C_6H_5OH", "3,0 · 10^{-7}", "1,46", "1,21–1,96", "суда"], ["ДДТ C_{14}H_9Cl_5", "8,3 · 10^{-6}", "6,91", "5,18", "топырақ пен шөгіндіде"]])], 1),
         b("deep", "Үлгі қалай есептелген?", [P("Көріністе зат ыдырамайды, барлық фаза тепе-теңдікте деп алынған (Маккейдің I деңгейлі үлгісінің қарапайым түрі). Аудан 1 км²: ауа биіктігі 1000 м; көл ауданы 0,5 км², тереңдігі 10 м; құрғақ топырақ 7,5 · 10⁷ кг, f_{oc} = 2 %; шөгінді 1,5 · 10⁷ кг, f_{oc} = 4 %; балық көлемі 5 м³, майлылығы 5 %. Бұл өлшемдер оқу үшін таңдалған; нақты жерде пайыздар басқаша болады.")]),
         b("rule", "Қасиет бойынша болжау", [U(["H үлкен, ерігіштігі аз → **ауа**.", "H аз, суда жақсы ериді → **су**.", "lg K_{ow} үлкен → **топырақ, шөгінді, май тіні**.", "Ион түріндегі металдар ұшпайды; оларды pH, тұнба түзу және ион алмасу басқарады."])])
@@ -20989,7 +20991,7 @@ var h=(location.hash||"").replace(/^#/,"").split("/")[0];if((h==="about"||h==="s
       { h: "Ортадағы түрлену және ыдырау", b: [
         b("def", "Химиялық және биологиялық түрлену", [U(["**Гидролиз**: сумен ыдырау; күрделі эфирлер мен фосфорорганикалық пестицидтерге тән, жылдамдығы pH-қа тәуелді.", "**Фотолиз**: жарық әсерінен байланыстың үзілуі.", "**Радикалды тотығу**: атмосферадағы негізгі тотықтырғыш — гидроксил радикалы •OH.", "**Биологиялық ыдырау**: микробтар затты қорек етіп, соңында CO₂ мен суға дейін тотықтырады."])]),
         b("rule", "Бірінші ретті ыдырау", [P("Ластағыштың концентрациясы төмен болғанда, ыдырау көбіне бірінші ретті реакция ретінде сипатталады:"), E("C = C_0 · e^{−kt};  t_{½} = ln2 / k", "k — жылдамдық тұрақтысы, тәулік⁻¹; t_{½} — жартылай ыдырау уақыты")]),
-        calc("Көлдегі пестицид k = 0,050 тәулік⁻¹ тұрақтысымен ыдырайды. Концентрациясы қанша тәулікте 10 есе азаяды?", "k = 0,050 тәулік⁻¹; C₀/C = 10.", ["Жартылай ыдырау уақыты: t_{½} = 0,693 / 0,050 = 13,9 тәулік.", "t = ln(C₀/C) / k = ln10 / 0,050 = 2,303 / 0,050 = 46 тәулік."], "≈ 46 тәулік"),
+        calc("Көлдегі пестицид k = 0,050 тәулік⁻¹ тұрақтысымен ыдырайды. Концентрациясы қанша тәулікте 10 есе азаяды?", "k = 0,050 тәулік⁻¹; C₀/C = 10.", ["Жартылай ыдырау уақыты: t_{½} = 0,693 / 0,050 = 13,9 тәулік.", "t = ln(C₀/C) / k = ln10 / 0,050 = 2,303 / 0,050 = 46 тәулік."], "≈ 46 тәулік", "t_{½} және 10 есе азаю уақыты"),
         b("def", "Тұрақты органикалық ластағыштар", [P("Стокгольм конвенциясы (D қосымшасы) затты мына белгілер бойынша іріктейді:"), U(["суда жартылай ыдырау уақыты 2 айдан, топырақта немесе шөгіндіде 6 айдан ұзақ;", "судағы ағзаларда жинақталу коэффициенті 5000-нан жоғары немесе, ол белгісіз болса, lg K_{ow} > 5;", "алыс қашықтыққа тасымалдануы және зиянды әсері дәлелденген."]), P("ДДТ осы белгілерге сай келеді.")])
       ] },
       { h: "Биожинақталу және қоректік тізбек", b: [
@@ -21022,7 +21024,7 @@ var h=(location.hash||"").replace(/^#/,"").split("/")[0];if((h==="about"||h==="s
       { h: "Көміртек айналымы", b: [
         b("rule", "Екі негізгі жол", [P("Биологиялық жол: фотосинтез CO₂-ні байланыстырады, тыныс алу мен ыдырау қайтарады. Геохимиялық жол: CO₂ суда еріп, карбонат түрінде шөгеді."), E("CO_2 + H_2O + CaCO_3 ⇌ Ca^{2+} + 2HCO_3^{-}", "оңға — әктастың еруі, солға — карбонаттың шөгуі")]),
         b("tbl", "2-кесте. Антропогендік CO₂ балансы, 2014–2023 жылдардың орташасы", [TB(["Ағын", "Гт С/жыл"], [["Қазба отыны мен цемент", "+9,7 ± 0,5"], ["Жер пайдалануды өзгерту (орман кесу)", "+1,1 ± 0,7"], ["Мұхиттың жұтуы", "−2,9 ± 0,4"], ["Құрлық экожүйелерінің жұтуы", "−3,2 ± 0,9"], ["Атмосферада жиналғаны", "5,2 ± 0,02"]]), P("Баланс дәл нөлге тең болмайды: әр ағын бөлек өлшенеді, қателіктері бар.")]),
-        calc("Шығарылған CO₂-нің қандай бөлігі атмосферада қалады? Бұл CO₂ үлесін жылына неше ppm-ге өсіреді?", "шығарынды 9,7 + 1,1 = 10,8 Гт С/жыл; жиналуы 5,2 Гт С/жыл; 1 ppm CO₂ ≈ 2,12 Гт С.", ["Қалатын үлес: 5,2 / 10,8 = 0,48.", "Өсім: 5,2 / 2,12 = 2,45 ppm/жыл."], "шамамен 48 %; ≈ 2,5 ppm/жыл"),
+        calc("Шығарылған CO₂-нің қандай бөлігі атмосферада қалады? Бұл CO₂ үлесін жылына неше ppm-ге өсіреді?", "шығарынды 9,7 + 1,1 = 10,8 Гт С/жыл; жиналуы 5,2 Гт С/жыл; 1 ppm CO₂ ≈ 2,12 Гт С.", ["Қалатын үлес: 5,2 / 10,8 = 0,48.", "Өсім: 5,2 / 2,12 = 2,45 ppm/жыл."], "шамамен 48 %; ≈ 2,5 ppm/жыл", "қалатын үлес; өсім, ppm/жыл"),
         b("life", "Атмосферадағы өзгеріс", [P("1750 жылы ауада шамамен 278 ppm CO₂ болған, 2023 жылы — 419,3 ppm. Атмосферадағы көміртек массасы 590 Гт-дан 890 Гт-ға өсті. Мұхит жұтқан CO₂ суды қышқылдандырып, карбонат иондарын азайтады:"), E("CO_2 + CO_3^{2-} + H_2O → 2HCO_3^{-}"), P("Соның салдарынан маржан мен моллюскіге CaCO₃ қаңқасын құру қиындайды.")])
       ] },
       { h: "Азот айналымы", b: [
@@ -21038,7 +21040,7 @@ var h=(location.hash||"").replace(/^#/,"").split("/")[0];if((h==="about"||h==="s
       { h: "Фосфор айналымы", b: [
         b("rule", "Газсыз айналым", [P("Фосфордың табиғатта тұрақты газ түрі жоқ, сондықтан ол атмосфера арқылы қайтып келмейді. Жолы бір бағытты: тау жынысы → топырақ → су → шөгінді. Қайтуы тек тау түзілу арқылы, миллиондаған жылда. Осы себепті фосфор — көптеген экожүйеде өсімді шектейтін элемент.")]),
         b("def", "Эвтрофтану", [P("**Эвтрофтану** — суда қоректік элементтер (P, N) көбейіп, балдырлардың жаппай өсуі. Балдыр өлгенде оны микробтар ыдыратып, судағы оттекті тауысады; балық қырылады, шөгіндіден H₂S бөлінеді.")]),
-        calc("Балдырдың орташа құрамы C₁₀₆H₂₆₃O₁₁₀N₁₆P. Көлге түскен 1,0 г фосфордан түзілген балдыр толық тотыққанда неше грамм O₂ жұмсалады?", "1 моль P-ге сәйкес балдыр 138 моль O₂ жұмсайды; M(P) = 30,97; M(O₂) = 32,00 г/моль.", ["n(P) = 1,0 / 30,97 = 0,0323 моль.", "n(O₂) = 138 · 0,0323 = 4,46 моль.", "m(O₂) = 4,46 · 32,00 = 143 г."], "≈ 143 г O₂. Сондықтан ақаба суды фосфаттан тазалау маңызды"),
+        calc("Балдырдың орташа құрамы C₁₀₆H₂₆₃O₁₁₀N₁₆P. Көлге түскен 1,0 г фосфордан түзілген балдыр толық тотыққанда неше грамм O₂ жұмсалады?", "1 моль P-ге сәйкес балдыр 138 моль O₂ жұмсайды; M(P) = 30,97; M(O₂) = 32,00 г/моль.", ["n(P) = 1,0 / 30,97 = 0,0323 моль.", "n(O₂) = 138 · 0,0323 = 4,46 моль.", "m(O₂) = 4,46 · 32,00 = 143 г."], "≈ 143 г O₂. Сондықтан ақаба суды фосфаттан тазалау маңызды", "m(O₂)"),
         b("deep", "Балдырдың толық тотығуы", [P("Редфилд қатынасы C : N : P = 106 : 16 : 1 теңіз планктонының орташа құрамын көрсетеді. Оның тотығу теңдеуі:"), E("(CH_2O)_{106}(NH_3)_{16}(H_3PO_4) + 138O_2 → 106CO_2 + 16HNO_3 + H_3PO_4 + 122H_2O"), P("106 моль O₂ көміртекті, 32 моль O₂ азотты тотықтыруға кетеді.")]),
         b("tbl", "3-кесте. Төрт айналымды салыстыру", [TB(["Элемент", "Газ түрі", "Негізгі резервуар", "Адамның негізгі әсері", "Экологиялық салдары"], [["C", "CO_2, CH_4", "карбонатты жыныстар", "қазба отынын жағу, орман кесу", "климаттың жылынуы, мұхиттың қышқылдануы"], ["N", "N_2, N_2O, NO_{x}", "атмосфера", "тыңайтқыш, отын жағу", "эвтрофтану, нитрат, озон"], ["S", "SO_2, H_2S", "сульфат пен сульфид жыныстары, теңіз суы", "көмір жағу, кен балқыту", "қышқыл жауын"], ["P", "жоқ", "апатит, фосфорит", "тыңайтқыш, жуғыш заттар", "эвтрофтану, қордың сарқылуы"]])], 1)
       ] }
@@ -21055,70 +21057,47 @@ var h=(location.hash||"").replace(/^#/,"").split("/")[0];if((h==="about"||h==="s
   };
 
   /* ---------- CRS-ке қосу: body — іздеу, learn/ мәтіндік беттері және тест үшін ---------- */
+  /* блокты жалпы химия сабағының блоктарына айналдыру: бәрі бір бағанда, ретімен */
+  function low(q) { var a = q.x[0], x = q.x.slice(); if (a.t === "p" && !/^\*\*/.test(a.x)) x[0] = P("**" + q.l + (/[?!]$/.test(q.l) ? "** " : ".** ") + a.x); else if (a.t === "eq" || a.t === "ul" || a.t === "ol") x.unshift(P("**" + q.l + "**")); return x; }
+  function conv(q) {
+    if (q.fig) return [{ t: "ecofig", id: q.fig, cap: q.cap }];
+    if (q.k === "calc") return q.x;
+    if (q.k === "tbl") return [{ t: "ecocap", x: q.l }].concat(q.x);
+    if ((q.k === "warn" || q.k === "life") && q.x.length === 1 && q.x[0].t === "p") return [{ t: q.k === "warn" ? "err" : "life", x: (/^(Жиі|Нақты мысал$)/.test(q.l) ? "" : "**" + q.l + ".** ") + q.x[0].x }];
+    if (q.k === "deep" && q.x.length === 1 && q.x[0].t === "p") return [{ t: "note", x: "**" + q.l + (/[?!]$/.test(q.l) ? "** " : ".** ") + q.x[0].x }];
+    return low(q);
+  }
+  var lxP = lxBlock; lxBlock = function (a) {
+    if (a.t === "ecofig") return '<figure class="eco-f"><div class="eco-3d" data-k="' + a.id + '"></div><figcaption>' + rich(a.cap) + "</figcaption></figure>";
+    if (a.t === "ecocap") return '<p class="eco-cap">' + rich(a.x) + "</p>";
+    if (a.t === "ecosrc") return '<div class="eco-src"><b>Дереккөздер</b><ul>' + a.x.map(function (x) { return "<li>" + rich(x) + "</li>"; }).join("") + "</ul></div>";
+    return lxP(a);
+  };
   function fill(l) {
     var d = D[l.id]; if (!d) return; var o = [];
-    d.sec.forEach(function (s) { o.push({ t: "h", x: s.h }); s.b.forEach(function (q) { if (q.fig) return; if (q.l) o.push(P("**" + q.l + "**")); o = o.concat(q.x); }); });
-    o.push({ t: "h", x: "Дереккөздер" }, U(d.src)); l.body = o; l.check = d.check; LX[l.id] = LX[l.id] || {}; LX[l.id].game = d.game;
+    d.sec.forEach(function (s) { o.push({ t: "h", x: s.h }); s.b.forEach(function (q) { o = o.concat(conv(q)); }); });
+    if (d.sum) o.push({ t: "note", x: "Қорытынды: " + d.sum });
+    o.push({ t: "ecosrc", x: d.src }); l.body = o; l.check = d.check; LX[l.id] = LX[l.id] || {}; LX[l.id].game = d.game;
   }
   CRS.eco.L.forEach(fill);
   /* келесі модульдер (vendor/eco_m*.js) осы арқылы қосылады */
   window.CHB_ECO = { add: function (o) { CRS.eco.L.forEach(function (l) { if (o[l.id]) { D[l.id] = o[l.id]; fill(l); } }); if (/^#(eco|chem)\b/.test(location.hash) && window.chbRR) window.chbRR(); }, P: P, U: U, O: O, E: E, TB: TB, b: b, calc: calc, fig: fig };
 
   /* ---------- бет ---------- */
-  function lay(g) {
-    var two = g.clientWidth >= 700, c = g._c, i;
-    [].slice.call(g.children).forEach(function (r) { if (r._b) r._b.forEach(function (x) { g.appendChild(x); }); }); [].slice.call(g.querySelectorAll(".eco-r")).forEach(function (r) { r.remove(); });
-    c.forEach(function (x) { x.style.flexGrow = ""; g.appendChild(x); }); if (!two) return;
-    var run = []; function flush() {
-      if (!run.length) return; var r = document.createElement("div"), L = document.createElement("div"), R = document.createElement("div"), a = 0, z = 0; r.className = "eco-r"; r._b = run; r.append(L, R); g.insertBefore(r, run[0]);
-      /* екі бағанның биіктігі ең жақын болатын бөлу (блок саны аз) */
-      var H = run.map(function (x) { return x._h; }), n = run.length, best = 1e9, bm = 1; for (var m = 1; m < 1 << n; m += 2) { a = z = 0; for (i = 0; i < n; i++) if (m >> i & 1) a += H[i]; else z += H[i]; if (Math.abs(a - z) < best - 1) { best = Math.abs(a - z); bm = m; } }
-      run.forEach(function (x, k) { (bm >> k & 1 ? L : R).appendChild(x); }); if (n === 1) r.classList.add("one"); run = [];
-    }
-    g.classList.add("eco-ms"); c.forEach(function (x) { x._h = x.offsetHeight + 12; }); g.classList.remove("eco-ms");
-    c.forEach(function (x) { if (x.classList.contains("w")) { flush(); } else run.push(x); }); flush();
-  }
-  function blk(q) { if (q.fig) return '<figure class="eco-b w eco-f"><div class="eco-3d" data-k="' + q.fig + '"></div><figcaption>' + q.cap + "</figcaption></figure>"; return '<div class="eco-b k-' + q.k + (q.w ? " w" : "") + '"><div class="eco-bl">' + rich(q.l) + "</div>" + q.x.map(lxBlock).join("") + "</div>"; }
-  function render(A, t, a, prev) {
-    var L = t.L, i = L.indexOf(a), sp = L[i - 1], nx = L[i + 1], d = D[a.id];
-    var h = '<div class="mh"><p class="crumb"><a href="#chem">Химия бөлімдері</a> · <a href="#eco">' + t.sh + "</a> · " + (i + 1) + "-сабақ</p><h1>" + fmt(a.t) + '</h1><p class="lead">' + rich(a.lead) + '</p></div><nav class="eco-nav" aria-label="Сабақ тақырыптары">' + d.sec.map(function (s, k) { return '<button type="button" data-go="' + k + '">' + s.h + "</button>"; }).join("") + "</nav>";
-    d.sec.forEach(function (s, k) { h += '<section class="eco-s" data-s="' + k + '"><h2>' + s.h + '</h2><div class="eco-g">' + s.b.map(blk).join("") + "</div></section>"; });
-    h += '<div class="eco-src"><b>Дереккөздер</b><ul>' + d.src.map(function (x) { return "<li>" + rich(x) + "</li>"; }).join("") + "</ul></div>";
-    h += '<div class="eco-end"><p>Сабақ аяқталды. Енді білгеніңізді тексеріңіз: қысқа тест және ойын.</p><div><button type="button" class="btn pri eco-go">Өзіңді тексер →</button><a class="btn" href="#practice/task">Есептер →</a></div></div>';
-    h += '<nav class="gl-pager" aria-label="Сабақтар">' + (sp ? '<a class="btn" href="#eco/' + sp.id + '">← ' + fmt(sp.t) + "</a>" : "<span></span>") + (nx ? '<a class="btn pri" href="#eco/' + nx.id + '">' + fmt(nx.t) + " →</a>" : '<a class="btn pri" href="#eco">Сабақтар тізіміне</a>') + "</nav>";
-    A.classList.remove("tbk-test", "tbk-on"); A.innerHTML = h;
-    var G = [].slice.call(A.querySelectorAll(".eco-g")); G.forEach(function (g) { g._c = [].slice.call(g.children); });
-    if (window.CHB_ECO3D) [].forEach.call(A.querySelectorAll(".eco-3d"), function (e) { CHB_ECO3D.mount(e, e.getAttribute("data-k")); });
-    var w = 0; function all() { G.forEach(lay); }
-    if ("ResizeObserver" in window) { var ro = new ResizeObserver(function () { if (!G[0].isConnected) { ro.disconnect(); return; } if (G[0].clientWidth !== w) { w = G[0].clientWidth; all(); } }); ro.observe(G[0]); } else all();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (G[0].isConnected) all(); });
-    A.querySelector(".eco-nav").addEventListener("click", function (e) { var q = e.target.closest("[data-go]"), s = q && A.querySelector('.eco-s[data-s="' + q.getAttribute("data-go") + '"]'); if (s) s.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "start" }); });
-    A.querySelector(".eco-go").addEventListener("click", function () { test(A, t, a, prev); });
-  }
-  function test(A, t, a, prev) {
-    prev(A, t, a); A.classList.add("tbk-test");
-    var mh = A.querySelector(".mh"), bar = document.createElement("div"); bar.className = "tbk-tbar"; bar.innerHTML = '<button type="button" class="btn">← Сабаққа оралу</button><h2>Өзіңді тексер: ' + fmt(a.t) + "</h2>";
-    if (mh) mh.parentNode.insertBefore(bar, mh); else A.insertBefore(bar, A.firstChild);
-    bar.querySelector("button").addEventListener("click", function () { crsLesson(A, t, a); window.scrollTo(0, 0); });
-    function show() { [].forEach.call(A.querySelectorAll(".acc-qz"), function (q) { q.classList.add("acc-shown"); }); } show(); setTimeout(show, 300); window.scrollTo(0, 0);
-  }
+  /* беттің өзі — жалпы химияныкі (crsLesson); мұнда тек 3D көрініс қосылады */
   var prevL = crsLesson;
-  crsLesson = function (A, t, a) { if (t && t.id === "eco" && a && D[a.id]) { try { render(A, t, a, prevL); return; } catch (e) { console.warn("eco", e); } } prevL(A, t, a); };
+  crsLesson = function (A, t, a) { prevL(A, t, a); if (t && t.id === "eco" && window.CHB_ECO3D) [].forEach.call(A.querySelectorAll(".eco-3d"), function (e) { CHB_ECO3D.mount(e, e.getAttribute("data-k")); }); };
 
   var st = document.createElement("style");
-  st.textContent = ".eco-nav{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 0}.eco-nav button{min-height:40px;padding:6px 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);font:500 14px var(--f-read,inherit);text-align:left;cursor:pointer}.eco-nav button:hover{color:var(--pa);border-color:var(--pa)}"
-    + ".eco-s{margin:28px 0 0;scroll-margin-top:70px}.eco-s>h2{font-size:22px;line-height:1.3;margin:0 0 12px}.eco-g{display:flex;flex-direction:column;gap:12px}.eco-r{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.eco-r>div{display:flex;flex-direction:column;gap:12px;min-width:0}.eco-r>div>.eco-b{flex:1 0 auto}.eco-r.one{grid-template-columns:minmax(0,1fr)}.eco-r.one>div:empty{display:none}.eco-g.eco-ms>.eco-b:not(.w){width:calc(50% - 6px)}"
-    + ".eco-b{box-sizing:border-box;min-width:0;margin:0;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--bc,var(--line));border-radius:8px;padding:12px 16px;font-size:15.5px;line-height:1.55}.eco-b p{margin:0 0 8px;max-width:none}.eco-b li{max-width:none;margin-bottom:4px}.eco-b ul,.eco-b ol{margin:0 0 8px;padding-left:20px}.eco-b>:last-child{margin-bottom:0}.eco-b .tw{margin:0 0 8px;max-width:none}.eco-b table{font-size:14.5px}.eco-r .tw table{min-width:0}.eco-b .eco-fl{padding:0;margin:0}.eco-b .eco-fl li{margin:0}.main .cs-soonrow+.part-h,.main .gl-list+.part-h{margin-top:28px!important}.eco-b .eq{margin:6px 0 8px;padding:9px 12px;border:0;border-radius:8px;background:var(--pa-soft);color:var(--ink);font-weight:600;font-size:16px;line-height:1.45;text-align:left;max-width:none;overflow-x:auto}.eco-b .eq small{display:block;margin-top:3px;font-weight:400;font-size:13.5px;color:var(--ink2)}"
-    + ".eco-bl{font:700 12px var(--f-read,inherit);text-transform:uppercase;letter-spacing:.05em;color:var(--bc,var(--ink2));margin-bottom:6px}.eco-b.k-tbl{padding:10px 12px}.k-tbl .eco-bl{text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink)}"
-    + ".eco-f{padding:0;border-left-width:1px;overflow:hidden}.eco-f figcaption{margin:0;font-size:13.5px;line-height:1.45;color:var(--ink2);padding:8px 14px;border-top:1px solid var(--line)}.eco-3d{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(280px,1fr)}.eco-st{position:relative;min-height:430px;touch-action:pan-y;cursor:grab;background:linear-gradient(var(--water),var(--surface) 78%)}.eco-st.drag{cursor:grabbing}.eco-st canvas{position:absolute;inset:0;display:block;width:100%;height:100%}"
+  st.textContent = ".main .cs-soonrow+.part-h,.main .gl-list+.part-h{margin-top:28px!important}.gl-prose .eco-cap{margin:18px 0 6px;font-weight:600;font-size:15px}.gl-prose .eco-cap+.tw{margin-top:0}"
+    + ".gl-prose .eco-f{margin:18px 0 22px;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface);max-width:none}.eco-f figcaption{margin:0;font-size:14px;line-height:1.45;color:var(--ink2);padding:9px 16px;border-top:1px solid var(--line);text-align:left}.eco-3d{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(280px,1fr)}.eco-st{position:relative;min-height:460px;touch-action:pan-y;cursor:grab;background:linear-gradient(var(--water),var(--surface) 78%)}.eco-st.drag{cursor:grabbing}.eco-st canvas{position:absolute;inset:0;display:block;width:100%;height:100%}"
     + ".eco-wait{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;color:var(--ink2);font-size:14px}.eco-hint{position:absolute;right:10px;bottom:6px;font-size:12px;color:var(--ink2);pointer-events:none}.eco-lb{position:absolute;transform:translate(-50%,-50%);font-size:13px;line-height:1.3;color:var(--ink);white-space:nowrap;pointer-events:none;background:color-mix(in srgb,var(--surface) 88%,transparent);padding:2px 8px;border-radius:5px;transition:opacity .25s}.eco-lb.off{opacity:0}"
     + ".eco-pn{display:flex;flex-direction:column;gap:12px;padding:14px;border-left:1px solid var(--line);min-width:0}.eco-bt{display:flex;flex-wrap:wrap;gap:8px}.eco-pn button{min-height:40px;min-width:40px;padding:4px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:500 14px var(--f-read,inherit);cursor:pointer}.eco-pn button small{color:var(--ink2);font-size:12.5px}.eco-pn button:hover{border-color:var(--pa)}.eco-pn button[aria-pressed=true]{border-color:var(--pa);background:var(--pa-soft);color:var(--pa);font-weight:600}.eco-pn button:focus-visible{outline:2px solid var(--pa);outline-offset:2px}"
-    + ".eco-tx{font-size:15px;line-height:1.5}.eco-tx p{margin:0;max-width:none}.eco-fact{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.eco-fact b{display:block;font-size:17px;color:var(--ink)}.eco-fact small{color:var(--ink2);font-size:13.5px}.eco-eq{font-weight:600;padding:8px 10px;margin-bottom:8px;border-radius:8px;background:var(--pa-soft)}"
+    + ".eco-tx{font-size:15px;line-height:1.5}.main .eco-pn .eco-tx p{margin:0;max-width:none;font-size:15px;line-height:1.5}.main .eco-pn ol{padding:0!important;margin:0!important}.main .eco-pn ol li{margin:0;padding:0;max-width:none}.main .eco-pn ol li::before{display:none}.eco-fact{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.eco-fact b{display:block;font-size:17px;color:var(--ink)}.eco-fact small{color:var(--ink2);font-size:13.5px}.eco-eq{font-weight:600;padding:8px 10px;margin-bottom:8px;border-radius:8px;background:var(--pa-soft)}"
     + ".eco-bars{display:grid;gap:7px}.eco-bars div{display:grid;grid-template-columns:72px minmax(0,1fr) 74px;gap:8px;align-items:center;font-size:14px}.eco-bars i{height:12px;border-radius:3px;background:var(--line);overflow:hidden}.eco-bars u{display:block;height:100%;transition:width .8s}.eco-bars b{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}"
     + ".eco-fl{list-style:none;margin:0;padding:0;display:grid;gap:6px}.eco-fl button{width:100%;text-align:left;display:flex;align-items:center;gap:9px}.eco-fl i,.eco-kd i{flex:none;display:inline-block;width:10px;height:10px;border-radius:50%;background:#2b8a5a}.eco-fl .h i,.eco-kd i.h{background:#c9402f}.eco-ft{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:auto}.eco-kd{font-size:13px;color:var(--ink2);margin-left:auto}.eco-kd i{margin-right:5px}.eco-kd i:not(.h){margin-left:8px}"
-    + ".eco-src{margin:28px 0 0;font-size:13.5px;line-height:1.5;color:var(--ink2)}.eco-src ul{margin:4px 0 0;padding-left:18px}.eco-src li{max-width:none;overflow-wrap:anywhere}.eco-end{margin:24px 0 18px;padding:20px;border:1px solid var(--line);border-radius:8px;background:var(--surface);text-align:center}.eco-end p{margin:0 auto 14px;max-width:none;text-align:center;color:var(--ink2)}.eco-end div{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}"
-    + ".eco-b.k-def,.eco-b.k-rule{--bc:var(--pa)}.eco-b.k-deep{--bc:#7a5ea8}.eco-b.k-warn{--bc:#a86d00}.eco-b.k-calc{--bc:#2f7d4f}.eco-b.k-life{--bc:#4f7f31}:root[data-theme=dark] .eco-b.k-deep{--bc:#b39ddb}:root[data-theme=dark] .eco-b.k-warn{--bc:#e0a63c}:root[data-theme=dark] .eco-b.k-calc{--bc:#6cc492}:root[data-theme=dark] .eco-b.k-life{--bc:#9ccc7a}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .eco-b.k-deep{--bc:#b39ddb}:root:not([data-theme=light]) .eco-b.k-warn{--bc:#e0a63c}:root:not([data-theme=light]) .eco-b.k-calc{--bc:#6cc492}:root:not([data-theme=light]) .eco-b.k-life{--bc:#9ccc7a}}"
-    + "@media(max-width:900px){.eco-3d{grid-template-columns:minmax(0,1fr)}.eco-st{min-height:0;aspect-ratio:4/3.1}.eco-pn{border-left:0;border-top:1px solid var(--line)}}@media(max-width:760px){.eco-b{padding:12px 14px}.eco-f{padding:0}.eco-s>h2{font-size:20px}}";
+    + ".eco-src{margin:28px 0 0;font-size:13.5px;line-height:1.5;color:var(--ink2)}.eco-src ul{margin:4px 0 0;padding-left:18px}.eco-src li{max-width:none;overflow-wrap:anywhere}"
+    + "@media(max-width:900px){.eco-3d{grid-template-columns:minmax(0,1fr)}.eco-st{min-height:0;aspect-ratio:4/3.1}.eco-pn{border-left:0;border-top:1px solid var(--line)}}";
   document.head.appendChild(st);
 
   /* ================= Есептер ================= */
@@ -21180,9 +21159,9 @@ var h=(location.hash||"").replace(/^#/,"").split("/")[0];if((h==="about"||h==="s
   function start(el, kind, stt) {
     var T = window.THREE; if (!T || !el.isConnected) return;
     var st = el.querySelector(".eco-st"), cv = st.querySelector("canvas"), w8 = st.querySelector(".eco-wait"), R;
-    try { R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); } catch (e) { w8.textContent = "Бұл құрылғыда 3D сурет ашылмады. Түсіндірме қасында берілген."; return; }
+    try { R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: "high-performance" }); } catch (e) { w8.textContent = "Бұл құрылғыда 3D сурет ашылмады. Түсіндірме қасында берілген."; return; }
     w8.remove();
-    R.setPixelRatio(Math.min(innerWidth < 760 ? 1.6 : 2, window.devicePixelRatio || 1)); R.outputColorSpace = T.SRGBColorSpace; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.02;
+    R.setPixelRatio(Math.min(innerWidth < 760 ? 1.6 : 2, window.devicePixelRatio || 1)); R.outputColorSpace = T.SRGBColorSpace; R.toneMapping = T.NeutralToneMapping || T.ACESFilmicToneMapping; R.toneMappingExposure = 1.0;
     R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = true;
     var W = base(T, R, st); if (!K[kind].own) world(T, W); var CM = K[kind].cam || {}; var api = K[kind].scene(T, W, stt), cam = new T.PerspectiveCamera(26, 1, .1, 80);
     var az = CM.az == null ? -.42 : CM.az, ev = CM.ev == null ? .36 : CM.ev, drag = null, vis = true, tgt = new T.Vector3().fromArray(CM.t || [0, -.1, 0]), ct = tgt.clone(), dist = CM.d || 18, cd = dist, last = 0;
@@ -21190,20 +21169,22 @@ var h=(location.hash||"").replace(/^#/,"").split("/")[0];if((h==="about"||h==="s
     st.addEventListener("pointermove", function (e) { if (!drag) return; az = Math.max(-1.25, Math.min(1.1, drag[2] - (e.clientX - drag[0]) * .006)); ev = Math.max(.12, Math.min(.9, drag[3] + (e.clientY - drag[1]) * .004)); });
     function up() { drag = null; st.classList.remove("drag"); }
     st.addEventListener("pointerup", up); st.addEventListener("pointercancel", up);
-    function size() { var w = st.clientWidth, h = st.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+    var FX = post(T, R);
+    function size() { var w = st.clientWidth, h = st.clientHeight; if (!w || !h) return; R.setSize(w, h, false); if (FX) FX.size(); cam.aspect = w / h; cam.updateProjectionMatrix(); }
     var ro = "ResizeObserver" in window ? new ResizeObserver(size) : null; if (ro) ro.observe(st); size();
     if ("IntersectionObserver" in window) new IntersectionObserver(function (e) { vis = e[0].isIntersecting; }).observe(st);
-    var v = new T.Vector3();
+    var v = new T.Vector3(), slow = 16, fr = 0, lv = 0; /* баяу құрылғыда сапа сатылап төмендейді */
     function frame(now) {
-      if (!el.isConnected) { if (ro) ro.disconnect(); W.S.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); R.dispose(); try { R.forceContextLoss(); } catch (e) {} return; }
+      if (!el.isConnected) { if (ro) ro.disconnect(); W.S.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); if (FX) FX.free(); R.dispose(); try { R.forceContextLoss(); } catch (e) {} return; }
       requestAnimationFrame(frame);
       if (!vis || document.hidden) { last = now; return; }
-      var dt = Math.min(.05, (now - (last || now)) / 1000); last = now; if (RM) dt *= .3;
+      var raw = now - (last || now); if (raw > 0 && raw < 400) { slow = slow * .96 + raw * .04; if (++fr > 90 && slow > 34 && lv < 3) { lv++; fr = 0; slow = 16; if (lv === 1) R.setPixelRatio(Math.max(1, R.getPixelRatio() * .7)); else if (lv === 2) { if (FX) FX.free(); FX = null; } else { R.setPixelRatio(1); W.sun.castShadow = false; } size(); } }
+      var dt = Math.min(.05, raw / 1000); last = now; if (RM) dt *= .3;
       var q = api.view ? api.view() : null, k = Math.min(1, dt * 3.5);
-      ct.lerp(q && q.t ? v.set(q.t[0], q.t[1], q.t[2]) : tgt, k); cd += ((q && q.d || dist) * Math.max(1, (q && q.a || CM.asp || 1.42) / cam.aspect) - cd) * k;
+      ct.lerp(q && q.t ? v.set(q.t[0], q.t[1], q.t[2]) : tgt, k); cd += ((q && q.d || dist) * Math.max(1, (q && q.a || CM.asp || 1.2) / cam.aspect) - cd) * k;
       cam.position.set(ct.x + Math.sin(az) * Math.cos(ev) * cd, ct.y + Math.sin(ev) * cd, ct.z + Math.cos(az) * Math.cos(ev) * cd); cam.lookAt(ct);
       if (W.tick) W.tick(dt, now / 1000); W.fade(dt); api.tick(dt, now / 1000);
-      R.render(W.S, cam);
+      W.time.value = now / 1000; if (FX) FX.draw(W.S, cam); else R.render(W.S, cam);
       W.labels.forEach(function (l) { l.el.classList.toggle("off", !l.on); if (!l.on) return; v.copy(l.v).project(cam); var hw = l.el.offsetWidth / 2 + 4, sw = st.clientWidth; l.el.style.left = Math.max(hw, Math.min(sw - hw, (v.x + 1) / 2 * sw)) + "px"; l.el.style.top = (1 - v.y) / 2 * st.clientHeight + "px"; });
     }
     requestAnimationFrame(frame);
@@ -21211,31 +21192,99 @@ var h=(location.hash||"").replace(/^#/,"").split("/")[0];if((h==="about"||h==="s
 
   /* ---------- ортақ сахна: жарық, материал, жазу ---------- */
   function base(T, R, st) {
-    var S = new T.Scene(), W = { S: S, labels: [], sat: {} };
+    var S = new T.Scene(), W = { S: S, labels: [], sat: {}, time: { value: 0 }, small: innerWidth < 760 };
     function C(h) { return new T.Color(h).convertSRGBToLinear(); }
     W.C = C;
     (function () {
-      var e = new T.Scene(); e.add(new T.Mesh(new T.SphereGeometry(10, 24, 16), new T.MeshBasicMaterial({ color: C("#c3d3de"), side: T.BackSide })));
-      var pl = new T.Mesh(new T.PlaneGeometry(9, 6), new T.MeshBasicMaterial({ color: new T.Color(3.4, 3.3, 3.1) })); pl.position.y = 8; pl.rotation.x = Math.PI / 2; e.add(pl);
-      var pm = new T.PMREMGenerator(R); S.environment = pm.fromScene(e, .04).texture; pm.dispose();
+      /* жұмсақ студия аспаны: көкжиек ашық, төменде жылы шағылу, үстінде үлкен жарық */
+      var cv = document.createElement("canvas"); cv.width = 16; cv.height = 128; var x = cv.getContext("2d"), g = x.createLinearGradient(0, 0, 0, 128); [[0, "#9cc3e6"], [.42, "#dfeaf2"], [.5, "#f4f1ea"], [.56, "#b9b09c"], [1, "#7d7768"]].forEach(function (q) { g.addColorStop(q[0], q[1]); }); x.fillStyle = g; x.fillRect(0, 0, 16, 128);
+      var tx = new T.CanvasTexture(cv); tx.colorSpace = T.SRGBColorSpace; var e = new T.Scene(); e.add(new T.Mesh(new T.SphereGeometry(10, 32, 24), new T.MeshBasicMaterial({ map: tx, side: T.BackSide })));
+      function box(w, h, x, y, z, k) { var m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(k, k * .97, k * .9), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); e.add(m); }
+      box(6, 5, -4, 7, 4, 5); box(3, 6, 8, 3, 1, 1.8); box(5, 2, 0, 3, -8, 1.6);
+      var pm = new T.PMREMGenerator(R); S.environment = pm.fromScene(e, .02).texture; pm.dispose(); tx.dispose();
     })();
-    if ("environmentIntensity" in S) S.environmentIntensity = .55;
-    var sun = new T.DirectionalLight(C("#fff3dc"), .95); sun.position.set(-5, 9, 6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
-    var sc = sun.shadow.camera; sc.left = -6; sc.right = 6; sc.top = 6; sc.bottom = -6; sc.near = 1; sc.far = 24; sun.shadow.bias = -.0006; sun.shadow.normalBias = .02; sun.shadow.radius = 4; S.add(sun, new T.HemisphereLight(C("#dfeefa"), C("#8a7a5c"), .28));
+    if ("environmentIntensity" in S) S.environmentIntensity = .62;
+    var sun = new T.DirectionalLight(C("#ffefd6"), 1.75); sun.position.set(-5, 9, 6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+    var sc = sun.shadow.camera; sc.left = -6; sc.right = 6; sc.top = 6; sc.bottom = -6; sc.near = 1; sc.far = 24; sun.shadow.bias = -.0006; sun.shadow.normalBias = .02; sun.shadow.radius = 5; W.sun = sun; S.add(sun, new T.HemisphereLight(C("#dfeefa"), C("#8a7a5c"), .35));
     /* топ бойынша түсін сөндіру: gr — air | water | ground | life | tech */
+    /* o.tex: { s: масштаб, a: түс құбылуы, b: бедер биіктігі, y: тік бағытта созу } — әлем координатындағы процедуралық фактура; o.wave — су толқыны */
+    var TX = { ground: { s: 9, a: .2, b: .012 }, tech: { s: 26, a: .05, b: .0016 }, life: { s: 22, a: .16, b: .004 }, water: null, air: { s: 9, a: .02, b: .012 } };
     function M(gr, o, phys) {
-      if (o.color) o.color = C(o.color); if (o.roughness == null) o.roughness = .8;
+      if (o.color) o.color = C(o.color); if (o.roughness == null) o.roughness = .8; var tx = o.tex === undefined ? TX[gr] : o.tex, wave = o.wave; delete o.tex; delete o.wave;
       var m = new T[phys ? "MeshPhysicalMaterial" : "MeshStandardMaterial"](o), u = W.sat[gr] || (W.sat[gr] = { v: { value: 1 }, to: 1 });
-      m.onBeforeCompile = function (s) { s.uniforms.uSat = u.v; s.fragmentShader = "uniform float uSat;\n" + s.fragmentShader.replace("#include <opaque_fragment>", "outgoingLight = mix( vec3( dot( outgoingLight, vec3( .3, .59, .11 ) ) * .55 + .3 ), outgoingLight, uSat );\n#include <opaque_fragment>"); };
+      m.onBeforeCompile = function (s) {
+        s.uniforms.uSat = u.v; s.uniforms.uTm = W.time; var f = s.fragmentShader, v = s.vertexShader;
+        if (tx || wave) {
+          v = "varying vec3 vWq;\n" + v.replace("#include <project_vertex>", "#include <project_vertex>\nvec4 wq = vec4( transformed, 1. );\n#ifdef USE_INSTANCING\nwq = instanceMatrix * wq;\n#endif\nvWq = ( modelMatrix * wq ).xyz;"); s.vertexShader = v;
+          f = NS + f; var bump = tx ? "( fb3( vWq * vec3( " + n(tx.s) + ", " + n(tx.s * (tx.y || 1)) + ", " + n(tx.s) + " ) ) - .5 ) * " + n(tx.b * 2) : "( vn( vec3( vWq.xz * 3.2 + vec2( uTm * .35, uTm * .22 ), uTm * .3 ) ) + .5 * vn( vec3( vWq.zx * 7.1 - vec2( uTm * .5, uTm * .3 ), uTm * .5 ) ) ) * " + n(wave);
+          if (tx) f = f.replace("#include <color_fragment>", "#include <color_fragment>\nfloat nq = fb3( vWq * " + n(tx.s) + " + 7. ) - .5 + .6 * ( vn( vWq * " + n(tx.s * .17) + " ) - .5 );\ndiffuseColor.rgb *= 1. + nq * " + n(tx.a * 2) + ";");
+          f = f.replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n{ float hq = " + bump + "; vec3 sx = dFdx( - vViewPosition ), sy = dFdy( - vViewPosition ), r1 = cross( sy, normal ), r2 = cross( normal, sx ); float dq = dot( sx, r1 ) * faceDirection; vec3 gq = sign( dq ) * ( dFdx( hq ) * r1 + dFdy( hq ) * r2 ); normal = normalize( abs( dq ) * normal - gq ); }");
+        }
+        s.fragmentShader = "uniform float uSat;\n" + f.replace("#include <opaque_fragment>", "outgoingLight = mix( vec3( dot( outgoingLight, vec3( .3, .59, .11 ) ) * .55 + .3 ), outgoingLight, uSat );\n#include <opaque_fragment>");
+      };
+      m.customProgramCacheKey = function () { return "eco" + JSON.stringify(tx || 0) + (wave || 0); };
       return m;
     }
+    function n(x) { var q = String(+x.toFixed(6)); return /[.e]/.test(q) ? q : q + "."; }
     W.M = M;
     function add(g, m, x, y, z, par) { var o = new T.Mesh(g, m); o.position.set(x || 0, y || 0, z || 0); o.castShadow = o.receiveShadow = true; (par || S).add(o); return o; }
     W.add = add;
+    props(T, W);
     W.label = function (t, x, y, z) { var d = document.createElement("div"); d.className = "eco-lb"; d.innerHTML = t; st.appendChild(d); var l = { el: d, v: new T.Vector3(x, y, z), on: true }; W.labels.push(l); return l; };
     W.focus = function (o) { for (var k in W.sat) W.sat[k].to = !o || o.indexOf(k) >= 0 ? 1 : 0; };
     W.fade = function (dt) { for (var k in W.sat) { var u = W.sat[k]; u.v.value += (u.to - u.v.value) * Math.min(1, dt * 5); } };
     return W;
+  }
+
+  var NS = "varying vec3 vWq;\nuniform float uTm;\nfloat hs( vec3 p ) { p = fract( p * .3183099 + .1 ); p *= 17.; return fract( p.x * p.y * p.z * ( p.x + p.y + p.z ) ); }\nfloat vn( vec3 x ) { vec3 i = floor( x ), f = fract( x ); f = f * f * ( 3. - 2. * f ); return mix( mix( mix( hs( i ), hs( i + vec3( 1, 0, 0 ) ), f.x ), mix( hs( i + vec3( 0, 1, 0 ) ), hs( i + vec3( 1, 1, 0 ) ), f.x ), f.y ), mix( mix( hs( i + vec3( 0, 0, 1 ) ), hs( i + vec3( 1, 0, 1 ) ), f.x ), mix( hs( i + vec3( 0, 1, 1 ) ), hs( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z ); }\nfloat fb3( vec3 p ) { return vn( p ) * .57 + vn( p * 2.1 + 3.1 ) * .28 + vn( p * 4.3 + 1.7 ) * .15; }\n";
+
+  /* ---------- экрандық көлеңкелену (SSAO): қуыстар мен түйіскен жерлер күңгірттенеді ---------- */
+  function post(T, R) {
+    if (!R.capabilities.isWebGL2) return null; var sz = new T.Vector2(), qs = new T.Scene(), qc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), qm = new T.Mesh(new T.PlaneGeometry(2, 2)), A, B, bad = 0; qm.frustumCulled = false; qs.add(qm);
+    var vs = "varying vec2 vU; void main() { vU = uv; gl_Position = vec4( position.xy, 0., 1. ); }", low = innerWidth < 760;
+    var ao = new T.ShaderMaterial({ depthTest: false, depthWrite: false, vertexShader: vs, uniforms: { tD: { value: null }, iP: { value: new T.Matrix4() }, P: { value: new T.Matrix4() }, px: { value: new T.Vector2() } }, fragmentShader: "varying vec2 vU; uniform highp sampler2D tD; uniform mat4 iP, P; uniform vec2 px;\nvec3 vp( vec2 u ) { vec4 q = iP * vec4( vec3( u, texture2D( tD, u ).r ) * 2. - 1., 1. ); return q.xyz / q.w; }\nvoid main() { float d = texture2D( tD, vU ).r; if ( d > .99999 ) { gl_FragColor = vec4( 1. ); return; } vec3 p = vp( vU ), l = p - vp( vU - vec2( px.x, 0. ) ), r = vp( vU + vec2( px.x, 0. ) ) - p, b = p - vp( vU - vec2( 0., px.y ) ), t = vp( vU + vec2( 0., px.y ) ) - p; vec3 nn = normalize( cross( abs( l.z ) < abs( r.z ) ? l : r, abs( b.z ) < abs( t.z ) ? b : t ) ); float g = fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( .06711056, .00583715 ) ) ) ) * 6.2832, o = 0.; const int N = " + (low ? 10 : 16) + "; for ( int i = 0; i < N; i ++ ) { float k = ( float( i ) + .5 ) / float( N ), a = g + float( i ) * 2.39996, R0 = .42 * k; vec2 u = vU + vec2( cos( a ), sin( a ) ) * R0 * vec2( P[0][0], P[1][1] ) * .5 / - p.z; vec3 v = vp( u ) - p; float q = dot( v, v ), e = max( 0., dot( v, nn ) - .012 ); o += e / ( sqrt( q ) + .02 ) * max( 0., 1. - q / .2 ); } gl_FragColor = vec4( vec3( clamp( 1. - o * 1.9 / float( N ), 0., 1. ) ), 1. ); }" });
+    var fin = new T.ShaderMaterial({ depthTest: false, depthWrite: false, transparent: true, blending: T.NoBlending, vertexShader: vs, uniforms: { tC: { value: null }, tA: { value: null }, tD: { value: null }, px: { value: new T.Vector2() } }, fragmentShader: "varying vec2 vU; uniform sampler2D tC, tA; uniform highp sampler2D tD; uniform vec2 px;\nvoid main() { vec4 c = texture2D( tC, vU ); float a = 0., w = 0., d = texture2D( tD, vU ).r; for ( int x = -2; x < 2; x ++ ) for ( int y = -2; y < 2; y ++ ) { vec2 u = vU + ( vec2( x, y ) + .5 ) * px; float k = 1. / ( 1e-4 + abs( texture2D( tD, u ).r - d ) ); a += texture2D( tA, u ).r * k; w += k; } a = pow( a / w, 1.25 ); vec3 q = c.a > .001 ? c.rgb / c.a : c.rgb; gl_FragColor = vec4( q * mix( vec3( .16, .15, .2 ), vec3( 1. ), a ), 1. );\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\ngl_FragColor = vec4( gl_FragColor.rgb * c.a, c.a ); }" });
+    try { A = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: 4 }); A.depthTexture = new T.DepthTexture(4, 4, T.UnsignedIntType); B = new T.WebGLRenderTarget(2, 2); } catch (e) { return null; }
+    return {
+      size: function () { R.getDrawingBufferSize(sz); A.setSize(sz.x, sz.y); var hx = Math.ceil(sz.x / 2), hy = Math.ceil(sz.y / 2); B.setSize(hx, hy); ao.uniforms.px.value.set(1 / sz.x, 1 / sz.y); fin.uniforms.px.value.set(1 / hx, 1 / hy); },
+      draw: function (S, cam) {
+        if (bad) { R.setRenderTarget(null); R.render(S, cam); return; }
+        try { R.setRenderTarget(A); R.setClearColor(0, 0); R.clear(); R.render(S, cam); qm.material = ao; ao.uniforms.tD.value = A.depthTexture; ao.uniforms.P.value = cam.projectionMatrix; ao.uniforms.iP.value = cam.projectionMatrixInverse; R.setRenderTarget(B); R.render(qs, qc); qm.material = fin; fin.uniforms.tC.value = A.texture; fin.uniforms.tA.value = B.texture; fin.uniforms.tD.value = A.depthTexture; R.setRenderTarget(null); R.render(qs, qc); } catch (e) { bad = 1; }
+      },
+      free: function () { A.dispose(); B.dispose(); ao.dispose(); fin.dispose(); qm.geometry.dispose(); }
+    };
+  }
+
+  /* ---------- ортақ модельдер: ағаш, шөп, жүгері/бидай, үй, жұмыр қорап ---------- */
+  function props(T, W) {
+    var add = W.add, M = W.M, C = W.C, S = W.S, m4 = new T.Matrix4(), qt = new T.Quaternion(), eu = new T.Euler(), v = new T.Vector3(), s3 = new T.Vector3(), tc = new T.Color();
+    /* бірнеше геометрияны біріктіру; түс — [төбесі бойынша функция] */
+    function merge(L) { var p = [], nn = [], c = []; L.forEach(function (q) { var g = q[0].index ? q[0].toNonIndexed() : q[0], a = g.attributes.position, b, i; if (!g.attributes.normal) g.computeVertexNormals(); b = g.attributes.normal; for (i = 0; i < a.count; i++) { p.push(a.getX(i), a.getY(i), a.getZ(i)); nn.push(b.getX(i), b.getY(i), b.getZ(i)); tc.copy(typeof q[1] === "function" ? q[1](a.getX(i), a.getY(i), a.getZ(i)) : q[1]); c.push(tc.r, tc.g, tc.b); } }); var o = new T.BufferGeometry(); o.setAttribute("position", new T.Float32BufferAttribute(p, 3)); o.setAttribute("normal", new T.Float32BufferAttribute(nn, 3)); o.setAttribute("color", new T.Float32BufferAttribute(c, 3)); return o; }
+    W.merge = merge;
+    function rough(g, k, f) { var a = g.attributes.position; for (var i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i); var q = 1 + k * (Math.sin(v.x * f + 1.3) * Math.sin(v.y * f * 1.1 + 2.1) * Math.sin(v.z * f * .9 + .7) + .5 * Math.sin(v.x * f * 2.3 + v.y * f * 1.9) * Math.sin(v.z * f * 2.1)); a.setXYZ(i, v.x * q, v.y * q, v.z * q); } g.computeVertexNormals(); return g; }
+    W.rough = rough;
+    var PINE, OAK; function pine() {
+      var L = [[new T.CylinderGeometry(.018, .04, .5, 8).translate(0, .22, 0), C("#6b4c33")]], a = C("#1f4a2c"), b = C("#5d9a4c"), k, i;
+      for (k = 0; k < 8; k++) { var y = .16 + k * .108, r = .25 * Math.pow(1 - k / 8.6, .85) + .02, ns = 11 - (k >> 1), g = new T.BufferGeometry(), P = [];
+        for (i = 0; i < ns; i++) { var t = (i + (k % 2) * .5 + (rnd(i, k) - .5) * .35) / ns * 6.283, d = Math.PI / ns * .98, q = r * (.82 + rnd(i, k + 20) * .36), h = .17, dr = -.05 - rnd(i, k + 40) * .03, c0 = [0, y + h, 0], c1 = [Math.cos(t - d) * q * .62, y + .03, Math.sin(t - d) * q * .62], c2 = [Math.cos(t) * q, y + dr, Math.sin(t) * q], c3 = [Math.cos(t + d) * q * .62, y + .03, Math.sin(t + d) * q * .62], u = [Math.cos(t) * q * .25, y - .01, Math.sin(t) * q * .25]; [c0, c2, c1, c0, c3, c2, c1, c2, u, u, c2, c3].forEach(function (z) { P.push(z[0], z[1], z[2]); }); }
+        g.setAttribute("position", new T.Float32BufferAttribute(P, 3)); g.computeVertexNormals(); (function (y, r) { L.push([g, function (x, yy, z) { var e = Math.hypot(x, z) / r; return a.clone().lerp(b, Math.min(1, .15 + e * .75)); }]); })(y, r); }
+      return merge(L);
+    }
+    function oak() { var L = [[new T.CylinderGeometry(.022, .05, .42, 8).translate(0, .2, 0), C("#75563a")]], a = C("#2f6a2f"), b = C("#7ba648"); [[0, .62, 0, .23], [.16, .5, .05, .17], [-.15, .52, -.06, .18], [.03, .5, -.17, .16], [-.04, .47, .16, .16], [.05, .78, .03, .16]].forEach(function (q) { L.push([rough(new T.IcosahedronGeometry(q[3], W.small ? 2 : 3), .16, 26).translate(q[0], q[1], q[2]), function (x, y, z) { return a.clone().lerp(b, Math.max(0, Math.min(1, (y - .4) * 1.9))); }]); }); return merge(L); }
+    /* L: [x, y, z, масштаб, 1 — жапырақты] */
+    W.trees = function (L) { [0, 1].forEach(function (k) { var q = L.filter(function (t) { return !!t[4] === !!k; }); if (!q.length) return; var g = k ? OAK || (OAK = oak()) : PINE || (PINE = pine()), I = new T.InstancedMesh(g, M("life", { vertexColors: true, roughness: .92, side: k ? T.FrontSide : T.DoubleSide, tex: { s: 40, a: .25, b: .006 } }), q.length); q.forEach(function (t, j) { eu.set((rnd(j, 91) - .5) * .06, rnd(j, 92) * 6.28, (rnd(j, 93) - .5) * .06); m4.compose(v.set(t[0], t[1] - .02, t[2]), qt.setFromEuler(eu), s3.set(t[3], t[3] * (.92 + rnd(j, 94) * .25), t[3])); I.setMatrixAt(j, m4); I.setColorAt(j, tc.setHSL(.1 + rnd(j, 95) * .1, .25, .5 + rnd(j, 96) * .14).multiplyScalar(1.95)); }); I.castShadow = I.receiveShadow = true; S.add(I); }); };
+    /* шөп пен дақыл: f(i) → [x, y, z] не null */
+    W.grass = function (nn, f, col, h, r) { var P = [], i, k; for (k = 0; k < 6; k++) { var a = k / 6 * 6.28 + rnd(k, 1), w = .009, x = Math.cos(a), z = Math.sin(a), b = r || .035, H = 1 - rnd(k, 2) * .35; P.push(x * b * .3 - z * w, 0, z * b * .3 + x * w, x * b * .3 + z * w, 0, z * b * .3 - x * w, x * b * 1.25, H, z * b * 1.25); } var g = new T.BufferGeometry(), nr = [], cc = [], c0 = C(col[0]), c1 = C(col[1]); g.setAttribute("position", new T.Float32BufferAttribute(P, 3)); for (i = 0; i < P.length / 3; i++) { nr.push(0, 1, 0); tc.copy(c0).lerp(c1, P[i * 3 + 1]); cc.push(tc.r, tc.g, tc.b); } g.setAttribute("normal", new T.Float32BufferAttribute(nr, 3)); g.setAttribute("color", new T.Float32BufferAttribute(cc, 3));
+      if (W.small) nn = Math.round(nn * .55); var L = []; for (i = 0; i < nn; i++) { var q = f(i); if (q) L.push(q); } var I = new T.InstancedMesh(g, M("life", { vertexColors: true, roughness: .95, side: T.DoubleSide, tex: null }), L.length); L.forEach(function (q, j) { eu.set(0, rnd(j, 97) * 6.28, 0); m4.compose(v.set(q[0], q[1] - .005, q[2]), qt.setFromEuler(eu), s3.set(1, h * (.7 + rnd(j, 98) * .6), 1)); I.setMatrixAt(j, m4); }); I.receiveShadow = true; S.add(I); return I; };
+    /* жиегі жұмыр қорап */
+    W.rbox = function (w, h, d, r) { r = Math.min(r || .02, w / 2.1, h / 2.1, d / 2.1); var a = w / 2 - r, b = h / 2 - r, sh = new T.Shape(); sh.moveTo(-a, -b); sh.lineTo(a, -b); sh.lineTo(a, b); sh.lineTo(-a, b); var g = new T.ExtrudeGeometry(sh, { depth: d - 2 * r, bevelEnabled: true, bevelThickness: r, bevelSize: r, bevelSegments: 3 }); g.translate(0, 0, -d / 2 + r); return g; };
+    W.tube = function (p, r, m, par) { return add(new T.TubeGeometry(new T.CatmullRomCurve3(p.map(function (q) { return new T.Vector3(q[0], q[1], q[2]); }), false, "catmullrom", .12), p.length * 14, r, 14), m, 0, 0, 0, par); };
+    W.house = function (x, y, z, ry, roof, k) { var G = new T.Group(), wl = M("tech", { color: "#efe6d6", roughness: .85, tex: { s: 40, a: .08, b: .002 } }), rf = M("tech", { color: roof, roughness: .75, tex: { s: 30, y: 3, a: .25, b: .006 } }), wn = M("tech", { color: "#4f7690", roughness: .12, metalness: .3, tex: null }), wd = M("tech", { color: "#7a5236", roughness: .7 }), fr = M("tech", { color: "#ffffff", roughness: .6, tex: null }); G.position.set(x, y, z); G.rotation.y = ry; G.scale.setScalar(k || 1); S.add(G);
+      add(W.rbox(.34, .2, .24, .006), wl, 0, .1, 0, G); add(W.rbox(.36, .03, .26, .005), M("tech", { color: "#8d8f92" }), 0, .012, 0, G); var gb = new T.Shape(); gb.moveTo(-.115, 0); gb.lineTo(.115, 0); gb.lineTo(0, .12); var gm = add(new T.ExtrudeGeometry(gb, { depth: .32, bevelEnabled: false }), wl, -.16, .195, 0, G); gm.rotation.y = Math.PI / 2;
+      [-1, 1].forEach(function (q) { var p = add(W.rbox(.4, .018, .185, .004), rf, 0, .262, q * .073, G); p.rotation.x = q * .8; }); add(W.rbox(.045, .14, .045, .004), M("tech", { color: "#a3583f" }), .09, .33, -.05, G);
+      [-.1, .1].forEach(function (q) { add(W.rbox(.062, .07, .01, .002), fr, q, .115, .12, G); add(new T.BoxGeometry(.05, .058, .012), wn, q, .115, .1215, G); }); add(W.rbox(.055, .115, .012, .003), wd, 0, .065, .12, G); [-.05, .05].forEach(function (q) { add(new T.BoxGeometry(.012, .055, .05), wn, .1705, .115, q, G); }); return G; };
+    W.fishy = function (col, k) { var G = new T.Group(), a = C(col), b = C("#f3e9d6"), g = new T.SphereGeometry(.12, 28, 18), p = g.attributes.position, i; for (i = 0; i < p.count; i++) { var x = p.getX(i) / .12, q = x < 0 ? 1 - .55 * x * x : 1 - .1 * x * x; p.setXYZ(i, p.getX(i) * 1.6, p.getY(i) * .78 * q, p.getZ(i) * .42 * q); } g.computeVertexNormals(); var fm = M("life", { color: col, roughness: .4, side: T.DoubleSide, tex: { s: 60, a: .3, b: .002 } }); add(merge([[g, function (x, y) { return b.clone().lerp(a, Math.max(0, Math.min(1, y * 14 + .55))); }]]), M("life", { vertexColors: true, roughness: .32, tex: { s: 60, a: .2, b: .0015 } }), 0, 0, 0, G);
+      function fin(pt, x, y) { var s = new T.Shape(); pt.forEach(function (q, i) { s[i ? "lineTo" : "moveTo"](q[0], q[1]); }); return add(new T.ShapeGeometry(s), fm, x, y, 0, G); } fin([[0, 0], [-.13, .085], [-.09, 0], [-.13, -.085]], -.17, 0); fin([[.07, 0], [-.02, .07], [-.08, .055], [-.07, 0]], 0, .075); fin([[.03, 0], [-.05, -.06], [-.05, 0]], .02, -.07); [-1, 1].forEach(function (z) { add(new T.SphereGeometry(.012, 10, 8), M("life", { color: "#14181c", roughness: .1, tex: null }), .13, .018, z * .034, G); }); G.scale.setScalar(k || 1); return G; };
   }
 
   /* ---------- ландшафт макеті ---------- */
@@ -21243,7 +21292,7 @@ var h=(location.hash||"").replace(/^#/,"").split("/")[0];if((h==="about"||h==="s
     var S = W.S, C = W.C, M = W.M, add = W.add, m4 = new T.Matrix4(), qt = new T.Quaternion(), eu = new T.Euler(), p3 = new T.Vector3(), s3 = new T.Vector3();
     /* беті */
     var nx = 110, nz = 70, g = new T.PlaneGeometry(X1 - X0, Z1 - Z0, nx, nz); g.rotateX(-Math.PI / 2);
-    var a = g.attributes.position, col = new Float32Array(a.count * 3), i, c1 = C("#7fae58"), c2 = C("#97bd68"), sand = C("#dcc793"), bed = C("#7d705a"), c = new T.Color();
+    var a = g.attributes.position, col = new Float32Array(a.count * 3), i, c1 = C("#6f9a50"), c2 = C("#86a85c"), sand = C("#dcc793"), bed = C("#7d705a"), c = new T.Color();
     for (i = 0; i < a.count; i++) { var x = a.getX(i), z = a.getZ(i), d = dsh(x, z); a.setY(i, hgt(x, z)); c.copy(c1).lerp(c2, .5 + .5 * Math.sin(x * 2.3 + z * 1.7) * Math.cos(z * 2.9)); if (d > -.35) c.lerp(sand, sm((d + .35) / .3)); if (d > .15) c.lerp(bed, sm((d - .15) / .7)); col.set([c.r, c.g, c.b], i * 3); }
     g.setAttribute("color", new T.BufferAttribute(col, 3)); g.computeVertexNormals(); add(g, M("ground", { vertexColors: true, roughness: .95 })).castShadow = false;
     /* кесік беттер: топырақ, аналық жыныс, тау жынысы; көл астында — шөгінді */
@@ -21267,7 +21316,7 @@ var h=(location.hash||"").replace(/^#/,"").split("/")[0];if((h==="about"||h==="s
     var stoneM = M("ground", { color: "#a3a8ae", flatShading: true }), stI = new T.InstancedMesh(new T.IcosahedronGeometry(.05, 0), stoneM, 46);
     for (i = 0; i < 46; i++) { var sx = X0 + .1 + rnd(i, 1) * 4.2, tt = hgt(sx, Z1); m4.compose(p3.set(sx, tt - .26 - rnd(i, 2) * .3, Z1), qt.setFromEuler(eu.set(rnd(i, 3) * 6, rnd(i, 4) * 6, 0)), s3.set(1.2 + rnd(i, 5), .7, .35)); stI.setMatrixAt(i, m4); } S.add(stI);
     /* су */
-    var wm = M("water", { color: "#3f9fc4", roughness: .08, metalness: 0, transparent: true, opacity: .62, envMapIntensity: 1.5, depthWrite: false, side: T.DoubleSide }, 1);
+    var wm = M("water", { color: "#2f8fb8", roughness: .06, metalness: 0, transparent: true, opacity: .66, envMapIntensity: 1.6, wave: .05, depthWrite: false, side: T.DoubleSide }, 1);
     var wg = new T.PlaneGeometry(X1 - .2, Z1 - Z0, 60, 40); wg.rotateX(-Math.PI / 2); wg.translate((X1 + .2) / 2, WL, 0); var wt = add(wg, wm); wt.castShadow = false; wt.renderOrder = 4; var wp = wg.attributes.position, wy = wp.count;
     P = []; function wside(fx, n) { for (var i = 0; i < n; i++) { var A = fx(i / n), B = fx((i + 1) / n), ha = Math.min(WL, hgt(A[0], A[1])), hb = Math.min(WL, hgt(B[0], B[1])); if (ha < WL || hb < WL) quad([A[0], WL, A[1], A[0], ha, A[1]], [B[0], WL, B[1], B[0], hb, B[1]]); } }
     wside(function (t) { return [.2 + (X1 - .2) * t, Z1]; }, 60); wside(function (t) { return [X1, Z0 + (Z1 - Z0) * t]; }, 40);
@@ -21275,27 +21324,29 @@ var h=(location.hash||"").replace(/^#/,"").split("/")[0];if((h==="about"||h==="s
     /* орман */
     var N = 0, tr = []; for (i = 0; i < 170 && tr.length < 34; i++) { var tx = X0 + .2 + rnd(i, 11) * 2.3, tz = Z0 + .2 + rnd(i, 12) * 2.5; if (tz > .1 - (tx + 4) * .25 || tr.some(function (q) { return Math.hypot(q[0] - tx, q[1] - tz) < .3; })) continue; tr.push([tx, tz, .75 + rnd(i, 13) * .5]); }
     [[-.2, 1.75], [.05, 1.45], [-1.85, 2.2], [-.05, -2.1], [.12, .75]].forEach(function (q) { tr.push([q[0], q[1], .62]); }); N = tr.length;
-    var tk = new T.InstancedMesh(new T.CylinderGeometry(.025, .035, .22, 7), M("life", { color: "#7a5a3c" }), N), cn = [0, 1, 2].map(function (k) { return new T.InstancedMesh(new T.ConeGeometry(.2 - k * .045, .27, 9), M("life", { color: ["#2f6b3f", "#387a47", "#43894f"][k], flatShading: true, roughness: .9 }), N); });
-    tr.forEach(function (q, j) { var h = hgt(q[0], q[1]); qt.setFromEuler(eu.set(0, rnd(j, 5) * 6, 0)); m4.compose(p3.set(q[0], h + .1 * q[2], q[1]), qt, s3.setScalar(q[2])); tk.setMatrixAt(j, m4); cn.forEach(function (o, k) { m4.compose(p3.set(q[0], h + (.3 + k * .15) * q[2], q[1]), qt, s3.setScalar(q[2])); o.setMatrixAt(j, m4); }); });
-    [tk].concat(cn).forEach(function (o) { o.castShadow = o.receiveShadow = true; S.add(o); });
+    W.trees(tr.map(function (q, j) { return [q[0], hgt(q[0], q[1]), q[1], q[2] * .98, j % 5 === 2]; }));
+    W.grass(2600, function (i) { var x = X0 + .05 + rnd(i, 31) * 4.6, z = Z0 + .05 + rnd(i, 32) * 4.9; if (dsh(x, z) > -.3 || (x < -1.95 && z > .7) || Math.hypot(x + .8, (z + 1.05) * 1.3) < 1) return null; return [x, hgt(x, z), z]; }, ["#557f3a", "#93b563"], .075);
     /* егістік */
     var fm = M("life", { color: "#d9b64a", roughness: .95 }), fs = M("ground", { color: "#8a6440", roughness: 1 });
-    for (i = 0; i < 9; i++) { var fx = -3.72 + i * .2, fg = new T.BoxGeometry(.11, .1, 1.35, 1, 1, 14), fa = fg.attributes.position; for (var j2 = 0; j2 < fa.count; j2++) { var top = fa.getY(j2) > 0; fa.setY(j2, hgt(fx, 1.45 + fa.getZ(j2)) + (top ? .1 + .025 * Math.sin(fa.getZ(j2) * 40) : -.02)); } fg.computeVertexNormals(); add(fg, fm, fx, 0, 1.45); }
+    for (i = 0; i < 9; i++) { var fx = -3.72 + i * .2, fg = new T.BoxGeometry(.13, .05, 1.4, 1, 1, 14), fa = fg.attributes.position; for (var j2 = 0; j2 < fa.count; j2++) fa.setY(j2, hgt(fx, 1.45 + fa.getZ(j2)) + (fa.getY(j2) > 0 ? .035 : -.02)); fg.computeVertexNormals(); add(fg, fs, fx, 0, 1.45); }
+    W.grass(1500, function (i) { var x = -3.72 + (i % 9) * .2 + (rnd(i, 41) - .5) * .07, z = .78 + rnd(i, 42) * 1.34; return [x, hgt(x, z) + .03, z]; }, ["#8f9a3a", "#f0cf62"], .15, .022); void fm;
     /* зауыт */
     var F = new T.Group(); F.position.set(-.95, hgt(-.95, -1.05) - .02, -1.05); S.add(F);
     var wall = M("tech", { color: "#d8dde2", roughness: .6 }), dk = M("tech", { color: "#51606e", roughness: .5 }), red = M("tech", { color: "#c2473a", roughness: .55 }), win = M("tech", { color: "#7fa9c4", roughness: .15, metalness: .2 });
-    add(new T.BoxGeometry(1.25, .46, .7), wall, 0, .23, 0, F); add(new T.BoxGeometry(1.29, .05, .74), dk, 0, .03, 0, F);
-    for (i = 0; i < 3; i++) { var sh = new T.Shape(); sh.moveTo(0, 0); sh.lineTo(.41, 0); sh.lineTo(0, .22); var rf = new T.ExtrudeGeometry(sh, { depth: .7, bevelEnabled: false }); add(rf, dk, -.625 + i * .417, .46, -.35, F); add(new T.BoxGeometry(.26, .13, .02), win, -.42 + i * .42, .27, .355, F); }
+    add(W.rbox(1.25, .46, .7, .01), wall, 0, .23, 0, F); add(W.rbox(1.31, .05, .76, .008), dk, 0, .03, 0, F); add(W.rbox(.2, .22, .02, .006), dk, .36, .14, .355, F);
+    for (i = 0; i < 9; i++) add(new T.BoxGeometry(.012, .36, .012), dk, -.6 + i * .15, .24, .354, F);
+    [[.62, .34], [.72, .24]].forEach(function (q) { W.tube([[q[0] - .02, q[1], .1], [q[0] + .14, q[1], .1], [q[0] + .2, q[1] - .02, .1]], .018, dk, F); });
+    for (i = 0; i < 3; i++) { var sh = new T.Shape(); sh.moveTo(0, 0); sh.lineTo(.41, 0); sh.lineTo(0, .22); var rf = new T.ExtrudeGeometry(sh, { depth: .7, bevelEnabled: false }); add(rf, dk, -.625 + i * .417, .46, -.35, F); add(W.rbox(.25, .13, .02, .005), dk, -.42 + i * .3, .33, .355, F); for (var w3 = 0; w3 < 3; w3++) add(new T.BoxGeometry(.068, .1, .024), win, -.496 + i * .3 + w3 * .076, .33, .357, F); }
     var ch = [[.38, -.62, 1.35], [.02, -.62, 1.1]].map(function (q) { add(new T.CylinderGeometry(.06, .085, q[2], 20), wall, q[0], q[2] / 2, q[1], F); [.0, .2].forEach(function (d) { add(new T.CylinderGeometry(.0665, .0695, .09, 20), red, q[0], q[2] - .06 - d, q[1], F); }); return new T.Vector3(F.position.x + q[0], F.position.y + q[2] + .05, F.position.z + q[1]); });
     [[.86, .1], [.86, -.28]].forEach(function (q) { add(new T.CylinderGeometry(.15, .15, .34, 24), wall, q[0], .17, q[1], F); add(new T.SphereGeometry(.15, 20, 8, 0, 6.3, 0, 1.4), dk, q[0], .31, q[1], F).scale.y = .4; });
     var pc = new T.CatmullRomCurve3([[-.35, .2, -.75], [-.1, .2, -.45], [.35, .12, -.35], [1.0, -.02, -.3]].map(function (p) { return new T.Vector3(p[0], p[1], p[2]); })); add(new T.TubeGeometry(pc, 24, .045, 10), dk);
     /* үйлер */
-    [[-1.35, .75, "#c96a4b"], [-.85, 1.05, "#5d7fa3"], [-1.25, 1.5, "#b8895a"], [-.65, .35, "#c96a4b"]].forEach(function (q, k) { var h = hgt(q[0], q[1]), G = new T.Group(); G.position.set(q[0], h, q[1]); G.rotation.y = .4 * k - .3; S.add(G); add(new T.BoxGeometry(.28, .18, .22), M("tech", { color: "#efe9df" }), 0, .08, 0, G); var rs = new T.Shape(); rs.moveTo(-.18, 0); rs.lineTo(.18, 0); rs.lineTo(0, .14); add(new T.ExtrudeGeometry(rs, { depth: .28, bevelEnabled: false }), M("tech", { color: q[2] }), 0, .17, -.14, G); });
+    [[-1.35, .75, "#b9563a"], [-.8, 1.12, "#4f6f92"], [-1.3, 1.62, "#9c6b41"], [-.62, .3, "#b9563a"]].forEach(function (q, k) { W.house(q[0], hgt(q[0], q[1]), q[1], .4 * k - .3, q[2], 1.02); });
     /* балықтар */
-    var fi = M("life", { color: "#e08a3c", roughness: .45 }); W.fish = [];
-    for (i = 0; i < 5; i++) { var G2 = new T.Group(), b = add(new T.SphereGeometry(.11, 18, 12), fi, 0, 0, 0, G2); b.scale.set(1.35, .7, .42); var tl = add(new T.ConeGeometry(.075, .12, 4), fi, -.18, 0, 0, G2); tl.rotation.z = -Math.PI / 2; tl.scale.z = .3; G2.userData = { cx: 2.75 + (rnd(i, 21) - .5) * .7, cz: (i - 2) * .85 + .25, r: .35 + rnd(i, 22) * .3, y: -.42 - rnd(i, 23) * .3, w: (.35 + rnd(i, 24) * .25) * (i % 2 ? 1 : -1), a: rnd(i, 25) * 6.28 }; S.add(G2); W.fish.push(G2); }
+    W.fish = [];
+    for (i = 0; i < 5; i++) { var G2 = W.fishy(["#d9772e", "#6f8796", "#c78a3a"][i % 3], .95); G2.userData = { cx: 2.75 + (rnd(i, 21) - .5) * .7, cz: (i - 2) * .85 + .25, r: .35 + rnd(i, 22) * .3, y: -.42 - rnd(i, 23) * .3, w: (.35 + rnd(i, 24) * .25) * (i % 2 ? 1 : -1), a: rnd(i, 25) * 6.28 }; S.add(G2); W.fish.push(G2); }
     /* бұлттар, түтін */
-    var cm = M("air", { color: "#ffffff", roughness: 1 }); W.clouds = [[-2.3, 2.45, -1.2, 1], [1.2, 2.75, -1.5, .85], [2.6, 2.3, .4, .8]].map(function (q) { var G3 = new T.Group(); [[0, 0, 0, .34], [.34, -.05, .05, .26], [-.35, -.06, 0, .25], [.12, .14, -.05, .26], [.6, -.1, 0, .16], [-.58, -.1, .04, .15]].forEach(function (s) { var o = add(new T.SphereGeometry(s[3], 20, 14), cm, s[0], s[1], s[2], G3); o.castShadow = false; }); G3.scale.set(q[3], q[3] * .82, q[3]); G3.position.set(q[0], q[1], q[2]); G3.userData.x = q[0]; S.add(G3); return G3; });
+    var cm = M("air", { color: "#ffffff", roughness: 1, emissive: C("#dfe8f0"), emissiveIntensity: .28 }); W.clouds = [[-2.3, 2.45, -1.2, 1], [1.2, 2.75, -1.5, .85], [2.6, 2.3, .4, .8]].map(function (q) { var G3 = new T.Group(); [[0, 0, 0, .34], [.34, -.05, .05, .26], [-.35, -.06, 0, .25], [.12, .14, -.05, .26], [.6, -.1, 0, .16], [-.58, -.1, .04, .15], [.3, .1, .12, .2], [-.16, .12, .1, .22], [-.42, .02, -.1, .17]].forEach(function (s) { var o = add(W.rough(new T.SphereGeometry(s[3], 32, 22), .07, 11), cm, s[0], s[1], s[2], G3); o.castShadow = false; }); G3.scale.set(q[3], q[3] * .82, q[3]); G3.position.set(q[0], q[1], q[2]); G3.userData.x = q[0]; S.add(G3); return G3; });
     var sc2 = document.createElement("canvas"); sc2.width = sc2.height = 64; var x2 = sc2.getContext("2d"), gr = x2.createRadialGradient(32, 32, 2, 32, 32, 32); gr.addColorStop(0, "rgba(255,255,255,.8)"); gr.addColorStop(1, "rgba(255,255,255,0)"); x2.fillStyle = gr; x2.fillRect(0, 0, 64, 64); var stx = new T.CanvasTexture(sc2), sm2 = [];
     for (i = 0; i < 22; i++) { var sp = new T.Sprite(new T.SpriteMaterial({ map: stx, color: C("#9aa3ab"), transparent: true, depthWrite: false, opacity: 0 })); sp.userData = { t: i / 22, c: i % 2 }; sp.renderOrder = 6; S.add(sp); sm2.push(sp); }
     W.src = { stack: ch[0], pipe: new T.Vector3(1.05, -.06, -.3), field: new T.Vector3(-2.9, .3, 1.45) };
@@ -21454,7 +21505,7 @@ var h=(location.hash||"").replace(/^#/,"").split("/")[0];if((h==="about"||h==="s
     return "<b>Күшті сілтілі су.</b> CO₃²⁻ басым. Суды әкпен жұмсартқанда pH-ты осылай көтеріп, кальцийді CaCO₃ түрінде тұндырады.";
   }
   K.eco4 = {
-    own: 1, cam: { az: -.35, ev: .2, d: 12.2, t: [0, -.2, 0] },
+    own: 1, cam: { az: -.35, ev: .2, asp: 1.42, d: 12.2, t: [0, -.2, 0] },
     html: '<label class="eco-rg"><span>Судың pH-ы <b></b></span><input type="range" min="4" max="12" step="0.1" value="7"></label><div class="eco-bt" role="group" aria-label="pH мәні">' + [[5.6, "жаңбыр"], [6.35, "pK₁"], [8.3, "HCO₃⁻ ең көп"], [10.33, "pK₂"]].map(function (q) { return '<button type="button" data-p="' + q[0] + '">' + String(q[0]).replace(".", ",") + " <small>" + q[1] + "</small></button>"; }).join("") + '</div><div class="eco-bars">' + SP.map(function (c) { return '<div><span>' + c[0] + '</span><i><u style="background:' + c[1] + '"></u></i><b></b></div>'; }).join("") + '</div><div class="eco-tx" aria-live="polite"><p></p></div>',
     ui: function (el, st) {
       st.p = 7; var r = el.querySelector("input"), o = el.querySelector(".eco-rg b"), bs = all(el, ".eco-bars div");
@@ -21508,7 +21559,7 @@ var h=(location.hash||"").replace(/^#/,"").split("/")[0];if((h==="about"||h==="s
   function steps(el, st, L, at, show) { all(el, "[" + at + "]").forEach(function (b) { b.onclick = function () { st.i = +b.getAttribute(at); show(); }; }); all(el, "[data-n]").forEach(function (b) { b.onclick = function () { st.i = (st.i + +b.getAttribute("data-n") + L.length) % L.length; show(); }; }); }
   var NAV = '<button type="button" data-n="-1" aria-label="Алдыңғы">◀</button><button type="button" data-n="1" aria-label="Келесі">▶</button>';
   K.eco5 = {
-    own: 1, cam: { az: -.3, ev: .3, d: 15.4, t: [0, -.35, 0] },
+    own: 1, cam: { az: -.3, ev: .3, asp: 1.42, d: 15.4, t: [0, -.35, 0] },
     html: '<ol class="eco-fl eco-stp">' + LK.map(function (l, i) { return '<li><button type="button" data-l="' + i + '"><b>' + (i + 1) + "</b>" + l[0] + "</button></li>"; }).join("") + '</ol><div class="eco-bars">' + LB5.map(function (c) { return '<div><span>' + c[0] + '</span><i><u style="background:' + c[1] + '"></u></i></div>'; }).join("") + '</div><div class="eco-tx" aria-live="polite"><div class="eco-eq"></div><p></p></div><div class="eco-ft">' + NAV + '<span class="eco-kd">жолақтар — шартты шкала</span></div>',
     ui: function (el, st) { st.i = 0; function show() { var l = LK[st.i], b = all(el, ".eco-bars u"); press(el, "data-l", st.i); el.querySelector(".eco-eq").textContent = l[2]; el.querySelector(".eco-tx p").textContent = l[1]; l[4].forEach(function (x, i) { b[i].style.width = x + "%"; }); if (st.set) st.set(); } steps(el, st, LK, "data-l", show); show(); },
     scene: function (T, W, st) {
@@ -21516,7 +21567,7 @@ var h=(location.hash||"").replace(/^#/,"").split("/")[0];if((h==="about"||h==="s
       function rr(x, z) { return Math.hypot((x - .55) / 3.1, (z - 1.5) / 3.1); }
       function hg(x, z) { var r = rr(x, z), hl = .55 * Math.exp(-(Math.pow(x - 3.2, 2) / 1.6 + Math.pow(z + 2.2, 2) / .8)); return r < 1 ? .14 - 2.0 * sm((1 - r) * 1.75) + .03 * Math.sin(x * 4 + z * 3) : .14 + .1 * sm((r - 1) * 2) + hl + .02 * Math.sin(x * 4 + z * 2); }
       var g = new T.PlaneGeometry(X1 - X0, Z1 - Z0, 120, 70); g.rotateX(-Math.PI / 2); g.translate(0, 0, (Z0 + Z1) / 2);
-      var a = g.attributes.position, cl = new Float32Array(a.count * 3), c1 = C("#7fae58"), c2 = C("#97bd68"), sd = C("#d8c48f"), bd = C("#6f624d"), c = new T.Color();
+      var a = g.attributes.position, cl = new Float32Array(a.count * 3), c1 = C("#6f9a50"), c2 = C("#86a85c"), sd = C("#d8c48f"), bd = C("#6f624d"), c = new T.Color();
       for (i = 0; i < a.count; i++) { var x = a.getX(i), z = a.getZ(i), r = rr(x, z); a.setY(i, hg(x, z)); c.copy(c1).lerp(c2, .5 + .5 * Math.sin(x * 2.3) * Math.cos(z * 3)); if (r < 1.07) c.lerp(sd, sm((1.07 - r) / .08)); if (r < .93) c.lerp(bd, sm((.93 - r) / .25)); cl.set([c.r, c.g, c.b], i * 3); }
       g.setAttribute("color", new T.BufferAttribute(cl, 3)); g.computeVertexNormals(); add(g, M("ground", { vertexColors: true, roughness: .95 })).castShadow = false;
       var P = [], CC = []; function quad(p, q, col) { P.push(p[0], p[1], p[2], q[0], q[1], q[2], p[3], p[4], p[5], p[3], p[4], p[5], q[0], q[1], q[2], q[3], q[4], q[5]); if (col) for (var k = 0; k < 6; k++) CC.push(col.r, col.g, col.b); }
@@ -21526,14 +21577,16 @@ var h=(location.hash||"").replace(/^#/,"").split("/")[0];if((h==="about"||h==="s
       function geo(col) { var q = new T.BufferGeometry(); q.setAttribute("position", new T.Float32BufferAttribute(P, 3)); if (col) q.setAttribute("color", new T.Float32BufferAttribute(CC, 3)); q.computeVertexNormals(); return q; }
       add(geo(1), M("ground", { vertexColors: true, roughness: .93, side: T.DoubleSide })).castShadow = false;
       /* су */
-      var top = new T.MeshPhysicalMaterial({ color: C("#3f9fc4"), roughness: .08, transparent: true, opacity: .55, depthWrite: false }), fr = new T.MeshStandardMaterial({ color: C("#2f86ad"), roughness: .3, transparent: true, opacity: .42, depthWrite: false, side: T.DoubleSide });
+      var top = M("water", { color: "#2f8fb8", roughness: .06, wave: .05, envMapIntensity: 1.6, transparent: true, opacity: .55, depthWrite: false }, 1), fr = new T.MeshStandardMaterial({ color: C("#2f86ad"), roughness: .3, transparent: true, opacity: .42, depthWrite: false, side: T.DoubleSide });
       var wg = new T.PlaneGeometry(6.5, 3.4, 50, 26); wg.rotateX(-Math.PI / 2); wg.translate(.55, 0, .2); var wm = add(wg, top); wm.castShadow = false; wm.renderOrder = 4; var wp = wg.attributes.position;
       P = []; for (i = 0; i < 100; i++) { var xa = X0 + (X1 - X0) * i / 100, xb = X0 + (X1 - X0) * (i + 1) / 100, ya = Math.min(0, hg(xa, Z1)), yb = Math.min(0, hg(xb, Z1)); if (ya < 0 || yb < 0) quad([xa, 0, Z1, xa, ya, Z1], [xb, 0, Z1, xb, yb, Z1]); } var wf = add(geo(), fr); wf.castShadow = wf.receiveShadow = false; wf.renderOrder = 5;
       /* жаға: егістік, ағаш, ферма */
-      var gd = M("life", { color: "#d9b64a", roughness: .95 }); for (i = 0; i < 6; i++) { var fg = new T.BoxGeometry(.12, .12, 1.5, 1, 1, 12), fa = fg.attributes.position, fx = -4.0 + i * .19; for (j = 0; j < fa.count; j++) fa.setY(j, hg(fx, .6 + fa.getZ(j)) + (fa.getY(j) > 0 ? .12 : -.02)); fg.computeVertexNormals(); add(fg, gd, fx, 0, .6); }
-      var tk = M("life", { color: "#7a5a3c" }), gr = [M("life", { color: "#2f6b3f", flatShading: true }), M("life", { color: "#43894f", flatShading: true })];
-      for (i = 0, j = 0; i < 90 && j < 22; i++) { var tx = X0 + .25 + rnd(i, 1) * 7.9, tz = Z0 + .2 + rnd(i, 2) * 1.7; if (rr(tx, tz) < 1.13 || (tx < -2 && tz > -1.1)) continue; j++; var h = hg(tx, tz), k = .7 + rnd(i, 3) * .5; add(new T.CylinderGeometry(.03, .04, .2 * k, 7), tk, tx, h + .1 * k, tz); add(new T.ConeGeometry(.21 * k, .36 * k, 9), gr[0], tx, h + .33 * k, tz); add(new T.ConeGeometry(.15 * k, .3 * k, 9), gr[1], tx, h + .53 * k, tz); }
-      var hs = new T.Group(); hs.position.set(-3.3, hg(-3.3, -1.3), -1.3); S.add(hs); add(new T.BoxGeometry(.6, .34, .42), M("tech", { color: "#b5493a" }), 0, .17, 0, hs); var rs = new T.Shape(); rs.moveTo(-.28, 0); rs.lineTo(.28, 0); rs.lineTo(0, .22); var rf = add(new T.ExtrudeGeometry(rs, { depth: .66, bevelEnabled: false }), M("tech", { color: "#e9e4da" }), -.33, .34, 0, hs); rf.rotation.y = Math.PI / 2;
+      var gd = M("ground", { color: "#7a5636", roughness: 1 }); for (i = 0; i < 6; i++) { var fg = new T.BoxGeometry(.13, .05, 1.5, 1, 1, 12), fa = fg.attributes.position, fx = -4.0 + i * .2; for (j = 0; j < fa.count; j++) fa.setY(j, hg(fx, .6 + fa.getZ(j)) + (fa.getY(j) > 0 ? .035 : -.02)); fg.computeVertexNormals(); add(fg, gd, fx, 0, .6); }
+      W.grass(1100, function (i) { var x = -4.0 + (i % 6) * .2 + (rnd(i, 41) - .5) * .07, z = -.13 + rnd(i, 42) * 1.44; return [x, hg(x, z) + .03, z]; }, ["#8f9a3a", "#f0cf62"], .16, .022);
+      W.grass(2600, function (i) { var x = X0 + .05 + rnd(i, 31) * 8.3, z = Z0 + .05 + rnd(i, 32) * 4.4; if (rr(x, z) < 1.1 || (x < -2.85 && z > -.25)) return null; return [x, hg(x, z), z]; }, ["#557f3a", "#93b563"], .08);
+      W.grass(260, function (i) { var a = rnd(i, 51) * 6.28, r = .97 + rnd(i, 52) * .1, x = .55 + Math.cos(a) * 3.1 * r, z = 1.5 + Math.sin(a) * 3.1 * r; return z > Z1 - .05 || z < Z0 + .05 || x > X1 - .05 || a % .9 < .35 ? null : [x, Math.max(-.02, hg(x, z)), z]; }, ["#4d7f36", "#9fb95a"], .26, .02);
+      var TL = []; for (i = 0; i < 120 && TL.length < 26; i++) { var tx = X0 + .25 + rnd(i, 1) * 7.9, tz = Z0 + .2 + rnd(i, 2) * 1.7; if (rr(tx, tz) < 1.13 || (tx < -2 && tz > -1.1) || Math.hypot(tx + 3.3, tz + 1.3) < .55) continue; TL.push([tx, hg(tx, tz), tz, .75 + rnd(i, 3) * .4, TL.length % 4 === 1]); } W.trees(TL);
+      W.house(-3.3, hg(-3.3, -1.3), -1.3, .15, "#a8452f", 1.7);
       /* нүктелік бөлшектер */
       var m4 = new T.Matrix4(), qt = new T.Quaternion(), eu = new T.Euler(), v = new T.Vector3(), s = new T.Vector3();
       function inst(ge, col, n, em) { var m = new T.InstancedMesh(ge, new T.MeshStandardMaterial({ color: C(col), roughness: .45, emissive: C(em || "#000000"), emissiveIntensity: em ? .3 : 0 }), n); m.frustumCulled = false; m.renderOrder = 6; S.add(m); return m; }
@@ -21541,7 +21594,7 @@ var h=(location.hash||"").replace(/^#/,"").split("/")[0];if((h==="about"||h==="s
       var nA = 420, nS = 110, nO = 90, nP = 60, nH = 40, nW = 60, pt = {};
       var al = inst(new T.SphereGeometry(.055, 10, 8), "#5b9a2f", nA, "#3f7a1a"), sk = inst(new T.SphereGeometry(.035, 8, 6), "#6d6a2c", nS), ox = inst(new T.SphereGeometry(.036, 10, 8), "#7fd0ff", nO, "#4ab3f0"), ph = inst(new T.SphereGeometry(.045, 10, 8), "#e0702c", nP, "#c2521a"), hy = inst(new T.SphereGeometry(.045, 10, 8), "#e8d23c", nH, "#b89a10"), wd = inst(new T.ConeGeometry(.035, .5, 5), "#3f8a3a", nW);
       function pts(n, k) { return pt[k] || (pt[k] = Array.apply(null, Array(n)).map(function (_, i) { return inLake(i, k); })); }
-      var fish = []; for (i = 0; i < 5; i++) { var G = new T.Group(), fm = M("life", { color: i % 2 ? "#c98b45" : "#8a9ba8", roughness: .4 }), bo = add(new T.SphereGeometry(.13, 18, 12), fm, 0, 0, 0, G); bo.scale.set(1.45, .7, .42); var tl = add(new T.ConeGeometry(.09, .14, 4), fm, -.23, 0, 0, G); tl.rotation.z = -Math.PI / 2; tl.scale.z = .3; G.userData = { a: rnd(i, 60) * 6.28, y: -.45 - rnd(i, 61) * .55, r: .5 + rnd(i, 62) * .5, x: .2 + (i - 2) * .55, w: (i % 2 ? 1 : -1) * (.35 + rnd(i, 63) * .2), fl: 0 }; S.add(G); fish.push(G); }
+      var fish = []; for (i = 0; i < 5; i++) { var G = W.fishy(["#c98b45", "#6f8796", "#d9772e"][i % 3], 1.05); G.userData = { a: rnd(i, 60) * 6.28, y: -.45 - rnd(i, 61) * .55, r: .5 + rnd(i, 62) * .5, x: .2 + (i - 2) * .55, w: (i % 2 ? 1 : -1) * (.35 + rnd(i, 63) * .2), fl: 0 }; S.add(G); fish.push(G); }
       var cur = {}, k0; for (k0 in LK[0][3]) cur[k0] = LK[0][3][k0]; var cT = [C("#3f9fc4"), C("#5c9a3c")], cF = [C("#2f86ad"), C("#6b8a3f")], LB = [W.label("балдыр", 1.3, .28, 1.7), W.label("O₂", -.2, -1.0, 1.95), W.label("фосфат, нитрат", -2.6, .62, 1.0), W.label("өлген балдыр", 1.6, -.95, 1.95), W.label("H₂S", .8, -1.35, 1.95), W.label("түптік шөгінді", .55, -2.12, 1.95), W.label("су өсімдіктері", 2.2, -.75, 1.95)];
       st.set = function () { var i = st.i; [i > 1, i < 3, i === 1, i === 3, i === 4, i !== 4, i === 0].forEach(function (o, k) { LB[k].on = o; }); }; st.set();
       return { tick: function (dt, t) {
@@ -21577,11 +21630,11 @@ var h=(location.hash||"").replace(/^#/,"").split("/")[0];if((h==="about"||h==="s
     ui: function (el, st) { st.i = 0; function show() { var l = PL[st.i]; press(el, "data-l", st.i); el.querySelector(".eco-eq").textContent = l[2]; el.querySelector(".eco-tx p").textContent = l[3]; if (st.set) st.set(); } steps(el, st, PL, "data-l", show); show(); },
     scene: function (T, W, st) {
       var S = W.S, C = W.C, M = W.M, add = W.add, i, con = M("tech", { color: "#c9ced3", roughness: .85 }), dk = M("tech", { color: "#56636f", roughness: .5, metalness: .3 }), pipe = M("tech", { color: "#3f7f9d", roughness: .4, metalness: .2 }), brn = M("tech", { color: "#7a5638", roughness: .5 });
-      add(new T.BoxGeometry(13.4, .3, 4.2), M("ground", { color: "#86ad60", roughness: .95 }), 0, -.75, -.2); add(new T.BoxGeometry(13.4, .7, 4.2), M("ground", { color: "#8b6a48", roughness: .95 }), 0, -1.25, -.2); add(new T.BoxGeometry(13.4, .35, 4.2), M("ground", { color: "#8f949b" }), 0, -1.77, -.2);
+      add(new T.BoxGeometry(13.4, .3, 4.2), M("ground", { color: "#6f9a50", roughness: .95 }), 0, -.75, -.2); add(new T.BoxGeometry(13.4, .7, 4.2), M("ground", { color: "#8b6a48", roughness: .95 }), 0, -1.25, -.2); add(new T.BoxGeometry(13.4, .35, 4.2), M("ground", { color: "#8f949b" }), 0, -1.77, -.2);
       /* ыдыстар: алдыңғы жағы ашық кесік */
       var TK = [{ x: -5.35, w: 1.2, c: "#8a7350", o: .72 }, { x: -3.8, w: 1.4, c: "#857553", o: .66 }, { x: -1.95, w: 1.8, c: "#7f8158", o: .55, hop: 1 }, { x: .55, w: 2.7, c: "#8c6a44", o: .6 }, { x: 3.05, w: 1.8, c: "#5fa9bd", o: .42, hop: 1 }, { x: 4.85, w: 1.3, c: "#4fb3dc", o: .36 }], H = 1.35, D = 1.7, Y = -.6;
       TK.forEach(function (k) {
-        add(new T.BoxGeometry(k.w, .08, D), con, k.x, Y + .04, 0); add(new T.BoxGeometry(k.w, H, .08), con, k.x, Y + H / 2, -D / 2); [-1, 1].forEach(function (s) { add(new T.BoxGeometry(.07, H, D), con, k.x + s * (k.w / 2 - .035), Y + H / 2, 0); }); add(new T.BoxGeometry(k.w, .07, .1), con, k.x, Y + .035, D / 2 - .05);
+        add(new T.BoxGeometry(k.w, .08, D), con, k.x, Y + .04, 0); add(W.rbox(k.w, H, .08, .012), con, k.x, Y + H / 2, -D / 2); [-1, 1].forEach(function (s) { add(W.rbox(.075, H, D, .012), con, k.x + s * (k.w / 2 - .035), Y + H / 2, 0); }); add(new T.BoxGeometry(k.w, .07, .1), con, k.x, Y + .035, D / 2 - .05);
         var w = add(new T.BoxGeometry(k.w - .15, H - .3, D - .06), new T.MeshPhysicalMaterial({ color: C(k.c), roughness: .12, transparent: true, opacity: k.o, depthWrite: false }), k.x, Y + (H - .3) / 2 + .08, .01); w.castShadow = false; w.renderOrder = 5; k.top = Y + H - .22;
         if (k.hop) { var sh = new T.Shape(), hw = k.w / 2 - .08; sh.moveTo(-hw, 0); sh.lineTo(-hw, .5); sh.lineTo(-.22, .06); sh.lineTo(.22, .06); sh.lineTo(hw, .5); sh.lineTo(hw, 0); add(new T.ExtrudeGeometry(sh, { depth: D - .12, bevelEnabled: false }), con, k.x, Y + .08, -D / 2 + .06); }
       });
@@ -21590,16 +21643,17 @@ var h=(location.hash||"").replace(/^#/,"").split("/")[0];if((h==="about"||h==="s
       for (i = 0; i < 5; i++) { var a = TK[i], b = TK[i + 1]; tube([[a.x + a.w / 2 - .05, .35, -.2], [b.x - b.w / 2 + .05, .35, -.2]], pipe, .085); }
       tube([[-6.6, .35, -.2], [-5.9, .35, -.2]], brn, .11); tube([[5.45, .3, -.2], [6.05, .3, -.2], [6.2, 0, -.2], [6.2, -.5, -.2]], pipe, .085);
       tube([[3.05, -.55, .6], [3.05, -.95, .95], [.8, -.95, .95], [.55, -.95, .95], [.55, -.62, .8]], brn, .06);
-      var rv = add(new T.BoxGeometry(.85, .06, 4.1), new T.MeshPhysicalMaterial({ color: C("#3f9fc4"), roughness: .08 }), 6.28, -.6, -.2); rv.castShadow = false;
+      var rv = add(new T.BoxGeometry(.85, .06, 4.1), M("water", { color: "#2f8fb8", roughness: .06, wave: .05 }, 1), 6.28, -.6, -.2); rv.castShadow = false;
       /* тор, сырғыш, шамдар, ауа таратқыш, қалақшалар */
       for (i = 0; i < 15; i++) { var br = add(new T.CylinderGeometry(.018, .018, 1.35, 8), dk, -5.2, Y + .68, -.74 + i * .105); br.rotation.z = -.2; }
-      add(new T.BoxGeometry(.5, .12, 1.5), dk, -5.0, Y + H + .06, 0);
+      add(W.rbox(.5, .12, 1.5, .015), dk, -5.0, Y + H + .06, 0);
       for (i = 0; i < 4; i++) { var pp = add(new T.CylinderGeometry(.03, .03, D - .25, 10), dk, -.45 + i * .67, Y + .16, 0); pp.rotation.x = Math.PI / 2; } add(new T.CylinderGeometry(.04, .04, 2.3, 10), dk, .55, Y + .16, -.7).rotation.z = Math.PI / 2; tube([[-.55, Y + .16, -.7], [-.62, .4, -.75], [-.62, 1.0, -.9], [-.4, 1.05, -1.6]], dk, .045);
-      add(new T.BoxGeometry(1.5, .8, .8), M("tech", { color: "#e6e0d4" }), .3, -.2, -1.75); add(new T.BoxGeometry(1.62, .08, .92), dk, .3, .24, -1.75);
+      add(W.rbox(1.5, .8, .8, .012), M("tech", { color: "#e6e0d4" }), .3, -.2, -1.75); add(W.rbox(1.62, .08, .92, .012), dk, .3, .24, -1.75); for (i = 0; i < 4; i++) add(W.rbox(.2, .22, .02, .005), M("tech", { color: "#4f7690", roughness: .12, metalness: .3, tex: null }), -.25 + i * .37, -.12, -1.35);
       var uv = new T.MeshStandardMaterial({ color: C("#b99cff"), emissive: C("#8a5cff"), emissiveIntensity: 1.6 }), lamps = []; for (i = 0; i < 5; i++) { var lm = add(new T.CylinderGeometry(.032, .032, .95, 12), uv, 4.55 + i * .15, Y + .68, .25 - (i % 2) * .4); lamps.push(lm); }
       var arm = [2, 4].map(function (k) { var g = new T.Group(); g.position.set(TK[k].x, TK[k].top + .16, 0); add(new T.BoxGeometry(TK[k].w - .25, .05, .12), dk, 0, 0, 0, g); add(new T.CylinderGeometry(.07, .07, .14, 16), dk, 0, .04, 0, g); add(new T.CylinderGeometry(.022, .022, .95, 8), dk, 0, -.5, 0, g); S.add(g); return g; });
       /* ағаштар */
-      var t1 = M("life", { color: "#7a5a3c" }), t2 = M("life", { color: "#387a47", flatShading: true }); for (i = 0; i < 16; i++) { var x = -6.3 + i * .82 + rnd(i, 1) * .3, z = -2.05 + rnd(i, 2) * .25, kk = .8 + rnd(i, 3) * .5; if (Math.abs(x - .3) < 1.05 || x > 5.7) continue; add(new T.CylinderGeometry(.04, .05, .25, 7), t1, x, -.48, z); add(new T.ConeGeometry(.24 * kk, .75 * kk, 9), t2, x, -.36 + .4 * kk, z); }
+      var TL = []; for (i = 0; i < 22; i++) { var x = -6.4 + i * .58 + rnd(i, 1) * .3, z = -2.05 + rnd(i, 2) * .4; if (Math.abs(x - .3) < 1.05 || x > 5.6) continue; TL.push([x, -.6, z, .95 + rnd(i, 3) * .5, i % 3 === 1]); } W.trees(TL);
+      W.grass(3000, function (i) { var x = -6.65 + rnd(i, 31) * 12.4, z = -2.25 + rnd(i, 32) * 4.1; if (Math.abs(z) < .92 && x > -6 && x < 5.55) return null; return [x, -.6, z]; }, ["#557f3a", "#93b563"], .085);
       /* бөлшектер */
       var m4 = new T.Matrix4(), qt = new T.Quaternion(), eu = new T.Euler(), v = new T.Vector3(), s = new T.Vector3();
       function inst(g, col, n, em) { var m = new T.InstancedMesh(g, new T.MeshStandardMaterial({ color: C(col), roughness: .6, emissive: C(em || "#000"), emissiveIntensity: em ? .35 : 0 }), n); m.frustumCulled = false; m.renderOrder = 3; S.add(m); return m; }
@@ -21622,7 +21676,7 @@ var h=(location.hash||"").replace(/^#/,"").split("/")[0];if((h==="about"||h==="s
     }
   };
 
-  var c = document.createElement("style"); c.textContent = ".eco-rg{display:block;font-size:15px}.eco-rg span{display:flex;justify-content:space-between}.eco-rg b{font-size:18px}.main .eco-rg input[type=range]{width:100%;height:5px!important;min-height:0!important;margin:16px 0;padding:0;accent-color:var(--pa);touch-action:pan-y}.eco-stp button{padding-top:3px;padding-bottom:3px;min-height:38px}.eco-stp b{flex:none;width:20px;text-align:center;color:var(--pa)}.eco-b .eco-stp{gap:5px}.eco-3d[data-k=eco6]{grid-template-columns:minmax(0,1fr)}.eco-3d[data-k=eco6] .eco-pn{border-left:0;border-top:1px solid var(--line)}@media(min-width:901px){.eco-3d[data-k=eco6] .eco-st{min-height:400px}.eco-3d[data-k=eco6] .eco-stp{display:flex;flex-wrap:wrap}.eco-3d[data-k=eco6] .eco-pn{display:grid;grid-template-columns:minmax(0,1fr) auto}.eco-3d[data-k=eco6] .eco-stp{grid-column:1/-1}}.eco-bars div:not(:has(b)){grid-template-columns:86px minmax(0,1fr)}@media(max-width:900px){.eco-stp button{min-height:40px}}"; document.head.appendChild(c);
+  var c = document.createElement("style"); c.textContent = ".eco-rg{display:block;font-size:15px}.eco-rg span{display:flex;justify-content:space-between}.eco-rg b{font-size:18px}.main .eco-rg input[type=range]{width:100%;height:5px!important;min-height:0!important;margin:16px 0;padding:0;accent-color:var(--pa);touch-action:pan-y}.eco-stp button{padding-top:3px;padding-bottom:3px;min-height:38px}.eco-stp b{flex:none;width:20px;text-align:center;color:var(--pa)}.eco-stp{gap:5px!important}.eco-3d[data-k=eco6]{grid-template-columns:minmax(0,1fr)}.eco-3d[data-k=eco6] .eco-pn{border-left:0;border-top:1px solid var(--line)}@media(min-width:901px){.eco-3d[data-k=eco6] .eco-st{min-height:400px}.eco-3d[data-k=eco6] .eco-stp{display:flex;flex-wrap:wrap}.eco-3d[data-k=eco6] .eco-pn{display:grid;grid-template-columns:minmax(0,1fr) auto}.eco-3d[data-k=eco6] .eco-stp{grid-column:1/-1}}.eco-bars div:not(:has(b)){grid-template-columns:86px minmax(0,1fr)}@media(max-width:900px){.eco-stp button{min-height:40px}}"; document.head.appendChild(c);
   all(document, ".eco-3d").forEach(function (e) { CHB_ECO3D.mount(e, e.getAttribute("data-k")); });
 })(0);
 /* ECO3D2-END */</script><script>/* ECOM2-BEGIN */
@@ -21649,12 +21703,12 @@ var h=(location.hash||"").replace(/^#/,"").split("/")[0];if((h==="about"||h==="s
         fig("eco4", "Еріген көміртектің үш түрі. Жүгірткіні жылжытып, қай pH-та қайсысы басым екенін көріңіз (тұщы су, 25 °C)."),
         b("rule", "Тепе-теңдіктер", [E("CO_2 + H_2O ⇌ H^{+} + HCO_3^{-}", "pK₁ = 6,35"), E("HCO_3^{-} ⇌ H^{+} + CO_3^{2-}", "pK₂ = 10,33; 25 °C, иондық күші нөлге жуық су"), P("pH = pK болғанда көрші екі түрдің мөлшері тең. Мұхитта тұз көп болғандықтан тұрақтылар басқаша.")]),
         b("def", "Буферлік әрекет және сілтілік", [P("Суға қышқыл түссе, HCO₃⁻ оны байланыстырады: H⁺ + HCO₃⁻ → CO₂ + H₂O. **Жалпы сілтілік** — судың қышқылды бейтараптау қабілеті:"), E("Alk ≈ [HCO_3^{-}] + 2[CO_3^{2-}] + [OH^{-}] − [H^{+}]"), P("Гранитті жердегі көлдің сілтілігі аз, сондықтан қышқыл жауынға осал. Әктасты жердің көлі төзімді.")]),
-        calc("Ауамен тепе-теңдіктегі таза жаңбыр суының pH-ын табыңыз.", "p(CO₂) = 4,2 · 10^{-4} атм; K_{H} = 0,034 моль/(л·атм); K_1 = 4,5 · 10^{-7}.", ["[CO₂] = 0,034 · 4,2 · 10^{-4} = 1,43 · 10^{-5} моль/л.", "[H⁺] ≈ √(K_1 · [CO₂]) = √(6,4 · 10^{-12}) = 2,5 · 10^{-6} моль/л.", "pH = −lg(2,5 · 10^{-6}) = 5,6."], "pH ≈ 5,6. Сондықтан pH 5,6-дан едәуір төмен болса ғана жауынды қышқыл дейді"),
+        calc("Ауамен тепе-теңдіктегі таза жаңбыр суының pH-ын табыңыз.", "p(CO₂) = 4,2 · 10^{-4} атм; K_{H} = 0,034 моль/(л·атм); K_1 = 4,5 · 10^{-7}.", ["[CO₂] = 0,034 · 4,2 · 10^{-4} = 1,43 · 10^{-5} моль/л.", "[H⁺] ≈ √(K_1 · [CO₂]) = √(6,4 · 10^{-12}) = 2,5 · 10^{-6} моль/л.", "pH = −lg(2,5 · 10^{-6}) = 5,6."], "pH ≈ 5,6. Сондықтан pH 5,6-дан едәуір төмен болса ғана жауынды қышқыл дейді", "pH"),
         b("life", "Мұхиттың қышқылдануы", [P("Мұхит жұтқан CO₂ суды сәл қышқылдандырып, CO₃²⁻ иондарын азайтады. Соның салдарынан CaCO₃-тің қанығу дәрежесі төмендейді, маржан мен моллюскіге қаңқа құру қиындайды. Су сілтілі күйінде қалады, бірақ pH төмендеп барады.")])
       ] },
       { h: "Судың кермектігі", b: [
         b("def", "Кермектік", [P("**Кермектік** — судағы Ca²⁺ мен Mg²⁺ иондарының жиынтық мөлшері, ммоль-экв/л:"), E("К = c(Ca^{2+})/20,04 + c(Mg^{2+})/12,15", "c — мг/л; 20,04 және 12,15 — иондардың эквиваленттік массалары"), U(["**Уақытша (карбонатты)**: гидрокарбонаттар береді, қайнатқанда жойылады.", "**Тұрақты (карбонатсыз)**: сульфат пен хлорид береді, қайнатқанда қалады."])]),
-        calc("Су сынамасында 80 мг/л Ca²⁺, 24 мг/л Mg²⁺ және 244 мг/л HCO₃⁻ бар. Жалпы, карбонатты және тұрақты кермектікті табыңыз.", "эквиваленттік массалар: Ca²⁺ — 20,04; Mg²⁺ — 12,15; HCO₃⁻ — 61,02 мг/ммоль-экв.", ["Жалпы: 80 / 20,04 + 24 / 12,15 = 3,99 + 1,98 = 5,97.", "Карбонатты: 244 / 61,02 = 4,00.", "Тұрақты: 5,97 − 4,00 = 1,97."], "5,97; 4,00 және 1,97 ммоль-экв/л"),
+        calc("Су сынамасында 80 мг/л Ca²⁺, 24 мг/л Mg²⁺ және 244 мг/л HCO₃⁻ бар. Жалпы, карбонатты және тұрақты кермектікті табыңыз.", "эквиваленттік массалар: Ca²⁺ — 20,04; Mg²⁺ — 12,15; HCO₃⁻ — 61,02 мг/ммоль-экв.", ["Жалпы: 80 / 20,04 + 24 / 12,15 = 3,99 + 1,98 = 5,97.", "Карбонатты: 244 / 61,02 = 4,00.", "Тұрақты: 5,97 − 4,00 = 1,97."], "5,97; 4,00 және 1,97 ммоль-экв/л", "үш кермектік, ммоль-экв/л"),
         b("rule", "Суды жұмсарту", [U(["Қайнату: Ca(HCO₃)₂ → CaCO₃↓ + CO₂ + H₂O"]), E("Ca(HCO_3)_2 + Ca(OH)_2 → 2CaCO_3↓ + 2H_2O", "әк қосу"), E("CaSO_4 + Na_2CO_3 → CaCO_3↓ + Na_2SO_4", "сода қосу, тұрақты кермектік үшін"), E("2R–Na + Ca^{2+} → R_2Ca + 2Na^{+}", "катионит; тұз ерітіндісімен қалпына келтіріледі")]),
         b("rule", "Қалай анықталады?", [P("Жалпы кермектікті pH 10 аммиакты буферде ЭДТА ерітіндісімен, эриохром қара Т индикаторы қатысында титрлейді. Түс шарап қызылдан көкке ауысады. Карбонатты кермектікті HCl ерітіндісімен метилоранж бойынша титрлейді.")])
       ] },
@@ -21685,7 +21739,7 @@ var h=(location.hash||"").replace(/^#/,"").split("/")[0];if((h==="about"||h==="s
         b("def", "Эвтрофтану", [P("**Эвтрофтану** — су қоймасында қоректік элементтердің (P, N) көбейіп, өнімділіктің артуы. Табиғи түрде ол мыңдаған жылға созылады. Тыңайтқыш, мал шаруашылығы және тазаланбаған ақаба су бұл процесті бірнеше онжылдыққа қысқартады.")]),
         b("rule", "Шектеуші элемент", [P("Өсімді қажеттілікке қатысты ең аз элемент шектейді (Либих ережесі). Планктонда N : P ≈ 16 : 1 (моль). Суда бұл қатынас 16-дан үлкен болса, P шектейді, кіші болса — N. Тұщы көлдерде көбіне P шектейді.")]),
         b("tbl", "1-кесте. Көлдің трофикалық деңгейі (ЭЫДҰ, 1982; жылдық орташа)", [TB(["Деңгейі", "Жалпы P, мкг/л", "Хлорофилл a, мкг/л", "Мөлдірлігі (Секки дискісі), м"], [["Олиготрофты", "< 10", "< 2,5", "> 6"], ["Мезотрофты", "10–35", "2,5–8", "6–3"], ["Эвтрофты", "35–100", "8–25", "3–1,5"], ["Гипертрофты", "> 100", "> 25", "< 1,5"]])], 1),
-        calc("Көл суында жалпы азот 0,90 мг/л, жалпы фосфор 0,060 мг/л. Қай элемент шектейді, көлдің трофикалық деңгейі қандай?", "M(N) = 14,01; M(P) = 30,97 г/моль.", ["n(N) = 0,90 / 14,01 = 0,0642 ммоль/л.", "n(P) = 0,060 / 30,97 = 0,00194 ммоль/л.", "N : P = 0,0642 / 0,00194 = 33 > 16, демек P шектейді.", "P = 60 мкг/л, 35–100 аралығында."], "фосфор шектейді; көл эвтрофты. Фосфор түсімін азайту тиімді"),
+        calc("Көл суында жалпы азот 0,90 мг/л, жалпы фосфор 0,060 мг/л. Қай элемент шектейді, көлдің трофикалық деңгейі қандай?", "M(N) = 14,01; M(P) = 30,97 г/моль.", ["n(N) = 0,90 / 14,01 = 0,0642 ммоль/л.", "n(P) = 0,060 / 30,97 = 0,00194 ммоль/л.", "N : P = 0,0642 / 0,00194 = 33 > 16, демек P шектейді.", "P = 60 мкг/л, 35–100 аралығында."], "фосфор шектейді; көл эвтрофты. Фосфор түсімін азайту тиімді", "шектеуші элемент; трофикалық деңгей"),
         b("life", "Көкжасыл балдырлар", [P("Гүлдеу кезінде көбіне цианобактериялар басым болады. Олардың кейбірі бауырға әсер ететін микроцистин сияқты токсиндер бөледі. Гүлдеген көлде шомылуға, оның суын мал суаруға болмайды: қайнату бұл токсинді жоймайды."), P("Цианобактериялардың екі артықшылығы бар: газ көпіршіктері арқылы жарыққа қарай көтеріледі, ал кейбір түрлері ауадағы N₂-ні өздері байланыстырады. Сондықтан тек азотты азайту кейде оларға жол ашады, фосфорды азайту сенімдірек.")])
       ] },
       { h: "Судағы оттек балансы", b: [
@@ -21697,7 +21751,7 @@ var h=(location.hash||"").replace(/^#/,"").split("/")[0];if((h==="about"||h==="s
       { h: "Органикалық ластануды өлшеу: ОБТ және ОХТ", b: [
         b("def", "ОБТ", [P("**Оттекті биохимиялық тұтыну (ОБТ₅)** — 1 л судағы органикалық затты бактериялардың 20 °C-та, қараңғыда 5 тәулікте тотықтыруына кеткен O₂ массасы, мг/л."), E("ОБТ_{t} = L_0(1 − e^{−kt})", "L₀ — толық ОБТ; k — тұрақты, тәулік⁻¹")]),
         b("def", "ОХТ", [P("**Оттекті химиялық тұтыну (ОХТ)** — органикалық затты калий дихроматымен күшті қышқыл ортада, қыздырып тотықтыруға кеткен тотықтырғыштың O₂-ге шаққандағы мөлшері."), E("Cr_2O_7^{2-} + 14H^{+} + 6e^{−} → 2Cr^{3+} + 7H_2O"), P("ОХТ әдетте ОБТ-дан үлкен. ОБТ/ОХТ қатынасы төмен болса, ластағыш биологиялық жолмен нашар ыдырайды.")]),
-        calc("ОБТ₅ = 180 мг/л, k = 0,23 тәулік⁻¹. Толық ОБТ (L₀) қанша?", "t = 5 тәулік.", ["kt = 0,23 · 5 = 1,15; e^{−1,15} = 0,317.", "L_0 = 180 / (1 − 0,317) = 180 / 0,683 = 263 мг/л."], "≈ 263 мг/л: бес тәулікте органикалық заттың шамамен 68 %-ы ғана тотығады"),
+        calc("ОБТ₅ = 180 мг/л, k = 0,23 тәулік⁻¹. Толық ОБТ (L₀) қанша?", "t = 5 тәулік.", ["kt = 0,23 · 5 = 1,15; e^{−1,15} = 0,317.", "L_0 = 180 / (1 − 0,317) = 180 / 0,683 = 263 мг/л."], "≈ 263 мг/л: бес тәулікте органикалық заттың шамамен 68 %-ы ғана тотығады", "L_0, мг/л"),
         b("rule", "Еріген оттекті анықтау: Винклер әдісі", [P("Оттек сынама алынған жерде бекітіледі, сосын иодометриялық титрленеді:"), E("2Mn^{2+} + O_2 + 4OH^{−} → 2MnO(OH)_2↓"), E("MnO(OH)_2 + 2I^{−} + 4H^{+} → Mn^{2+} + I_2 + 3H_2O"), E("I_2 + 2S_2O_3^{2−} → 2I^{−} + S_4O_6^{2−}"), P("Демек, 1 моль O₂-ге 4 моль тиосульфат сәйкес келеді.")])
       ] },
       { h: "Су қоймасын қалай қорғаймыз?", b: [
@@ -21729,9 +21783,9 @@ var h=(location.hash||"").replace(/^#/,"").split("/")[0];if((h==="about"||h==="s
       ] },
       { h: "Тұндыру және коагуляция", b: [
         b("rule", "Стокс заңы", [E("v = g(ρ − ρ_0)d^{2} / 18η", "v — шөгу жылдамдығы, м/с; d — диаметр, м; η — тұтқырлық, Па·с; ұсақ шар тәрізді бөлшек, ламинарлы ағын үшін"), P("Диаметр 10 есе кішірейсе, шөгу 100 есе баяулайды. Сондықтан құм тез шөгеді, ал саз өздігінен дерлік шөкпейді.")]),
-        calc("d = 0,050 мм құм түйірі және d = 0,0020 мм саз бөлшегі 1,0 м тереңдікке қанша уақытта шөгеді?", "ρ = 2650; ρ₀ = 1000 кг/м³; η = 1,0 · 10^{-3} Па·с; g = 9,81 м/с².", ["Құм: v = 9,81 · 1650 · (5,0 · 10^{-5})^{2} / (18 · 1,0 · 10^{-3}) = 2,2 · 10^{-3} м/с.", "t = 1,0 / 2,2 · 10^{-3} ≈ 445 с ≈ 7,4 мин.", "Саз 25 есе ұсақ, жылдамдығы 625 есе аз: 3,6 · 10^{-6} м/с.", "t = 1,0 / 3,6 · 10^{-6} ≈ 2,8 · 10^{5} с ≈ 3,2 тәулік."], "құм ≈ 7 мин, саз ≈ 3 тәулік. Сондықтан коагулянт қажет"),
+        calc("d = 0,050 мм құм түйірі және d = 0,0020 мм саз бөлшегі 1,0 м тереңдікке қанша уақытта шөгеді?", "ρ = 2650; ρ₀ = 1000 кг/м³; η = 1,0 · 10^{-3} Па·с; g = 9,81 м/с².", ["Құм: v = 9,81 · 1650 · (5,0 · 10^{-5})^{2} / (18 · 1,0 · 10^{-3}) = 2,2 · 10^{-3} м/с.", "t = 1,0 / 2,2 · 10^{-3} ≈ 445 с ≈ 7,4 мин.", "Саз 25 есе ұсақ, жылдамдығы 625 есе аз: 3,6 · 10^{-6} м/с.", "t = 1,0 / 3,6 · 10^{-6} ≈ 2,8 · 10^{5} с ≈ 3,2 тәулік."], "құм ≈ 7 мин, саз ≈ 3 тәулік. Сондықтан коагулянт қажет", "t (құм), t (саз)"),
         b("def", "Коагуляция", [P("Ұсақ бөлшектердің заряды теріс, олар бір-бірін тебеді. **Коагулянт** (Al³⁺ немесе Fe³⁺ тұзы) зарядты бейтараптап, гидроксид үлпегін түзеді. Үлпек бөлшектерді іліп алып, бірге шөгеді."), E("Al_2(SO_4)_3 + 6HCO_3^{-} → 2Al(OH)_3↓ + 3SO_4^{2-} + 6CO_2"), P("Реакция сілтілікті жұмсайды. Тиімді дозаны зертханада бірнеше стақанда әртүрлі доза қосып сынап табады.")]),
-        calc("Суға 40 мг/л Al₂(SO₄)₃ қосылды. Қанша HCO₃⁻ (ммоль/л) жұмсалады?", "M(Al₂(SO₄)₃) = 342,1 г/моль.", ["n = 40 / 342,1 = 0,117 ммоль/л.", "n(HCO₃⁻) = 6 · 0,117 = 0,70 ммоль/л."], "≈ 0,70 ммоль/л. Судың сілтілігі бұдан аз болса, pH күрт төмендейді, сондықтан әк қосады")
+        calc("Суға 40 мг/л Al₂(SO₄)₃ қосылды. Қанша HCO₃⁻ (ммоль/л) жұмсалады?", "M(Al₂(SO₄)₃) = 342,1 г/моль.", ["n = 40 / 342,1 = 0,117 ммоль/л.", "n(HCO₃⁻) = 6 · 0,117 = 0,70 ммоль/л."], "≈ 0,70 ммоль/л. Судың сілтілігі бұдан аз болса, pH күрт төмендейді, сондықтан әк қосады", "n(HCO₃⁻), ммоль/л")
       ] },
       { h: "Биологиялық тазалау", b: [
         b("def", "Белсенді лай", [P("**Белсенді лай** — бактериялар мен қарапайымдардың үлпек болып біріккен қауымы. Аэротенкте ауа үрленеді, бактериялар органикалық заттың бір бөлігін CO₂-ге дейін тотықтырып, энергия алады, қалғанынан жаңа жасуша құрады. Артық лай екінші тұндырғыштан шығарылады.")]),

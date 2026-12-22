@@ -10,7 +10,7 @@ EV = r"""()=>{
   const ids=["gen","inorg","org","acbook","phys","bio","tech","eco"];const C=[];
   ids.forEach(id=>{const c=CRS[id];if(!c||!c.L)return;
    C.push({id,n:c.n,L:c.L.map((l,i)=>{const X=(typeof LX!=="undefined"&&LX[l.id])||{};
-    const body=l.body.concat(X.add||[]).filter(x=>x.t!=="viz");let h="";
+    const body=l.body.concat(X.add||[]).filter(x=>x.t!=="viz"&&x.t!=="ecofig");let h="";
     body.forEach(x=>{try{h+=lxBlock(x);}catch(e){}});
     const qs=(l.check||[]).concat(X.q||[]).map(q=>({q:rich(q[0]),a:rich(q[1]),e:rich(q[5]||"")}));
     return {id:l.id,n:i+1,t:fmt(l.t),tt:String(l.t).replace(/[\^_{}*]/g,""),lead:rich(l.lead||""),h:strip(h),qs};})});});

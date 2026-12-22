@@ -1,7 +1,7 @@
 /* ECO-BEGIN */
 /* chembilim · V284: «Химиялық экология» бөлімі (CRS.eco), 1-модуль «Негіздер»: ec1, ec2, ec3.
-   Мазмұны осында, тізімі (атауы, lead, key) негізгі кодтағы CRS.eco-да. Сабақ беті: атауы бар тақырып блоктары 2 бағанда,
-   бір 3D көрініс (vendor/eco3d.js), сұрақтар соңындағы «Өзіңді тексер» бетінде.
+   Мазмұны осында, тізімі (атауы, lead, key) негізгі кодтағы CRS.eco-да. Сабақ беті — жалпы химияныкімен бірдей
+   (бір баған, crsLesson); блоктар conv() арқылы сол беттің блоктарына айналады, көрнекілік — бір 3D көрініс (vendor/eco3d.js).
    Жаңа сабақ қосу: CRS.eco.L-ге {id,t,lead,key,body:[],check:[]}, mods санын өзгерту, осында D.<id> жазу.
    Дереккөздер әр сабақтың соңында (src) көрсетілген. */
 (function boot(n) {
@@ -12,7 +12,9 @@
   function TB(h, r) { return { t: "tbl", h: h, r: r }; }
   /* блок: түрі (def|rule|deep|warn|calc|life|tbl), атауы, мазмұны, кең бе */
   function b(k, l, x, w) { return { k: k, l: l, x: x, w: w }; }
-  function calc(q, giv, st, ans) { return b("calc", "Есеп шығару үлгісі", [P("**" + q + "**"), P("Берілгені: " + giv), O(st), P("Жауабы: **" + ans + "**")]); }
+  /* есеп үлгісі: сұрақ, берілгені («;» арқылы), қадамдар («Атауы: есептеу»), жауабы, табу керегі */
+  function stp(x) { var m = x.match(/^([^:=]*[^\s:=]): (.+)$/) || x.match(/^([^=≈]{1,40}?) [=≈] /); return m ? [m[2] ? m[1] : m[1] + " мәні", m[2] || x] : ["Қорытынды", x]; }
+  function calc(q, giv, st, ans, f) { return { k: "calc", x: [{ t: "ex", title: q, given: giv.replace(/\.$/, "").split("; "), find: f || "жауабын есептеу", steps: st.map(stp), ans: ans }] }; }
   function fig(id, cap) { return { fig: id, cap: cap }; }
   var D = {};
 
@@ -43,7 +45,7 @@
       { h: "Ластағыштың концентрациясын өрнектеу", b: [
         b("def", "Өлшем бірліктері", [U(["**мг/м³** — 1 м³ ауадағы заттың массасы. Санитарлық нормалар осы бірлікте беріледі.", "**ppm** — газдың миллион бөлшекке шаққандағы көлемдік үлесі: 1 ppm = 10^{-4} %.", "**ppb** — миллиард бөлшекке шаққандағы үлес: 1 ppm = 1000 ppb.", "Сұйылтылған сулы ерітіндіде 1 мг/л ≈ 1 ppm (массалық үлес)."])]),
         b("rule", "Бірлікті айналдыру", [E("C(мг/м³) = C(ppm) · M / V_{m}", "M — молярлық масса, г/моль; V_{m} = 24,47 л/моль (25 °C, 101,3 кПа)"), P("Молярлық көлем температураға тәуелді, сондықтан мг/м³ мәнімен бірге өлшеу температурасы көрсетіледі. ppm температураға тәуелсіз.")]),
-        calc("Ауадағы SO₂ үлесі 0,20 ppm. Массалық концентрациясын табыңыз (25 °C, 101,3 кПа).", "C = 0,20 ppm; M(SO₂) = 64,06 г/моль; V_{m} = 24,47 л/моль.", ["1 м³ ауадағы SO₂ көлемі: 0,20 · 10^{-6} · 1000 л = 2,0 · 10^{-4} л.", "Зат мөлшері: 2,0 · 10^{-4} / 24,47 = 8,17 · 10^{-6} моль.", "Массасы: 8,17 · 10^{-6} · 64,06 = 5,24 · 10^{-4} г = 0,52 мг."], "≈ 0,52 мг/м³"),
+        calc("Ауадағы SO₂ үлесі 0,20 ppm. Массалық концентрациясын табыңыз (25 °C, 101,3 кПа).", "C = 0,20 ppm; M(SO₂) = 64,06 г/моль; V_{m} = 24,47 л/моль.", ["1 м³ ауадағы SO₂ көлемі: 0,20 · 10^{-6} · 1000 л = 2,0 · 10^{-4} л.", "Зат мөлшері: 2,0 · 10^{-4} / 24,47 = 8,17 · 10^{-6} моль.", "Массасы: 8,17 · 10^{-6} · 64,06 = 5,24 · 10^{-4} г = 0,52 мг."], "≈ 0,52 мг/м³", "C, мг/м³"),
         b("def", "Шекті рауалы концентрация (ШРК)", [P("**ШРК** — адам денсаулығына өмір бойы әсер еткенде де зиян келтірмейтін, заңмен бекітілген ең жоғары концентрация. Бағыттас әсер ететін бірнеше зат болса, олардың үлестері қосылады:"), E("C_1/ШРК_1 + C_2/ШРК_2 + … ≤ 1"), P("Әр зат нормадан аспағанымен, қосынды 1-ден асса, ауа ластанған деп есептеледі.")])
       ] }
     ],
@@ -65,12 +67,12 @@
         b("def", "Тасымал түрлері", [U(["**Адвекция** — затты желдің немесе ағыстың өзімен бірге алып кетуі. Алысқа тасымалдың негізгі жолы.", "**Диффузия** — концентрациясы жоғары жерден төмен жерге молекулалардың жылулық қозғалысымен таралуы.", "**Турбуленттік араласу** — құйындар арқылы араласу; ауа мен өзенде молекулалық диффузиядан әлдеқайда жылдам.", "**Шөгу** — бөлшектің ауырлық күшімен түсуі (құрғақ) немесе жауынмен шайылуы (ылғалды)."])]),
         b("rule", "Фик заңы", [E("J = −D · dC/dx", "J — диффузиялық ағын, моль/(м²·с); D — диффузия коэффициенті, м²/с"), P("Минус таңбасы ағынның концентрация азаятын бағытқа жүретінін көрсетеді. Айырма үлкен әрі қашықтық аз болса, ағын күшті.")]),
         b("rule", "Ағын суда араласу", [P("Ақаба су өзенге құйылып, толық араласса, заттың массасы сақталады:"), E("C = (Q_1C_1 + Q_2C_2) / (Q_1 + Q_2)", "Q — су шығыны, м³/с; C — концентрация, мг/л; 1 — өзен, 2 — ақаба су"), P("Сұйылту ластағышты жоймайды, тек концентрациясын төмендетеді.")]),
-        calc("Өзен суында 0,020 мг/л фенол бар, шығыны 20 м³/с. Оған фенолы 8,0 мг/л ақаба су 0,50 м³/с құйылады. Толық араласқаннан кейінгі концентрация қандай?", "Q₁ = 20; C₁ = 0,020; Q₂ = 0,50; C₂ = 8,0.", ["Массалық ағындар: 20 · 0,020 = 0,40 г/с; 0,50 · 8,0 = 4,0 г/с.", "Жалпы шығын: 20 + 0,50 = 20,5 м³/с.", "C = 4,40 / 20,5 = 0,215 мг/л."], "≈ 0,21 мг/л, бастапқыдан 10 есе жоғары")
+        calc("Өзен суында 0,020 мг/л фенол бар, шығыны 20 м³/с. Оған фенолы 8,0 мг/л ақаба су 0,50 м³/с құйылады. Толық араласқаннан кейінгі концентрация қандай?", "Q₁ = 20; C₁ = 0,020; Q₂ = 0,50; C₂ = 8,0.", ["Массалық ағындар: 20 · 0,020 = 0,40 г/с; 0,50 · 8,0 = 4,0 г/с.", "Жалпы шығын: 20 + 0,50 = 20,5 м³/с.", "C = 4,40 / 20,5 = 0,215 мг/л."], "≈ 0,21 мг/л, бастапқыдан 10 есе жоғары", "C, мг/л")
       ] },
       { h: "Орта бөліктері арасында таралу", b: [
         fig("eco2", "1 км² үлгі ортаға түскен заттың тепе-теңдіктегі таралуы. Затты ауыстырып, пайыздарды салыстырыңыз."),
         b("def", "Таралу коэффициенттері", [P("Тепе-теңдікте заттың екі фазадағы концентрацияларының қатынасы тұрақты:"), U(["**K_{aw}** (ауа/су) = H / RT, мұндағы H — Генри тұрақтысы. Үлкен болса, зат суда қалмай, ауаға ұшады.", "**K_{ow}** (октанол/су) — заттың майда ерігіштігінің өлшемі. Әдетте lg K_{ow} түрінде беріледі.", "**K_{oc}** (органикалық көміртек/су) — топырақ пен шөгіндінің органикалық затына сіңуі.", "**K_{d}** = K_{oc} · f_{oc}, мұндағы f_{oc} — топырақтағы органикалық көміртек үлесі."])]),
-        calc("Бензолдың ауа/су таралу коэффициентін 25 °C-та есептеңіз.", "H = 5,5 · 10^{-3} атм·м³/моль; R = 8,206 · 10^{-5} атм·м³/(моль·К); T = 298 К.", ["RT = 8,206 · 10^{-5} · 298 = 0,02445 атм·м³/моль.", "K_{aw} = 5,5 · 10^{-3} / 0,02445 = 0,225."], "K_{aw} ≈ 0,22: ауадағы концентрация судағыдан төрттен бір бөлігіндей, бірақ ауа көлемі мыңдаған есе үлкен, сондықтан бензолдың негізгі массасы ауада"),
+        calc("Бензолдың ауа/су таралу коэффициентін 25 °C-та есептеңіз.", "H = 5,5 · 10^{-3} атм·м³/моль; R = 8,206 · 10^{-5} атм·м³/(моль·К); T = 298 К.", ["RT = 8,206 · 10^{-5} · 298 = 0,02445 атм·м³/моль.", "K_{aw} = 5,5 · 10^{-3} / 0,02445 = 0,225."], "K_{aw} ≈ 0,22: ауадағы концентрация судағыдан төрттен бір бөлігіндей, бірақ ауа көлемі мыңдаған есе үлкен, сондықтан бензолдың негізгі массасы ауада", "K_{aw}"),
         b("tbl", "1-кесте. Үш ластағыштың таралуын анықтайтын қасиеттер (25 °C)", [TB(["Зат", "H, атм·м³/моль", "lg K_{ow}", "lg K_{oc}", "Негізінен қайда жиналады"], [["Бензол C_6H_6", "5,5 · 10^{-3}", "2,13", "1,8–1,9", "ауада"], ["Фенол C_6H_5OH", "3,0 · 10^{-7}", "1,46", "1,21–1,96", "суда"], ["ДДТ C_{14}H_9Cl_5", "8,3 · 10^{-6}", "6,91", "5,18", "топырақ пен шөгіндіде"]])], 1),
         b("deep", "Үлгі қалай есептелген?", [P("Көріністе зат ыдырамайды, барлық фаза тепе-теңдікте деп алынған (Маккейдің I деңгейлі үлгісінің қарапайым түрі). Аудан 1 км²: ауа биіктігі 1000 м; көл ауданы 0,5 км², тереңдігі 10 м; құрғақ топырақ 7,5 · 10⁷ кг, f_{oc} = 2 %; шөгінді 1,5 · 10⁷ кг, f_{oc} = 4 %; балық көлемі 5 м³, майлылығы 5 %. Бұл өлшемдер оқу үшін таңдалған; нақты жерде пайыздар басқаша болады.")]),
         b("rule", "Қасиет бойынша болжау", [U(["H үлкен, ерігіштігі аз → **ауа**.", "H аз, суда жақсы ериді → **су**.", "lg K_{ow} үлкен → **топырақ, шөгінді, май тіні**.", "Ион түріндегі металдар ұшпайды; оларды pH, тұнба түзу және ион алмасу басқарады."])])
@@ -78,7 +80,7 @@
       { h: "Ортадағы түрлену және ыдырау", b: [
         b("def", "Химиялық және биологиялық түрлену", [U(["**Гидролиз**: сумен ыдырау; күрделі эфирлер мен фосфорорганикалық пестицидтерге тән, жылдамдығы pH-қа тәуелді.", "**Фотолиз**: жарық әсерінен байланыстың үзілуі.", "**Радикалды тотығу**: атмосферадағы негізгі тотықтырғыш — гидроксил радикалы •OH.", "**Биологиялық ыдырау**: микробтар затты қорек етіп, соңында CO₂ мен суға дейін тотықтырады."])]),
         b("rule", "Бірінші ретті ыдырау", [P("Ластағыштың концентрациясы төмен болғанда, ыдырау көбіне бірінші ретті реакция ретінде сипатталады:"), E("C = C_0 · e^{−kt};  t_{½} = ln2 / k", "k — жылдамдық тұрақтысы, тәулік⁻¹; t_{½} — жартылай ыдырау уақыты")]),
-        calc("Көлдегі пестицид k = 0,050 тәулік⁻¹ тұрақтысымен ыдырайды. Концентрациясы қанша тәулікте 10 есе азаяды?", "k = 0,050 тәулік⁻¹; C₀/C = 10.", ["Жартылай ыдырау уақыты: t_{½} = 0,693 / 0,050 = 13,9 тәулік.", "t = ln(C₀/C) / k = ln10 / 0,050 = 2,303 / 0,050 = 46 тәулік."], "≈ 46 тәулік"),
+        calc("Көлдегі пестицид k = 0,050 тәулік⁻¹ тұрақтысымен ыдырайды. Концентрациясы қанша тәулікте 10 есе азаяды?", "k = 0,050 тәулік⁻¹; C₀/C = 10.", ["Жартылай ыдырау уақыты: t_{½} = 0,693 / 0,050 = 13,9 тәулік.", "t = ln(C₀/C) / k = ln10 / 0,050 = 2,303 / 0,050 = 46 тәулік."], "≈ 46 тәулік", "t_{½} және 10 есе азаю уақыты"),
         b("def", "Тұрақты органикалық ластағыштар", [P("Стокгольм конвенциясы (D қосымшасы) затты мына белгілер бойынша іріктейді:"), U(["суда жартылай ыдырау уақыты 2 айдан, топырақта немесе шөгіндіде 6 айдан ұзақ;", "судағы ағзаларда жинақталу коэффициенті 5000-нан жоғары немесе, ол белгісіз болса, lg K_{ow} > 5;", "алыс қашықтыққа тасымалдануы және зиянды әсері дәлелденген."]), P("ДДТ осы белгілерге сай келеді.")])
       ] },
       { h: "Биожинақталу және қоректік тізбек", b: [
@@ -111,7 +113,7 @@
       { h: "Көміртек айналымы", b: [
         b("rule", "Екі негізгі жол", [P("Биологиялық жол: фотосинтез CO₂-ні байланыстырады, тыныс алу мен ыдырау қайтарады. Геохимиялық жол: CO₂ суда еріп, карбонат түрінде шөгеді."), E("CO_2 + H_2O + CaCO_3 ⇌ Ca^{2+} + 2HCO_3^{-}", "оңға — әктастың еруі, солға — карбонаттың шөгуі")]),
         b("tbl", "2-кесте. Антропогендік CO₂ балансы, 2014–2023 жылдардың орташасы", [TB(["Ағын", "Гт С/жыл"], [["Қазба отыны мен цемент", "+9,7 ± 0,5"], ["Жер пайдалануды өзгерту (орман кесу)", "+1,1 ± 0,7"], ["Мұхиттың жұтуы", "−2,9 ± 0,4"], ["Құрлық экожүйелерінің жұтуы", "−3,2 ± 0,9"], ["Атмосферада жиналғаны", "5,2 ± 0,02"]]), P("Баланс дәл нөлге тең болмайды: әр ағын бөлек өлшенеді, қателіктері бар.")]),
-        calc("Шығарылған CO₂-нің қандай бөлігі атмосферада қалады? Бұл CO₂ үлесін жылына неше ppm-ге өсіреді?", "шығарынды 9,7 + 1,1 = 10,8 Гт С/жыл; жиналуы 5,2 Гт С/жыл; 1 ppm CO₂ ≈ 2,12 Гт С.", ["Қалатын үлес: 5,2 / 10,8 = 0,48.", "Өсім: 5,2 / 2,12 = 2,45 ppm/жыл."], "шамамен 48 %; ≈ 2,5 ppm/жыл"),
+        calc("Шығарылған CO₂-нің қандай бөлігі атмосферада қалады? Бұл CO₂ үлесін жылына неше ppm-ге өсіреді?", "шығарынды 9,7 + 1,1 = 10,8 Гт С/жыл; жиналуы 5,2 Гт С/жыл; 1 ppm CO₂ ≈ 2,12 Гт С.", ["Қалатын үлес: 5,2 / 10,8 = 0,48.", "Өсім: 5,2 / 2,12 = 2,45 ppm/жыл."], "шамамен 48 %; ≈ 2,5 ppm/жыл", "қалатын үлес; өсім, ppm/жыл"),
         b("life", "Атмосферадағы өзгеріс", [P("1750 жылы ауада шамамен 278 ppm CO₂ болған, 2023 жылы — 419,3 ppm. Атмосферадағы көміртек массасы 590 Гт-дан 890 Гт-ға өсті. Мұхит жұтқан CO₂ суды қышқылдандырып, карбонат иондарын азайтады:"), E("CO_2 + CO_3^{2-} + H_2O → 2HCO_3^{-}"), P("Соның салдарынан маржан мен моллюскіге CaCO₃ қаңқасын құру қиындайды.")])
       ] },
       { h: "Азот айналымы", b: [
@@ -127,7 +129,7 @@
       { h: "Фосфор айналымы", b: [
         b("rule", "Газсыз айналым", [P("Фосфордың табиғатта тұрақты газ түрі жоқ, сондықтан ол атмосфера арқылы қайтып келмейді. Жолы бір бағытты: тау жынысы → топырақ → су → шөгінді. Қайтуы тек тау түзілу арқылы, миллиондаған жылда. Осы себепті фосфор — көптеген экожүйеде өсімді шектейтін элемент.")]),
         b("def", "Эвтрофтану", [P("**Эвтрофтану** — суда қоректік элементтер (P, N) көбейіп, балдырлардың жаппай өсуі. Балдыр өлгенде оны микробтар ыдыратып, судағы оттекті тауысады; балық қырылады, шөгіндіден H₂S бөлінеді.")]),
-        calc("Балдырдың орташа құрамы C₁₀₆H₂₆₃O₁₁₀N₁₆P. Көлге түскен 1,0 г фосфордан түзілген балдыр толық тотыққанда неше грамм O₂ жұмсалады?", "1 моль P-ге сәйкес балдыр 138 моль O₂ жұмсайды; M(P) = 30,97; M(O₂) = 32,00 г/моль.", ["n(P) = 1,0 / 30,97 = 0,0323 моль.", "n(O₂) = 138 · 0,0323 = 4,46 моль.", "m(O₂) = 4,46 · 32,00 = 143 г."], "≈ 143 г O₂. Сондықтан ақаба суды фосфаттан тазалау маңызды"),
+        calc("Балдырдың орташа құрамы C₁₀₆H₂₆₃O₁₁₀N₁₆P. Көлге түскен 1,0 г фосфордан түзілген балдыр толық тотыққанда неше грамм O₂ жұмсалады?", "1 моль P-ге сәйкес балдыр 138 моль O₂ жұмсайды; M(P) = 30,97; M(O₂) = 32,00 г/моль.", ["n(P) = 1,0 / 30,97 = 0,0323 моль.", "n(O₂) = 138 · 0,0323 = 4,46 моль.", "m(O₂) = 4,46 · 32,00 = 143 г."], "≈ 143 г O₂. Сондықтан ақаба суды фосфаттан тазалау маңызды", "m(O₂)"),
         b("deep", "Балдырдың толық тотығуы", [P("Редфилд қатынасы C : N : P = 106 : 16 : 1 теңіз планктонының орташа құрамын көрсетеді. Оның тотығу теңдеуі:"), E("(CH_2O)_{106}(NH_3)_{16}(H_3PO_4) + 138O_2 → 106CO_2 + 16HNO_3 + H_3PO_4 + 122H_2O"), P("106 моль O₂ көміртекті, 32 моль O₂ азотты тотықтыруға кетеді.")]),
         b("tbl", "3-кесте. Төрт айналымды салыстыру", [TB(["Элемент", "Газ түрі", "Негізгі резервуар", "Адамның негізгі әсері", "Экологиялық салдары"], [["C", "CO_2, CH_4", "карбонатты жыныстар", "қазба отынын жағу, орман кесу", "климаттың жылынуы, мұхиттың қышқылдануы"], ["N", "N_2, N_2O, NO_{x}", "атмосфера", "тыңайтқыш, отын жағу", "эвтрофтану, нитрат, озон"], ["S", "SO_2, H_2S", "сульфат пен сульфид жыныстары, теңіз суы", "көмір жағу, кен балқыту", "қышқыл жауын"], ["P", "жоқ", "апатит, фосфорит", "тыңайтқыш, жуғыш заттар", "эвтрофтану, қордың сарқылуы"]])], 1)
       ] }
@@ -144,70 +146,47 @@
   };
 
   /* ---------- CRS-ке қосу: body — іздеу, learn/ мәтіндік беттері және тест үшін ---------- */
+  /* блокты жалпы химия сабағының блоктарына айналдыру: бәрі бір бағанда, ретімен */
+  function low(q) { var a = q.x[0], x = q.x.slice(); if (a.t === "p" && !/^\*\*/.test(a.x)) x[0] = P("**" + q.l + (/[?!]$/.test(q.l) ? "** " : ".** ") + a.x); else if (a.t === "eq" || a.t === "ul" || a.t === "ol") x.unshift(P("**" + q.l + "**")); return x; }
+  function conv(q) {
+    if (q.fig) return [{ t: "ecofig", id: q.fig, cap: q.cap }];
+    if (q.k === "calc") return q.x;
+    if (q.k === "tbl") return [{ t: "ecocap", x: q.l }].concat(q.x);
+    if ((q.k === "warn" || q.k === "life") && q.x.length === 1 && q.x[0].t === "p") return [{ t: q.k === "warn" ? "err" : "life", x: (/^(Жиі|Нақты мысал$)/.test(q.l) ? "" : "**" + q.l + ".** ") + q.x[0].x }];
+    if (q.k === "deep" && q.x.length === 1 && q.x[0].t === "p") return [{ t: "note", x: "**" + q.l + (/[?!]$/.test(q.l) ? "** " : ".** ") + q.x[0].x }];
+    return low(q);
+  }
+  var lxP = lxBlock; lxBlock = function (a) {
+    if (a.t === "ecofig") return '<figure class="eco-f"><div class="eco-3d" data-k="' + a.id + '"></div><figcaption>' + rich(a.cap) + "</figcaption></figure>";
+    if (a.t === "ecocap") return '<p class="eco-cap">' + rich(a.x) + "</p>";
+    if (a.t === "ecosrc") return '<div class="eco-src"><b>Дереккөздер</b><ul>' + a.x.map(function (x) { return "<li>" + rich(x) + "</li>"; }).join("") + "</ul></div>";
+    return lxP(a);
+  };
   function fill(l) {
     var d = D[l.id]; if (!d) return; var o = [];
-    d.sec.forEach(function (s) { o.push({ t: "h", x: s.h }); s.b.forEach(function (q) { if (q.fig) return; if (q.l) o.push(P("**" + q.l + "**")); o = o.concat(q.x); }); });
-    o.push({ t: "h", x: "Дереккөздер" }, U(d.src)); l.body = o; l.check = d.check; LX[l.id] = LX[l.id] || {}; LX[l.id].game = d.game;
+    d.sec.forEach(function (s) { o.push({ t: "h", x: s.h }); s.b.forEach(function (q) { o = o.concat(conv(q)); }); });
+    if (d.sum) o.push({ t: "note", x: "Қорытынды: " + d.sum });
+    o.push({ t: "ecosrc", x: d.src }); l.body = o; l.check = d.check; LX[l.id] = LX[l.id] || {}; LX[l.id].game = d.game;
   }
   CRS.eco.L.forEach(fill);
   /* келесі модульдер (vendor/eco_m*.js) осы арқылы қосылады */
   window.CHB_ECO = { add: function (o) { CRS.eco.L.forEach(function (l) { if (o[l.id]) { D[l.id] = o[l.id]; fill(l); } }); if (/^#(eco|chem)\b/.test(location.hash) && window.chbRR) window.chbRR(); }, P: P, U: U, O: O, E: E, TB: TB, b: b, calc: calc, fig: fig };
 
   /* ---------- бет ---------- */
-  function lay(g) {
-    var two = g.clientWidth >= 700, c = g._c, i;
-    [].slice.call(g.children).forEach(function (r) { if (r._b) r._b.forEach(function (x) { g.appendChild(x); }); }); [].slice.call(g.querySelectorAll(".eco-r")).forEach(function (r) { r.remove(); });
-    c.forEach(function (x) { x.style.flexGrow = ""; g.appendChild(x); }); if (!two) return;
-    var run = []; function flush() {
-      if (!run.length) return; var r = document.createElement("div"), L = document.createElement("div"), R = document.createElement("div"), a = 0, z = 0; r.className = "eco-r"; r._b = run; r.append(L, R); g.insertBefore(r, run[0]);
-      /* екі бағанның биіктігі ең жақын болатын бөлу (блок саны аз) */
-      var H = run.map(function (x) { return x._h; }), n = run.length, best = 1e9, bm = 1; for (var m = 1; m < 1 << n; m += 2) { a = z = 0; for (i = 0; i < n; i++) if (m >> i & 1) a += H[i]; else z += H[i]; if (Math.abs(a - z) < best - 1) { best = Math.abs(a - z); bm = m; } }
-      run.forEach(function (x, k) { (bm >> k & 1 ? L : R).appendChild(x); }); if (n === 1) r.classList.add("one"); run = [];
-    }
-    g.classList.add("eco-ms"); c.forEach(function (x) { x._h = x.offsetHeight + 12; }); g.classList.remove("eco-ms");
-    c.forEach(function (x) { if (x.classList.contains("w")) { flush(); } else run.push(x); }); flush();
-  }
-  function blk(q) { if (q.fig) return '<figure class="eco-b w eco-f"><div class="eco-3d" data-k="' + q.fig + '"></div><figcaption>' + q.cap + "</figcaption></figure>"; return '<div class="eco-b k-' + q.k + (q.w ? " w" : "") + '"><div class="eco-bl">' + rich(q.l) + "</div>" + q.x.map(lxBlock).join("") + "</div>"; }
-  function render(A, t, a, prev) {
-    var L = t.L, i = L.indexOf(a), sp = L[i - 1], nx = L[i + 1], d = D[a.id];
-    var h = '<div class="mh"><p class="crumb"><a href="#chem">Химия бөлімдері</a> · <a href="#eco">' + t.sh + "</a> · " + (i + 1) + "-сабақ</p><h1>" + fmt(a.t) + '</h1><p class="lead">' + rich(a.lead) + '</p></div><nav class="eco-nav" aria-label="Сабақ тақырыптары">' + d.sec.map(function (s, k) { return '<button type="button" data-go="' + k + '">' + s.h + "</button>"; }).join("") + "</nav>";
-    d.sec.forEach(function (s, k) { h += '<section class="eco-s" data-s="' + k + '"><h2>' + s.h + '</h2><div class="eco-g">' + s.b.map(blk).join("") + "</div></section>"; });
-    h += '<div class="eco-src"><b>Дереккөздер</b><ul>' + d.src.map(function (x) { return "<li>" + rich(x) + "</li>"; }).join("") + "</ul></div>";
-    h += '<div class="eco-end"><p>Сабақ аяқталды. Енді білгеніңізді тексеріңіз: қысқа тест және ойын.</p><div><button type="button" class="btn pri eco-go">Өзіңді тексер →</button><a class="btn" href="#practice/task">Есептер →</a></div></div>';
-    h += '<nav class="gl-pager" aria-label="Сабақтар">' + (sp ? '<a class="btn" href="#eco/' + sp.id + '">← ' + fmt(sp.t) + "</a>" : "<span></span>") + (nx ? '<a class="btn pri" href="#eco/' + nx.id + '">' + fmt(nx.t) + " →</a>" : '<a class="btn pri" href="#eco">Сабақтар тізіміне</a>') + "</nav>";
-    A.classList.remove("tbk-test", "tbk-on"); A.innerHTML = h;
-    var G = [].slice.call(A.querySelectorAll(".eco-g")); G.forEach(function (g) { g._c = [].slice.call(g.children); });
-    if (window.CHB_ECO3D) [].forEach.call(A.querySelectorAll(".eco-3d"), function (e) { CHB_ECO3D.mount(e, e.getAttribute("data-k")); });
-    var w = 0; function all() { G.forEach(lay); }
-    if ("ResizeObserver" in window) { var ro = new ResizeObserver(function () { if (!G[0].isConnected) { ro.disconnect(); return; } if (G[0].clientWidth !== w) { w = G[0].clientWidth; all(); } }); ro.observe(G[0]); } else all();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (G[0].isConnected) all(); });
-    A.querySelector(".eco-nav").addEventListener("click", function (e) { var q = e.target.closest("[data-go]"), s = q && A.querySelector('.eco-s[data-s="' + q.getAttribute("data-go") + '"]'); if (s) s.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "start" }); });
-    A.querySelector(".eco-go").addEventListener("click", function () { test(A, t, a, prev); });
-  }
-  function test(A, t, a, prev) {
-    prev(A, t, a); A.classList.add("tbk-test");
-    var mh = A.querySelector(".mh"), bar = document.createElement("div"); bar.className = "tbk-tbar"; bar.innerHTML = '<button type="button" class="btn">← Сабаққа оралу</button><h2>Өзіңді тексер: ' + fmt(a.t) + "</h2>";
-    if (mh) mh.parentNode.insertBefore(bar, mh); else A.insertBefore(bar, A.firstChild);
-    bar.querySelector("button").addEventListener("click", function () { crsLesson(A, t, a); window.scrollTo(0, 0); });
-    function show() { [].forEach.call(A.querySelectorAll(".acc-qz"), function (q) { q.classList.add("acc-shown"); }); } show(); setTimeout(show, 300); window.scrollTo(0, 0);
-  }
+  /* беттің өзі — жалпы химияныкі (crsLesson); мұнда тек 3D көрініс қосылады */
   var prevL = crsLesson;
-  crsLesson = function (A, t, a) { if (t && t.id === "eco" && a && D[a.id]) { try { render(A, t, a, prevL); return; } catch (e) { console.warn("eco", e); } } prevL(A, t, a); };
+  crsLesson = function (A, t, a) { prevL(A, t, a); if (t && t.id === "eco" && window.CHB_ECO3D) [].forEach.call(A.querySelectorAll(".eco-3d"), function (e) { CHB_ECO3D.mount(e, e.getAttribute("data-k")); }); };
 
   var st = document.createElement("style");
-  st.textContent = ".eco-nav{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 0}.eco-nav button{min-height:40px;padding:6px 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);font:500 14px var(--f-read,inherit);text-align:left;cursor:pointer}.eco-nav button:hover{color:var(--pa);border-color:var(--pa)}"
-    + ".eco-s{margin:28px 0 0;scroll-margin-top:70px}.eco-s>h2{font-size:22px;line-height:1.3;margin:0 0 12px}.eco-g{display:flex;flex-direction:column;gap:12px}.eco-r{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.eco-r>div{display:flex;flex-direction:column;gap:12px;min-width:0}.eco-r>div>.eco-b{flex:1 0 auto}.eco-r.one{grid-template-columns:minmax(0,1fr)}.eco-r.one>div:empty{display:none}.eco-g.eco-ms>.eco-b:not(.w){width:calc(50% - 6px)}"
-    + ".eco-b{box-sizing:border-box;min-width:0;margin:0;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--bc,var(--line));border-radius:8px;padding:12px 16px;font-size:15.5px;line-height:1.55}.eco-b p{margin:0 0 8px;max-width:none}.eco-b li{max-width:none;margin-bottom:4px}.eco-b ul,.eco-b ol{margin:0 0 8px;padding-left:20px}.eco-b>:last-child{margin-bottom:0}.eco-b .tw{margin:0 0 8px;max-width:none}.eco-b table{font-size:14.5px}.eco-r .tw table{min-width:0}.eco-b .eco-fl{padding:0;margin:0}.eco-b .eco-fl li{margin:0}.main .cs-soonrow+.part-h,.main .gl-list+.part-h{margin-top:28px!important}.eco-b .eq{margin:6px 0 8px;padding:9px 12px;border:0;border-radius:8px;background:var(--pa-soft);color:var(--ink);font-weight:600;font-size:16px;line-height:1.45;text-align:left;max-width:none;overflow-x:auto}.eco-b .eq small{display:block;margin-top:3px;font-weight:400;font-size:13.5px;color:var(--ink2)}"
-    + ".eco-bl{font:700 12px var(--f-read,inherit);text-transform:uppercase;letter-spacing:.05em;color:var(--bc,var(--ink2));margin-bottom:6px}.eco-b.k-tbl{padding:10px 12px}.k-tbl .eco-bl{text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink)}"
-    + ".eco-f{padding:0;border-left-width:1px;overflow:hidden}.eco-f figcaption{margin:0;font-size:13.5px;line-height:1.45;color:var(--ink2);padding:8px 14px;border-top:1px solid var(--line)}.eco-3d{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(280px,1fr)}.eco-st{position:relative;min-height:430px;touch-action:pan-y;cursor:grab;background:linear-gradient(var(--water),var(--surface) 78%)}.eco-st.drag{cursor:grabbing}.eco-st canvas{position:absolute;inset:0;display:block;width:100%;height:100%}"
+  st.textContent = ".main .cs-soonrow+.part-h,.main .gl-list+.part-h{margin-top:28px!important}.gl-prose .eco-cap{margin:18px 0 6px;font-weight:600;font-size:15px}.gl-prose .eco-cap+.tw{margin-top:0}"
+    + ".gl-prose .eco-f{margin:18px 0 22px;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface);max-width:none}.eco-f figcaption{margin:0;font-size:14px;line-height:1.45;color:var(--ink2);padding:9px 16px;border-top:1px solid var(--line);text-align:left}.eco-3d{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(280px,1fr)}.eco-st{position:relative;min-height:460px;touch-action:pan-y;cursor:grab;background:linear-gradient(var(--water),var(--surface) 78%)}.eco-st.drag{cursor:grabbing}.eco-st canvas{position:absolute;inset:0;display:block;width:100%;height:100%}"
     + ".eco-wait{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;color:var(--ink2);font-size:14px}.eco-hint{position:absolute;right:10px;bottom:6px;font-size:12px;color:var(--ink2);pointer-events:none}.eco-lb{position:absolute;transform:translate(-50%,-50%);font-size:13px;line-height:1.3;color:var(--ink);white-space:nowrap;pointer-events:none;background:color-mix(in srgb,var(--surface) 88%,transparent);padding:2px 8px;border-radius:5px;transition:opacity .25s}.eco-lb.off{opacity:0}"
     + ".eco-pn{display:flex;flex-direction:column;gap:12px;padding:14px;border-left:1px solid var(--line);min-width:0}.eco-bt{display:flex;flex-wrap:wrap;gap:8px}.eco-pn button{min-height:40px;min-width:40px;padding:4px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:500 14px var(--f-read,inherit);cursor:pointer}.eco-pn button small{color:var(--ink2);font-size:12.5px}.eco-pn button:hover{border-color:var(--pa)}.eco-pn button[aria-pressed=true]{border-color:var(--pa);background:var(--pa-soft);color:var(--pa);font-weight:600}.eco-pn button:focus-visible{outline:2px solid var(--pa);outline-offset:2px}"
-    + ".eco-tx{font-size:15px;line-height:1.5}.eco-tx p{margin:0;max-width:none}.eco-fact{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.eco-fact b{display:block;font-size:17px;color:var(--ink)}.eco-fact small{color:var(--ink2);font-size:13.5px}.eco-eq{font-weight:600;padding:8px 10px;margin-bottom:8px;border-radius:8px;background:var(--pa-soft)}"
+    + ".eco-tx{font-size:15px;line-height:1.5}.main .eco-pn .eco-tx p{margin:0;max-width:none;font-size:15px;line-height:1.5}.main .eco-pn ol{padding:0!important;margin:0!important}.main .eco-pn ol li{margin:0;padding:0;max-width:none}.main .eco-pn ol li::before{display:none}.eco-fact{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.eco-fact b{display:block;font-size:17px;color:var(--ink)}.eco-fact small{color:var(--ink2);font-size:13.5px}.eco-eq{font-weight:600;padding:8px 10px;margin-bottom:8px;border-radius:8px;background:var(--pa-soft)}"
     + ".eco-bars{display:grid;gap:7px}.eco-bars div{display:grid;grid-template-columns:72px minmax(0,1fr) 74px;gap:8px;align-items:center;font-size:14px}.eco-bars i{height:12px;border-radius:3px;background:var(--line);overflow:hidden}.eco-bars u{display:block;height:100%;transition:width .8s}.eco-bars b{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}"
     + ".eco-fl{list-style:none;margin:0;padding:0;display:grid;gap:6px}.eco-fl button{width:100%;text-align:left;display:flex;align-items:center;gap:9px}.eco-fl i,.eco-kd i{flex:none;display:inline-block;width:10px;height:10px;border-radius:50%;background:#2b8a5a}.eco-fl .h i,.eco-kd i.h{background:#c9402f}.eco-ft{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:auto}.eco-kd{font-size:13px;color:var(--ink2);margin-left:auto}.eco-kd i{margin-right:5px}.eco-kd i:not(.h){margin-left:8px}"
-    + ".eco-src{margin:28px 0 0;font-size:13.5px;line-height:1.5;color:var(--ink2)}.eco-src ul{margin:4px 0 0;padding-left:18px}.eco-src li{max-width:none;overflow-wrap:anywhere}.eco-end{margin:24px 0 18px;padding:20px;border:1px solid var(--line);border-radius:8px;background:var(--surface);text-align:center}.eco-end p{margin:0 auto 14px;max-width:none;text-align:center;color:var(--ink2)}.eco-end div{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}"
-    + ".eco-b.k-def,.eco-b.k-rule{--bc:var(--pa)}.eco-b.k-deep{--bc:#7a5ea8}.eco-b.k-warn{--bc:#a86d00}.eco-b.k-calc{--bc:#2f7d4f}.eco-b.k-life{--bc:#4f7f31}:root[data-theme=dark] .eco-b.k-deep{--bc:#b39ddb}:root[data-theme=dark] .eco-b.k-warn{--bc:#e0a63c}:root[data-theme=dark] .eco-b.k-calc{--bc:#6cc492}:root[data-theme=dark] .eco-b.k-life{--bc:#9ccc7a}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .eco-b.k-deep{--bc:#b39ddb}:root:not([data-theme=light]) .eco-b.k-warn{--bc:#e0a63c}:root:not([data-theme=light]) .eco-b.k-calc{--bc:#6cc492}:root:not([data-theme=light]) .eco-b.k-life{--bc:#9ccc7a}}"
-    + "@media(max-width:900px){.eco-3d{grid-template-columns:minmax(0,1fr)}.eco-st{min-height:0;aspect-ratio:4/3.1}.eco-pn{border-left:0;border-top:1px solid var(--line)}}@media(max-width:760px){.eco-b{padding:12px 14px}.eco-f{padding:0}.eco-s>h2{font-size:20px}}";
+    + ".eco-src{margin:28px 0 0;font-size:13.5px;line-height:1.5;color:var(--ink2)}.eco-src ul{margin:4px 0 0;padding-left:18px}.eco-src li{max-width:none;overflow-wrap:anywhere}"
+    + "@media(max-width:900px){.eco-3d{grid-template-columns:minmax(0,1fr)}.eco-st{min-height:0;aspect-ratio:4/3.1}.eco-pn{border-left:0;border-top:1px solid var(--line)}}";
   document.head.appendChild(st);
 
   /* ================= Есептер ================= */
