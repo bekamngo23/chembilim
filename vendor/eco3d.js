@@ -57,7 +57,7 @@
       ct.lerp(q && q.t ? v.set(q.t[0], q.t[1], q.t[2]) : tgt, k); cd += ((q && q.d || dist) * Math.max(1, (q && q.a || CM.asp || 1.2) / cam.aspect) - cd) * k;
       cam.position.set(ct.x + Math.sin(az) * Math.cos(ev) * cd, ct.y + Math.sin(ev) * cd, ct.z + Math.cos(az) * Math.cos(ev) * cd); cam.lookAt(ct);
       if (W.tick) W.tick(dt, now / 1000); W.fade(dt); api.tick(dt, now / 1000);
-      W.time.value = now / 1000; if (FX) FX.draw(W.S, cam); else R.render(W.S, cam);
+      W.time.value = now / 1000; if (W.dirty) { W.dirty = 0; R.shadowMap.needsUpdate = true; } if (FX) FX.draw(W.S, cam); else R.render(W.S, cam);
       W.labels.forEach(function (l) { l.el.classList.toggle("off", !l.on); if (!l.on) return; v.copy(l.v).project(cam); var hw = l.el.offsetWidth / 2 + 4, sw = st.clientWidth; l.el.style.left = Math.max(hw, Math.min(sw - hw, (v.x + 1) / 2 * sw)) + "px"; l.el.style.top = (1 - v.y) / 2 * st.clientHeight + "px"; });
     }
     requestAnimationFrame(frame);
