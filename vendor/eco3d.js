@@ -36,8 +36,8 @@
     w8.remove();
     R.setPixelRatio(Math.min(innerWidth < 760 ? 1.6 : 2, window.devicePixelRatio || 1)); R.outputColorSpace = T.SRGBColorSpace; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.02;
     R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = true;
-    var W = world(T, R, st), api = K[kind].scene(T, W, stt), cam = new T.PerspectiveCamera(26, 1, .1, 80);
-    var az = -.42, ev = .36, drag = null, vis = true, tgt = new T.Vector3(0, -.1, 0), ct = tgt.clone(), dist = 18, cd = 18, last = 0;
+    var W = base(T, R, st); if (!K[kind].own) world(T, W); var CM = K[kind].cam || {}; var api = K[kind].scene(T, W, stt), cam = new T.PerspectiveCamera(26, 1, .1, 80);
+    var az = CM.az == null ? -.42 : CM.az, ev = CM.ev == null ? .36 : CM.ev, drag = null, vis = true, tgt = new T.Vector3().fromArray(CM.t || [0, -.1, 0]), ct = tgt.clone(), dist = CM.d || 18, cd = dist, last = 0;
     st.addEventListener("pointerdown", function (e) { drag = [e.clientX, e.clientY, az, ev]; try { st.setPointerCapture(e.pointerId); } catch (x) {} st.classList.add("drag"); });
     st.addEventListener("pointermove", function (e) { if (!drag) return; az = Math.max(-1.25, Math.min(1.1, drag[2] - (e.clientX - drag[0]) * .006)); ev = Math.max(.12, Math.min(.9, drag[3] + (e.clientY - drag[1]) * .004)); });
     function up() { drag = null; st.classList.remove("drag"); }
@@ -52,18 +52,18 @@
       if (!vis || document.hidden) { last = now; return; }
       var dt = Math.min(.05, (now - (last || now)) / 1000); last = now; if (RM) dt *= .3;
       var q = api.view ? api.view() : null, k = Math.min(1, dt * 3.5);
-      ct.lerp(q && q.t ? v.set(q.t[0], q.t[1], q.t[2]) : tgt, k); cd += ((q && q.d || dist) * Math.max(1, 1.42 / cam.aspect) - cd) * k;
+      ct.lerp(q && q.t ? v.set(q.t[0], q.t[1], q.t[2]) : tgt, k); cd += ((q && q.d || dist) * Math.max(1, (q && q.a || CM.asp || 1.42) / cam.aspect) - cd) * k;
       cam.position.set(ct.x + Math.sin(az) * Math.cos(ev) * cd, ct.y + Math.sin(ev) * cd, ct.z + Math.cos(az) * Math.cos(ev) * cd); cam.lookAt(ct);
-      W.tick(dt, now / 1000); api.tick(dt, now / 1000);
+      if (W.tick) W.tick(dt, now / 1000); W.fade(dt); api.tick(dt, now / 1000);
       R.render(W.S, cam);
       W.labels.forEach(function (l) { l.el.classList.toggle("off", !l.on); if (!l.on) return; v.copy(l.v).project(cam); var hw = l.el.offsetWidth / 2 + 4, sw = st.clientWidth; l.el.style.left = Math.max(hw, Math.min(sw - hw, (v.x + 1) / 2 * sw)) + "px"; l.el.style.top = (1 - v.y) / 2 * st.clientHeight + "px"; });
     }
     requestAnimationFrame(frame);
   }
 
-  /* ---------- ландшафт макеті ---------- */
-  function world(T, R, st) {
-    var S = new T.Scene(), W = { S: S, labels: [], sat: {} }, m4 = new T.Matrix4(), qt = new T.Quaternion(), eu = new T.Euler(), p3 = new T.Vector3(), s3 = new T.Vector3();
+  /* ---------- ортақ сахна: жарық, материал, жазу ---------- */
+  function base(T, R, st) {
+    var S = new T.Scene(), W = { S: S, labels: [], sat: {} };
     function C(h) { return new T.Color(h).convertSRGBToLinear(); }
     W.C = C;
     (function () {
@@ -84,6 +84,15 @@
     W.M = M;
     function add(g, m, x, y, z, par) { var o = new T.Mesh(g, m); o.position.set(x || 0, y || 0, z || 0); o.castShadow = o.receiveShadow = true; (par || S).add(o); return o; }
     W.add = add;
+    W.label = function (t, x, y, z) { var d = document.createElement("div"); d.className = "eco-lb"; d.innerHTML = t; st.appendChild(d); var l = { el: d, v: new T.Vector3(x, y, z), on: true }; W.labels.push(l); return l; };
+    W.focus = function (o) { for (var k in W.sat) W.sat[k].to = !o || o.indexOf(k) >= 0 ? 1 : 0; };
+    W.fade = function (dt) { for (var k in W.sat) { var u = W.sat[k]; u.v.value += (u.to - u.v.value) * Math.min(1, dt * 5); } };
+    return W;
+  }
+
+  /* ---------- ландшафт макеті ---------- */
+  function world(T, W) {
+    var S = W.S, C = W.C, M = W.M, add = W.add, m4 = new T.Matrix4(), qt = new T.Quaternion(), eu = new T.Euler(), p3 = new T.Vector3(), s3 = new T.Vector3();
     /* беті */
     var nx = 110, nz = 70, g = new T.PlaneGeometry(X1 - X0, Z1 - Z0, nx, nz); g.rotateX(-Math.PI / 2);
     var a = g.attributes.position, col = new Float32Array(a.count * 3), i, c1 = C("#7fae58"), c2 = C("#97bd68"), sand = C("#dcc793"), bed = C("#7d705a"), c = new T.Color();
@@ -142,10 +151,7 @@
     var sc2 = document.createElement("canvas"); sc2.width = sc2.height = 64; var x2 = sc2.getContext("2d"), gr = x2.createRadialGradient(32, 32, 2, 32, 32, 32); gr.addColorStop(0, "rgba(255,255,255,.8)"); gr.addColorStop(1, "rgba(255,255,255,0)"); x2.fillStyle = gr; x2.fillRect(0, 0, 64, 64); var stx = new T.CanvasTexture(sc2), sm2 = [];
     for (i = 0; i < 22; i++) { var sp = new T.Sprite(new T.SpriteMaterial({ map: stx, color: C("#9aa3ab"), transparent: true, depthWrite: false, opacity: 0 })); sp.userData = { t: i / 22, c: i % 2 }; sp.renderOrder = 6; S.add(sp); sm2.push(sp); }
     W.src = { stack: ch[0], pipe: new T.Vector3(1.05, -.06, -.3), field: new T.Vector3(-2.9, .3, 1.45) };
-    W.label = function (t, x, y, z) { var d = document.createElement("div"); d.className = "eco-lb"; d.innerHTML = t; st.appendChild(d); var l = { el: d, v: new T.Vector3(x, y, z), on: true }; W.labels.push(l); return l; };
-    W.focus = function (o) { for (var k in W.sat) W.sat[k].to = !o || o.indexOf(k) >= 0 ? 1 : 0; };
     W.tick = function (dt, t) {
-      for (var k in W.sat) { var u = W.sat[k]; u.v.value += (u.to - u.v.value) * Math.min(1, dt * 5); }
       for (var i = 0; i < wy; i++) wp.setY(i, WL + .012 * Math.sin(wp.getX(i) * 5 + t * 1.6) * Math.cos(wp.getZ(i) * 4 + t * 1.1)); wp.needsUpdate = true;
       W.fish.forEach(function (f) { var u = f.userData; u.a += dt * u.w; f.position.set(u.cx + Math.cos(u.a) * u.r, u.y + Math.sin(t + u.cz) * .03, u.cz + Math.sin(u.a) * u.r * .6); f.rotation.y = -u.a - (u.w > 0 ? Math.PI / 2 : -Math.PI / 2); f.children[1].rotation.y = Math.sin(t * 8 + u.cx * 9) * .35; });
       W.clouds.forEach(function (c, k) { c.position.x = c.userData.x + Math.sin(t * .12 + k * 2) * .25; });
@@ -270,6 +276,6 @@
     }
   };
 
-  window.CHB_ECO3D = { mount: mount, kinds: K, cycles: CY };
+  window.CHB_ECO3D = { mount: mount, kinds: K, cycles: CY, u: { all: all, press: press, rnd: rnd, sm: sm } };
   all(document, ".eco-3d").forEach(function (e) { mount(e, e.getAttribute("data-k")); });
 })();

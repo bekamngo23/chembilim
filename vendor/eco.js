@@ -6,7 +6,7 @@
 (function boot(n) {
   if (window.CHB_ECO) return;
   if (typeof CRS === "undefined" || !CRS.eco || typeof LX === "undefined" || typeof lxBlock !== "function" || typeof crsLesson !== "function" || !window.CHB_TBK) { if ((n || 0) < 400) setTimeout(function () { boot((n || 0) + 1); }, 50); return; }
-  window.CHB_ECO = 1;
+  window.CHB_ECO = {};
   function P(x) { return { t: "p", x: x }; } function U(x) { return { t: "ul", x: x }; } function O(x) { return { t: "ol", x: x }; } function E(x, c) { return { t: "eq", x: x, c: c }; }
   function TB(h, r) { return { t: "tbl", h: h, r: r }; }
   /* блок: түрі (def|rule|deep|warn|calc|life|tbl), атауы, мазмұны, кең бе */
@@ -143,11 +143,14 @@
   };
 
   /* ---------- CRS-ке қосу: body — іздеу, learn/ мәтіндік беттері және тест үшін ---------- */
-  CRS.eco.L.forEach(function (l) {
+  function fill(l) {
     var d = D[l.id]; if (!d) return; var o = [];
     d.sec.forEach(function (s) { o.push({ t: "h", x: s.h }); s.b.forEach(function (q) { if (q.fig) return; if (q.l) o.push(P("**" + q.l + "**")); o = o.concat(q.x); }); });
     o.push({ t: "h", x: "Дереккөздер" }, U(d.src)); l.body = o; l.check = d.check; LX[l.id] = LX[l.id] || {}; LX[l.id].game = d.game;
-  });
+  }
+  CRS.eco.L.forEach(fill);
+  /* келесі модульдер (vendor/eco_m*.js) осы арқылы қосылады */
+  window.CHB_ECO = { add: function (o) { CRS.eco.L.forEach(function (l) { if (o[l.id]) { D[l.id] = o[l.id]; fill(l); } }); if (/^#(eco|chem)\b/.test(location.hash) && window.chbRR) window.chbRR(); }, P: P, U: U, O: O, E: E, TB: TB, b: b, calc: calc, fig: fig };
 
   /* ---------- бет ---------- */
   function lay(g) {
@@ -201,7 +204,7 @@
     + ".eco-tx{font-size:15px;line-height:1.5}.eco-tx p{margin:0;max-width:none}.eco-fact{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.eco-fact b{display:block;font-size:17px;color:var(--ink)}.eco-fact small{color:var(--ink2);font-size:13.5px}.eco-eq{font-weight:600;padding:8px 10px;margin-bottom:8px;border-radius:8px;background:var(--pa-soft)}"
     + ".eco-bars{display:grid;gap:7px}.eco-bars div{display:grid;grid-template-columns:72px minmax(0,1fr) 74px;gap:8px;align-items:center;font-size:14px}.eco-bars i{height:12px;border-radius:3px;background:var(--line);overflow:hidden}.eco-bars u{display:block;height:100%;transition:width .8s}.eco-bars b{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}"
     + ".eco-fl{list-style:none;margin:0;padding:0;display:grid;gap:6px}.eco-fl button{width:100%;text-align:left;display:flex;align-items:center;gap:9px}.eco-fl i,.eco-kd i{flex:none;display:inline-block;width:10px;height:10px;border-radius:50%;background:#2b8a5a}.eco-fl .h i,.eco-kd i.h{background:#c9402f}.eco-ft{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:auto}.eco-kd{font-size:13px;color:var(--ink2);margin-left:auto}.eco-kd i{margin-right:5px}.eco-kd i:not(.h){margin-left:8px}"
-    + ".eco-src{margin:28px 0 0;font-size:13.5px;line-height:1.5;color:var(--ink2)}.eco-src ul{margin:4px 0 0;padding-left:18px}.eco-src li{max-width:none;overflow-wrap:anywhere}.eco-end{margin:24px 0 18px;padding:20px;border:1px solid var(--line);border-radius:8px;background:var(--surface);text-align:center}.eco-end p{margin:0 auto 14px;max-width:none;color:var(--ink2)}.eco-end div{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}"
+    + ".eco-src{margin:28px 0 0;font-size:13.5px;line-height:1.5;color:var(--ink2)}.eco-src ul{margin:4px 0 0;padding-left:18px}.eco-src li{max-width:none;overflow-wrap:anywhere}.eco-end{margin:24px 0 18px;padding:20px;border:1px solid var(--line);border-radius:8px;background:var(--surface);text-align:center}.eco-end p{margin:0 auto 14px;max-width:none;text-align:center;color:var(--ink2)}.eco-end div{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}"
     + ".eco-b.k-def,.eco-b.k-rule{--bc:var(--pa)}.eco-b.k-deep{--bc:#7a5ea8}.eco-b.k-warn{--bc:#a86d00}.eco-b.k-calc{--bc:#2f7d4f}.eco-b.k-life{--bc:#4f7f31}:root[data-theme=dark] .eco-b.k-deep{--bc:#b39ddb}:root[data-theme=dark] .eco-b.k-warn{--bc:#e0a63c}:root[data-theme=dark] .eco-b.k-calc{--bc:#6cc492}:root[data-theme=dark] .eco-b.k-life{--bc:#9ccc7a}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .eco-b.k-deep{--bc:#b39ddb}:root:not([data-theme=light]) .eco-b.k-warn{--bc:#e0a63c}:root:not([data-theme=light]) .eco-b.k-calc{--bc:#6cc492}:root:not([data-theme=light]) .eco-b.k-life{--bc:#9ccc7a}}"
     + "@media(max-width:900px){.eco-3d{grid-template-columns:minmax(0,1fr)}.eco-st{min-height:0;aspect-ratio:4/3.1}.eco-pn{border-left:0;border-top:1px solid var(--line)}}@media(max-width:760px){.eco-b{padding:12px 14px}.eco-f{padding:0}.eco-s>h2{font-size:20px}}";
   document.head.appendChild(st);
