@@ -9,6 +9,7 @@ import re
 # x3-dist.js (X3PROC + dist) and further scene files; each block is identified by its head comment and its "X.<key>.v2 = 1;" line
 FILES = [
   (ROOT + '/vendor/x3-dist.js', ['/* X3PROC', '/* chembilim · 3D түсіндірме: «Мұнай фракциялары»'], 'X.dist.v2 = 1;'),
+  (ROOT + '/vendor/x3-pro.js', ['/* chembilim · 3D сапа қабаты'], 'window.X3PRO = P;'),
   (ROOT + '/vendor/x3-domna.js', ['/* chembilim · 3D түсіндірме: «Домна пеші»'], 'X.domna.v2 = 1;'),
   (ROOT + '/vendor/x3-al.js', ['/* chembilim · 3D түсіндірме: «Алюминий электролизі»'], 'X.al.v2 = 1;'),
   (ROOT + '/vendor/x3-cu.js', ['/* chembilim · 3D түсіндірме: «Мыс өндірісі»'], 'X.cu.v2 = 1;'),
