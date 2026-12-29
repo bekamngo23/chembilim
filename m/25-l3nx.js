@@ -35,7 +35,10 @@
     " float al=1.-tr; diffuseColor=vec4(wsum>.0001?acc/wsum:uB, al); }\n";
   var OUT = "\n{ vec3 sp=reflectedLight.directSpecular+reflectedLight.indirectSpecular; float s=clamp(max(sp.r,max(sp.g,sp.b)),0.,1.); float ndv=abs(dot(normalize(vViewPosition),normal)); float fr=pow(1.-ndv,3.);\n" +
     " float rim=gSurf?1.:vTop; s=clamp(s*(.5+.6*rim),0.,1.); float a0=diffuseColor.a; float ex=clamp(s+fr*.16*rim+.05*rim,0.,.9); float a=a0+(1.-a0)*ex;\n" +
-    " vec3 body=reflectedLight.directDiffuse*.75+reflectedLight.indirectDiffuse+diffuseColor.rgb*.26; gl_FragColor=vec4((body*a0+(sp*(.5+.6*rim)+vec3(.85,.93,.96)*(fr*.16+.05)*rim)*(1.-a0*.4))/max(a,.001), a); }\n";
+    " vec3 lit=reflectedLight.directDiffuse*.75+reflectedLight.indirectDiffuse+diffuseColor.rgb*.26; vec3 dc=diffuseColor.rgb; float sat=clamp((max(dc.r,max(dc.g,dc.b))-min(dc.r,min(dc.g,dc.b)))*2.2,0.,1.)*(1.-clamp(uTb.x,0.,1.));\n" +
+    /* V294: түсті ерітінді бояу емес, шыны сияқты: шеті қою, жарық қарсы бетіне жиналады */
+    " float foc=pow(max(0.,dot(normal,normalize(vec3(.62,-.5,.45)))),4.); float hy=clamp((vLp.y-uY0)/max(.01,uY1-uY0),0.,1.); vec3 deep=dc*mix(dc,vec3(1.),.45);\n" +
+    " vec3 thru=mix(deep*.5,dc*1.02,smoothstep(.05,.95,ndv))*(.72+.34*hy)+dc*foc*.85; thru=mix(thru,dc*.95+.04,rim); vec3 body=mix(lit,mix(lit,thru,.8),sat); gl_FragColor=vec4((body*a0+(sp*(.5+.6*rim)+vec3(.85,.93,.96)*(fr*.16+.05)*rim)*(1.-a0*.4))/max(a,.001), a); }\n";
   var WAVE = "uniform float uT,uAmp,uVo,uTR; uniform vec2 uSl; uniform vec4 uRp[4]; attribute float aT; varying vec3 vLp; varying vec3 vRd; varying float vTop;\n" +
     "float wH(vec2 p){ float r=length(p)/uTR; float h=dot(uSl,p)+uAmp*uTR*(sin(p.x*21./uTR*.4+uT*11.)*sin(p.y*17./uTR*.4-uT*9.)*.6+sin((p.x+p.y)*31./uTR*.4+uT*15.)*.4); h+=uVo*uTR*(.18-exp(-r*r*7.)*.75);\n" +
     " for(int i=0;i<4;i++){ vec4 q=uRp[i]; if(q.w>.0002){ float d=length(p-q.xy)/uTR; float fr=q.z*2.6; h+=q.w*uTR*sin((d-fr)*16.)*exp(-q.z*2.4)*(1.-smoothstep(fr-.1,fr+.12,d))*exp(-d*.8); } } return h; }\n";
