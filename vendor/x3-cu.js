@@ -12,7 +12,7 @@
 
   X.cu = {
     q: "Мыс өндірісі", theme: "warm", bg: ["#2f2a26", "#090807"], fov: 34, exposure: 1.0, dmin: 1.4, dmax: 64,
-    mode0: "ext", free: { az: .3, el: .42, d: 40, tg: [-1, 2, 0], bx: [-20, 20], bz: [-10, 10], by: [0, 10] },
+    mode0: "ext", free: { az: .3, el: .17, d: 34, tg: [-1, 3.8, 0], bx: [-20, 20], bz: [-10, 10], by: [0, 10] },
     kz: old.kz, micro: old.micro, journey: jr,
     tags: [
       { p: [-16, 1.2, 1], t: "Мыс кені", u: "халькопирит CuFeS₂ · Cu < 1 %", c: "#b08a40" },
@@ -60,11 +60,11 @@
       { p: [0, 6.5, -6.5], t: "Күкірт қышқылы цехы", u: "SO₂ → H₂SO₄", o: [60, -30], s: [9] }
     ],
     build: function (ctx) {
-      var S = X.cu, K = window.X3K(ctx, S, { scol: { ore: 0xc8a060, pulp: 0x9aa8a0, conc: 0xd8c070, so2: 0xf0f080, cu: 0xffa050, el: 0x6ad0e0 }, shadow: [-22, 22, 14, -12] });
+      var S = X.cu, K = window.X3K(ctx, S, { mood: "dusk", pad: [42, 20, 0, -1], scol: { ore: 0xc8a060, pulp: 0x9aa8a0, conc: 0xd8c070, so2: 0xf0f080, cu: 0xffa050, el: 0x6ad0e0 }, shadow: [-22, 22, 14, -12] });
       var T = K.T, s = K.s, M = K.M, rep2 = K.rep2, rnd = K.rnd, mt = K.m, P0 = K.P0, PL = K.PL;
       var cuM = M({ color: 0xc87533, metalness: .9, roughness: .3 }), cuBright = M({ color: 0xe8a070, metalness: .95, roughness: .18 });
       var oreM = M({ color: 0x7a6a50, roughness: .95, map: rep2(H.texConcrete(), 2, 2) });
-      var hot = M({ color: 0xffa040, emissive: 0xff6010, emissiveIntensity: 1.3, roughness: .4 }), slagM = M({ color: 0x8a5a30, emissive: 0x5a2a08, emissiveIntensity: .7, roughness: .6 });
+      var hot = K.melt({ dir: [.05, 0, .06], scale: 3, crust: .32, power: 1.6 }), slagM = M({ color: 0x8a5a30, emissive: 0x5a2a08, emissiveIntensity: .7, roughness: .6 });
       var green = M({ color: 0x6f8f6a, metalness: .3, roughness: .5 });
       function partCyl(r, h, m, x, y, z, g, open) { var ob = new T.Mesh(new T.CylinderGeometry(r, r, h, 40, 1, !!open, P0, PL), m); ob.position.set(x, y, z); (g || s).add(ob); return ob; }
       var cutObs = [], fullObs = [];
@@ -200,6 +200,7 @@
       /* ===== 8. Күкірт қышқылы цехы ===== */
       var ac = K.grp(0, 0, -6.5); K.cyl(1.0, 1.0, 6, M({ color: 0xc9b98a, metalness: .3, roughness: .5 }), 0, 3, 0, 32, ac); K.cyl(.8, .8, 4, M({ color: 0xc9b98a, metalness: .3, roughness: .5 }), 2.4, 2, 0, 32, ac); K.cyl(1.2, 1.2, 1.4, M({ color: 0x9aa0a6, metalness: .4, roughness: .5 }), -2.6, .7, 0, 32, ac);
       var cst = K.cyl(.28, .34, 8.4, K.m.steel, 3.9, 4.2, -1.2, 16, ac); K.info(cst, "Мұржа", "Күкірт қышқылы цехынан тазартылған газ шығады.");
+      K.sparks({ p: [2.6, 3.0, 0], v: [.2, 2.2, .1], spread: 1.5, n: 70, life: .9 }); K.glow([2.6, 3.0, 0], 2.2, 0xff8a30, .6); K.glow([5.4, 1.0, 1.9], 2, 0xff7a28, .5); K.lamp([5.2, 1.8, 2], 0xff7a26, 7, 9);
       K.smoke(3.9, 8.5, -7.7, { n: 22, op: .4, h: 5, size: 1, col: 0xd6d6d6 });
       K.info(K.shadow(ac), "Күкірт қышқылы цехы", "SO₂ газы тазартылып, катализатормен SO₃-ке тотығады, сосын сіңіріліп H₂SO₄ алынады.");
       /* Рентген */

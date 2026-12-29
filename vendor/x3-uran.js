@@ -16,7 +16,7 @@
 
   X.uran = {
     q: "Уранды жерасты шаймалау", theme: "warm", bg: ["#2c2a26", "#0a0908"], fov: 34, exposure: 1.0, dmin: 1.4, dmax: 64,
-    mode0: "ext", free: { az: .25, el: .32, d: 36, tg: [0, -1.5, -2], bx: [-18, 18], bz: [-12, 10], by: [-6, 8] },
+    mode0: "ext", free: { az: .3, el: .2, d: 34, tg: [1.5, -.6, -2], bx: [-18, 18], bz: [-12, 10], by: [-6, 8] },
     kz: (old.kz || "") + '<p>2022 жылы жерасты шаймалау әлемдегі уранның 56 %-ын берді (27 773 т U) — оның басым бөлігі Қазақстанда өндірілді (World Nuclear Association).</p>',
     micro: old.micro, journey: jr,
     tags: [
@@ -61,7 +61,7 @@
       { p: [15.8, .6, 1.2], t: "Бөшкелер", u: "≈80 % U₃O₈", o: [60, -20], s: [8] }
     ],
     build: function (ctx) {
-      var S = X.uran, K = window.X3K(ctx, S, { scol: { inj: 0x3d9bff, prod: 0xd8e04a, down: 0x3d9bff, up: 0xd8e04a, ore: 0x8ad0a0, back: 0x6ab0ff, el: 0xf2e04a }, shadow: [-20, 20, 12, -12], sunP: [-8, 20, 18], floorC: 0x6a6358 });
+      var S = X.uran, K = window.X3K(ctx, S, { mood: "day", far: "steppe", gnd: 0xa08f6c, scol: { inj: 0x3d9bff, prod: 0xd8e04a, down: 0x3d9bff, up: 0xd8e04a, ore: 0x8ad0a0, back: 0x6ab0ff, el: 0xf2e04a }, shadow: [-20, 20, 12, -12], sunP: [-8, 20, 18], floorC: 0x6a6358 });
       var T = K.T, s = K.s, M = K.M, rep2 = K.rep2, rnd = K.rnd, mt = K.m, P0 = K.P0, PL = K.PL;
       /* еденді төмен түсіреміз — жер блогы диорама сияқты */
       s.children.forEach(function (o) { if (o.isMesh && o.geometry && o.geometry.type === "CircleGeometry") o.position.y = L.base[0] - .02; });

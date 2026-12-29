@@ -160,13 +160,8 @@
   if (window.X3K) return;
   window.X3K = function (ctx, S, o) {
     S = ctx.innerS || S; o = o || {}; var T = ctx.T, s = ctx.scene, H = window.X3H, M = H.M, rep2 = H.rep2, rnd = H.rnd, cl = H.cl, K = { T: T, s: s, H: H, M: M, rep2: rep2, rnd: rnd, cl: cl };
-    s.environment = H.envMap(ctx.R, o.envTop || 0xb9a48c, o.envBot || 0x1c1612, [[10, 14, 8, 14, 8, 0xfff1dc], [-12, 6, -6, 10, 6, 0x9fb4d8]]);
-    s.fog = new T.Fog(o.fogC || 0x16110e, o.fog0 || 34, o.fog1 || 80);
-    s.add(new T.HemisphereLight(o.sky || 0xffe2c4, o.gnd || 0x2a2018, o.hemi || .55));
-    var sun = new T.DirectionalLight(o.sunC || 0xffd7a8, o.sunI || 1.9); sun.position.fromArray(o.sunP || [-12, 20, 14]); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
-    var B = o.shadow || [-20, 20, 20, -8]; var sc = sun.shadow.camera; sc.left = B[0]; sc.right = B[1]; sc.top = B[2]; sc.bottom = B[3]; sc.far = 80; sun.shadow.bias = -.0005; s.add(sun);
-    var rim = new T.DirectionalLight(0x8fb0ff, .6); rim.position.set(12, 8, -12); s.add(rim);
-    var fl = H.floor(ctx, o.floorC || 0x857f78, 0, true); fl.geometry.dispose(); fl.geometry = new T.CircleGeometry(o.floorR || 52, 72);
+    /* V292: жарық, аспан, жер, алыс көрініс — ортақ сапа қабатынан (x3-pro.js) */
+    var Q = window.X3PRO, ST = K.st = Q.stage(ctx, o); K.Q = Q;
     K.P0 = Math.PI * .25; K.PL = Math.PI * 1.5;
     K.m = {
       steel: M({ color: 0x7d858d, metalness: .75, roughness: .42 }), dark: M({ color: 0x3e444a, metalness: .7, roughness: .5 }),
@@ -182,7 +177,7 @@
     K.box = function (w, h, d, m, x, y, z, g) { var ob = new T.Mesh(new T.BoxGeometry(w, h, d), m); ob.position.set(x || 0, y || 0, z || 0); if (g) g.add(ob); return ob; };
     K.cyl = function (rt, rb, h, m, x, y, z, seg, g) { var ob = new T.Mesh(new T.CylinderGeometry(rt, rb, h, seg || 32), m); ob.position.set(x || 0, y || 0, z || 0); if (g) g.add(ob); return ob; };
     K.grp = function (x, y, z, parent) { var g = new T.Group(); g.position.set(x || 0, y || 0, z || 0); (parent || s).add(g); return g; };
-    var LINES = []; K.LINES = LINES;
+    var LINES = [], PIPES = []; K.LINES = LINES;
     function mkPath(P, rr) {
       var path = new T.CurvePath();
       for (var i = 0; i < P.length - 1; i++) {
@@ -195,7 +190,7 @@
     }
     K.pipe = function (ptsA, r, m, stream, g, speed) {
       var P = ptsA.map(function (p) { return new T.Vector3(p[0], p[1], p[2] || 0); }), rr = Math.min(.6, r * 3.5), path = mkPath(P, rr);
-      var mesh = new T.Mesh(new T.TubeGeometry(path, Math.max(24, P.length * 18), r, 12, false), m || K.m.steel); mesh.castShadow = true; (g || s).add(mesh);
+      var mesh = new T.Mesh(new T.TubeGeometry(path, Math.max(24, P.length * 18), r, 12, false), m || K.m.steel); mesh.castShadow = true; (g || s).add(mesh); if (!g || g === s) PIPES.push({ c: path, r: r });
       [0, 1].forEach(function (k) { var f = new T.Mesh(new T.CylinderGeometry(r * 1.4, r * 1.4, r * .45, 20), K.m.steel); f.position.copy(path.getPointAt(k)); f.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), path.getTangentAt(k)); (g || s).add(f); });
       if (stream) { var pw = path; if (g && g !== s) { g.updateMatrixWorld(true); pw = mkPath(P.map(function (v) { return g.localToWorld(v.clone()); }), rr); } LINES.push({ c: pw, s: stream, L: pw.getLength(), v: speed || 1 }); }
       return mesh;
@@ -216,8 +211,14 @@
     };
     var spinners = []; K.spin = function (ob, axis, sp) { spinners.push([ob, axis, sp]); };
     var frames = []; K.frame = function (fn) { frames.push(fn); };
+    /* балқыма, су, жарқыл, ұшқын */
+    K.melt = function (q) { var m = Q.melt(q || {}); frames.push(m.userData.tick); return m; };
+    K.water = function (c, op, rx, ry, sp) { var m = Q.water(c, op, rx, ry, sp); frames.push(m.userData.tick); return m; };
+    K.glow = function (p, size, col, op, g) { var q = Q.glow(ctx, p, size, col, op); (g || s).add(q); VIS.push([[q], "ext real"]); frames.push(function (dt, t) { q.material.opacity = op * (.88 + .12 * Math.sin(t * 7 + p[0])); }); return q; };
+    K.sparks = function (q) { var k = Q.sparks(q); s.add(k.obj); frames.push(k.update); VIS.push([[k.obj], "ext real"]); return k.obj; };
+    K.lamp = function (p, col, I, d) { var l = new T.PointLight(col, I, d, 1.5); l.position.fromArray(p); s.add(l); frames.push(function (dt, t) { l.intensity = I * (1 + .12 * Math.sin(t * 6) + .07 * Math.sin(t * 17)); }); return l; };
     var VIS = []; K.vis = function (obs, modes) { VIS.push([[].concat(obs), modes]); };
-    K.smoke = function (x, y, z, opt) { var o = window.X3SMOKE(ctx, x, y, z, opt); frames.push(o.update); VIS.push([[o.obj], "ext real"]); return o.obj; };
+    K.smoke = function (x, y, z, opt) { var o = ST.smoke(x, y, z, opt); s.add(o.obj); frames.push(o.update); VIS.push([[o.obj], "ext real"]); return o.obj; };
     K.xtag = function (text, pos, col) { var c = document.createElement("canvas"); c.width = 256; c.height = 64; var x = c.getContext("2d"); x.fillStyle = "rgba(10,14,20,.75)"; if (x.roundRect) { x.beginPath(); x.roundRect(4, 8, 248, 48, 24); x.fill(); } else x.fillRect(4, 8, 248, 48); x.fillStyle = col || "#ffd60a"; x.font = "700 30px system-ui,sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(text, 128, 33); var t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; var sp = new T.Sprite(new T.SpriteMaterial({ map: t, transparent: true, depthTest: false })); sp.scale.set(2.2, .55, 1); sp.position.fromArray(pos); sp.userData.keep = 1; sp.renderOrder = 6; sp.visible = false; s.add(sp); VIS.push([[sp], "xray"]); return sp; };
     K.heatTex = function (stops) { var cv = document.createElement("canvas"); cv.width = 4; cv.height = 256; var g = cv.getContext("2d"), gr = g.createLinearGradient(0, 0, 0, 256); stops.forEach(function (q) { gr.addColorStop(q[0], q[1]); }); g.fillStyle = gr; g.fillRect(0, 0, 4, 256); var t = new T.CanvasTexture(cv); t.encoding = T.sRGBEncoding; return t; };
 
@@ -231,9 +232,10 @@
       var lin = new T.Mesh(new T.CylinderGeometry(R - .3, R - .3, Hh - .1, 56, 1, true, K.P0, K.PL), M({ color: 0xffffff, map: rep2(H.texBrick(), 8, 2), roughness: .9, side: T.DoubleSide })); lin.position.y = .55 + Hh / 2; lin.userData.thin = 1; g.add(lin); cut.push(lin);
       var bot = new T.Mesh(new T.CylinderGeometry(R - .3, R - .3, .35, 56, 1, false, K.P0, K.PL), M({ color: 0x2a2a2c, roughness: .8, map: rep2(H.texConcrete(), 2, 2) })); bot.position.y = .68; g.add(bot); cut.push(bot);
       var metM = M({ color: o2.metalC || 0xd0d6dc, emissive: o2.metalE || 0xff6a10, emissiveIntensity: 1.1, metalness: .6, roughness: .3 });
-      var metal = new T.Mesh(new T.CylinderGeometry(R - .32, R - .32, .35, 56, 1, false, K.P0, K.PL), metM); metal.position.y = 1.03; g.add(metal); cut.push(metal);
+      var MLT = [Q.melt({ dir: [.04, 0, .03], scale: 1.8, crust: .3, power: 1.2 }), Q.melt({ dir: [-.05, 0, .03], scale: 2.4, crust: .5, power: 1.3 })]; K.frame(function (dt) { MLT[0].userData.tick(dt); MLT[1].userData.tick(dt); });
+      var metal = new T.Mesh(new T.CylinderGeometry(R - .32, R - .32, .35, 56, 1, false, K.P0, K.PL), MLT[0]); metal.position.y = 1.03; g.add(metal); cut.push(metal);
       var slagM = M({ color: 0xffb050, emissive: 0xff7010, emissiveIntensity: 1.3, roughness: .5 });
-      var slag = new T.Mesh(new T.CylinderGeometry(R - .32, R - .32, .4, 56, 1, false, K.P0, K.PL), slagM); slag.position.y = 1.4; g.add(slag); cut.push(slag);
+      var slag = new T.Mesh(new T.CylinderGeometry(R - .32, R - .32, .4, 56, 1, false, K.P0, K.PL), MLT[1]); slag.position.y = 1.4; g.add(slag); cut.push(slag);
       /* шихта кесектері: кесінді беттері мен үстіңгі конус */
       var lg = new T.DodecahedronGeometry(.09, 0), lm = M({ color: 0xffffff, roughness: .9 }), LP = [], cols = (o2.charge || [[0x9a8a70, .6], [0x2a2826, .3], [0xe8e4dc, .1]]).map(function (c) { return [new T.Color(c[0]).convertSRGBToLinear(), c[1]]; });
       function pick(r0) { var a = 0; for (var i = 0; i < cols.length; i++) { a += cols[i][1]; if (r0 <= a) return cols[i][0]; } return cols[0][0]; }
@@ -279,6 +281,11 @@
     function setFlowEmph(list) { if (!flow) return; for (var li = 0; li < LINES.length; li++) { var on = !list || !list.length || list.indexOf(LINES[li].s) >= 0; cc.setHex(SCOL[LINES[li].s] || 0xffffff); if (!on) cc.multiplyScalar(.28); for (var pk = 0; pk < PER; pk++) { var j = (li * PER + pk) * 3; fc[j] = cc.r; fc[j + 1] = cc.g; fc[j + 2] = cc.b; } } flow.geometry.attributes.color.needsUpdate = true; }
     K.done = function (hooks) {
       hooks = hooks || {};
+      /* V292: қозғалатын бөлшектерді анықтап (екі сәтті салыстыру), қалғанын болт, тігіс, сатымен жабдықтау */
+      var MV = new Set(), M0 = new Map(), XO = new Set(), NX = new Set(); frames.forEach(function (f) { try { f(.001, 0); } catch (e) {} }); s.updateMatrixWorld(true); s.traverse(function (x) { if (x.isMesh) M0.set(x, x.matrixWorld.clone()); });
+      frames.forEach(function (f) { try { f(.4, 3.7); } catch (e) {} }); spinners.forEach(function (q) { q[0].traverse(function (x) { MV.add(x); }); }); s.updateMatrixWorld(true); s.traverse(function (x) { var m = M0.get(x); if (m && !m.equals(x.matrixWorld)) MV.add(x); });
+      workers.forEach(function (w) { w.g.traverse(function (x) { MV.add(x); }); }); VIS.forEach(function (q) { var e = q[1].split(" "); q[0].forEach(function (ob) { if (ob) ob.traverse(function (x) { if (e.indexOf("ext") < 0) NX.add(x); else if (e.indexOf("real") < 0) XO.add(x); }); }); });
+      Q.dress(ctx, ST, { pipes: PIPES, skip: function (x) { return MV.has(x) || NX.has(x); }, extOnly: function (x) { return XO.has(x); }, noLadder: o.noLadder });
       if (LINES.length) { flow = H.pts(LINES.length * PER, o.flowSize || .18, ctx.glow); flow.userData.keep = 1; flow.material.depthTest = false; flow.renderOrder = 4; s.add(flow); fc = flow.geometry.attributes.color.array; setFlowEmph(null); VIS.push([[flow], "real bp xray"]); }
       VIS.push([workers.map(function (w) { return w.g; }), "ext real"]);
       /* кезең белгілері */
@@ -299,12 +306,13 @@
       ctx.v2 = 1; ctx.S0dmin = S.dmin; var PROC = window.X3PROC ? window.X3PROC(ctx, S) : null;
       var v3 = new T.Vector3();
       return {
-        onMode: function (m) { mode = m; VIS.forEach(function (q) { var on = q[1].split(" ").indexOf(m) >= 0; q[0].forEach(function (ob) { if (ob) ob.visible = on; }); }); if (hooks.onMode) hooks.onMode(m); },
+        onMode: function (m) { mode = m; VIS.forEach(function (q) { var on = q[1].split(" ").indexOf(m) >= 0; q[0].forEach(function (ob) { if (ob) ob.visible = on; }); }); ST.mode(m); if (hooks.onMode) hooks.onMode(m); },
         update: function (dt, t, step) {
           if (PROC) PROC.update(mode);
           var st2 = freeOn() ? -1 : (step == null ? ctx.step : step);
           if (st2 !== cur) { cur = st2; HLs.forEach(function (h, i) { h.g.visible = i === st2; }); setFlowEmph(st2 >= 0 && HLs[st2] ? HLs[st2].fl : null); }
           if (cur >= 0 && HLs[cur]) { var pz = .5 + .5 * Math.sin(t * 2.4); HLs[cur].m.forEach(function (q) { q[0].opacity = q[1] + (q[2] - q[1]) * pz; }); }
+          ST.tune.tick();
           spinners.forEach(function (q) { q[0].rotation[q[1]] += dt * q[2]; });
           if (flow && flow.visible) { var fp = flow.geometry.attributes.position.array; for (var l = 0; l < LINES.length; l++) { var Ln = LINES[l]; for (var pk = 0; pk < PER; pk++) { var u = ((((pk / PER) + t * .9 * Ln.v / Ln.L) % 1) + 1) % 1; Ln.c.getPointAt(u, v3); var jj = (l * PER + pk) * 3; fp[jj] = v3.x; fp[jj + 1] = v3.y; fp[jj + 2] = v3.z; } } flow.geometry.attributes.position.needsUpdate = true; }
           workers.forEach(function (w) { w.t += dt; var p = w.f(w.t), p2 = w.f(w.t + .05), dx = p2[0] - p[0], dz = p2[2] - p[2], mv = Math.hypot(dx, dz) > 1e-4; w.g.position.set(p[0], p[1], p[2]); if (mv) w.g.rotation.y = Math.atan2(dx, dz) - Math.PI / 2; else if (p[3] != null) w.g.rotation.y = p[3]; var sw = mv ? Math.sin(w.t * 7) * .55 : (p[4] ? Math.sin(w.t * 3) * .4 : 0); w.legs[0].rotation.z = mv ? sw : 0; w.legs[1].rotation.z = mv ? -sw : 0; w.arms[0].rotation.z = -sw * .7; w.arms[1].rotation.z = sw * .7; });
@@ -337,7 +345,7 @@
 
   X.dist = {
     q: "Мұнай фракциялары", theme: "warm", bg: ["#3b3029", "#0b0908"], fov: 34, exposure: 1.0, dmin: 1.6, dmax: 60,
-    mode0: "ext", free: { az: .15, el: .42, d: 38, tg: [0, 3, 0], bx: [-18, 18], bz: [-9, 8], by: [0, 13] },
+    mode0: "ext", free: { az: .2, el: .13, d: 35, tg: [0, 5.2, 0], bx: [-18, 18], bz: [-9, 8], by: [0, 13] },
     tags: [
       { p: [0, Y.top - .35, .2], t: "Колонна басы · 120–130 °C", u: "газ пен жеңіл бензин буы шығады", c: "#8fc8ff", r: 15 },
       { p: [0, Y.hn, .2], t: "Ауыр бензин · ҚТ 100–180 °C", u: "C₇–C₁₀ · бүйірден алынады", c: "#ffc94a", r: 15 },
@@ -409,14 +417,7 @@
     ],
     build: function (ctx) {
       var T = ctx.T, s = ctx.scene, M = H.M, rep2 = H.rep2, rnd = H.rnd, cl = H.cl;
-      s.environment = H.envMap(ctx.R, 0xb9a48c, 0x1c1612, [[10, 12, 8, 14, 8, 0xfff1dc], [-12, 6, -6, 10, 6, 0x9fb4d8]]);
-      s.fog = new T.Fog(0x1a1411, 30, 70);
-      /* жарық: кешкі зауыт — жылы негізгі жарық + салқын жиек */
-      s.add(new T.HemisphereLight(0xffe2c4, 0x2a2018, .55));
-      var sun = new T.DirectionalLight(0xffd7a8, 2.0); sun.position.set(-10, 16, 12); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
-      var sc = sun.shadow.camera; sc.left = -20; sc.right = 20; sc.top = 16; sc.bottom = -8; sc.far = 60; sun.shadow.bias = -.0005; s.add(sun);
-      var rim = new T.DirectionalLight(0x8fb0ff, .7); rim.position.set(12, 6, -10); s.add(rim);
-      var fl = H.floor(ctx, 0x8c8780, 0, true); fl.geometry.dispose(); fl.geometry = new T.CircleGeometry(48, 72);
+      var Q = window.X3PRO, ST = Q.stage(ctx, { mood: "night", shadow: [-20, 20, 17, -10], pad: [38, 19, 0, 0] });
 
       /* ---- материалдар ---- */
       var clad = M({ color: 0xd2d6da, map: rep2(H.texBrushed("clad-d", "#c4c9ce", "rgba(255,255,255,.22)"), 10, 6), metalness: .8, roughness: .32 });
@@ -524,7 +525,7 @@
       var fLight = new T.PointLight(0xff7a30, 6, 5, 1); fLight.position.set(0, 1.3, .2); fu.add(fLight);
       info(shadow(fu), "Құбырлы пеш", "Түбіндегі жанарғылардың жалыны пеш қабырғасындағы иілген құбырларды (радиант бөлік) қыздырады. Жоғарыдағы конвекция бөлігінде түтін газының жылуы да пайдаланылады. Мұнай құбыр ішінде 330–370 °C-қа дейін қызады.");
       /* мұржа түтіні */
-      var SMK = window.X3SMOKE(ctx, -5.2, 8.4, -.2, { n: 26, op: .5, h: 5.5, size: 1.1, col: 0xa8a6a2 }), smoke = SMK.obj;
+      var SMK = ST.smoke(-5.2, 8.4, -.2, { n: 26, op: .5, h: 5.5, size: 1.1, col: 0xa8a6a2 }), smoke = SMK.obj;
 
       /* ================= 6. Ректификациялық колонна (қалыңдығы бар кесінді) ================= */
       var col = new T.Group(); s.add(col);
@@ -727,7 +728,7 @@
       }
       var mode = "real";
       function freeOn() { var h = ctx.R.domElement.closest && ctx.R.domElement.closest(".x3"); return h && h.classList.contains("x3-free"); }
-      ctx.v2 = 1; ctx.S0dmin = X.dist.dmin; var PROC = window.X3PROC ? window.X3PROC(ctx, X.dist) : null;
+      ctx.v2 = 1; ctx.S0dmin = X.dist.dmin; var WK = new Set(); workers.forEach(function (w) { w.g.traverse(function (x) { WK.add(x); }); }); Q.dress(ctx, ST, { skip: function (x) { return WK.has(x) || x === front; }, noLadder: 1 }); var PROC = window.X3PROC ? window.X3PROC(ctx, X.dist) : null;
       return {
         onMode: function (m) {
           mode = m; front.visible = m === "ext"; lin.visible = m !== "ext";
@@ -735,10 +736,10 @@
           heat.visible = m === "xray"; xtags.forEach(function (t) { t.visible = m === "xray"; });
           flow.visible = m !== "ext" && m !== "chem"; vap.visible = m === "real" || m === "xray" || m === "bp";
           workers.forEach(function (w) { w.g.visible = m === "ext" || m === "real"; });
-          smoke.visible = m === "ext" || m === "real";
+          smoke.visible = m === "ext" || m === "real"; ST.mode(m);
         },
         update: function (dt, t, step) {
-          if (PROC) PROC.update(mode);
+          if (PROC) PROC.update(mode); ST.tune.tick();
           /* кезең белгісі (еркін қарау кезінде жоқ) */
           var st2 = freeOn() ? -1 : (step == null ? ctx.step : step);
           if (st2 !== curStep) { curStep = st2; HLs.forEach(function (h, i) { h.g.visible = i === st2; }); var fl3 = st2 >= 0 && HLs[st2] ? HLs[st2].fl : null; setFlowEmph(fl3); }

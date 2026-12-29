@@ -13,7 +13,7 @@
 
   X.zinc = {
     q: "Мырыш электролизі", theme: "warm", bg: ["#2a2b2c", "#08090a"], fov: 34, exposure: 1.0, dmin: 1.4, dmax: 64,
-    mode0: "ext", free: { az: .25, el: .4, d: 38, tg: [-1, 2, 0], bx: [-20, 18], bz: [-10, 10], by: [0, 12] },
+    mode0: "ext", free: { az: .28, el: .17, d: 34, tg: [-1.5, 3.4, 0], bx: [-20, 18], bz: [-10, 10], by: [0, 12] },
     kz: old.kz, micro: old.micro, journey: jr,
     tags: [
       { p: [-15, 1.0, 2.6], t: "Мырыш концентраты", u: "ZnS (сфалерит)", c: "#8a8070" },
@@ -54,7 +54,7 @@
       { p: [EX + 7, .5, 3.4], t: "Құймалар", u: "", o: [60, 20], s: [7] }
     ],
     build: function (ctx) {
-      var S = X.zinc, K = window.X3K(ctx, S, { scol: { conc: 0x9a9080, so2: 0xf0f080, air: 0xeaf6ff, sol: 0x7ec8f0, el: 0x6ad0e0, zn: 0xc8ccd0 }, shadow: [-20, 20, 14, -12] });
+      var S = X.zinc, K = window.X3K(ctx, S, { mood: "dawn", pad: [40, 18, -1, -1], scol: { conc: 0x9a9080, so2: 0xf0f080, air: 0xeaf6ff, sol: 0x7ec8f0, el: 0x6ad0e0, zn: 0xc8ccd0 }, shadow: [-20, 20, 14, -12] });
       var T = K.T, s = K.s, M = K.M, rep2 = K.rep2, rnd = K.rnd, mt = K.m, P0 = K.P0, PL = K.PL;
       var cutObs = [], fullObs = [];
       var vesM = M({ color: 0xc9cdd1, map: rep2(H.texBrushed("zv", "#c9cdd1", "rgba(255,255,255,.25)"), 4, 3), metalness: .6, roughness: .4 });

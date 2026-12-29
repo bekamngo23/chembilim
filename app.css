@@ -4662,7 +4662,9 @@ html.x3-mopen{overflow:hidden}
 /* V146: 3D тізімі — тек сурет пен атау */
 .x3g-c{gap:0}
 .x3g-im{margin:0;box-shadow:none;padding:0}
-.x3g-c b{padding:10px 12px 12px;font-size:.98rem;font-weight:700}
+/* V292: 3D карточкалары */
+@media (min-width:760px){.x3g-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (min-width:1180px){.x3g-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}}.x3g-c{padding-bottom:12px}.x3g-c small{padding:0 12px;color:var(--ink2);font-size:.9rem;line-height:1.4}.x3g-c .x3g-im{overflow:hidden}@media (hover:hover) and (prefers-reduced-motion:no-preference){.x3g-c .x3g-im{transition:filter .2s}.x3g-c:hover .x3g-im{filter:brightness(1.1)}}
+.x3g-c b{padding:10px 12px 2px;font-size:.98rem;font-weight:700}
 @media (max-width:600px){.x3g-c b{padding:8px 10px 10px;font-size:.86rem}}
 /* V147: химизм — реакциялар реті */
 .x3-rxl{position:absolute;left:12px;top:96px;z-index:4;display:flex;flex-direction:column;gap:4px;max-width:min(320px,46%);max-height:calc(100% - 170px);overflow:auto;padding:8px;border-radius:12px;background:rgba(10,14,22,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14)}

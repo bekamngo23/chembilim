@@ -15,7 +15,7 @@
 
   X.al = {
     q: "Алюминий электролизі", theme: "warm", bg: ["#2f2a28", "#090807"], fov: 34, exposure: 1.0, dmin: 1.4, dmax: 60,
-    mode0: "ext", free: { az: .35, el: .4, d: 34, tg: [0, 2, 0], bx: [-18, 18], bz: [-10, 10], by: [0, 8] },
+    mode0: "ext", free: { az: .4, el: .2, d: 31, tg: [0, 2.8, 0], bx: [-18, 18], bz: [-10, 10], by: [0, 8] },
     kz: '<p>Қазақстанда алюминий толық циклмен өндіріледі (ERG, Павлодар кластері). Боксит Қостанай және Павлодар облыстарында өндіріледі (жылына ≈5,5 млн т). <b>Павлодар глинозем зауыты</b> одан жылына ≈1,3 млн т глинозем (Al₂O₃) алады — Орталық Азиядағы жалғыз глинозем зауыты.</p><p><b>Қазақстан электролиз зауыты</b> (Павлодар) глиноземді осы әдіспен жылына ≈260 мың т алюминийге айналдырады (SMM). Электр көп жұмсалатындықтан зауыт Екібастұз көмірімен жұмыс істейтін электр станцияларына жақын.</p>',
     micro: old.micro, journey: jr,
     tags: [
@@ -66,13 +66,13 @@
       { p: [MX + .9, .83, -.05], t: "Сұйық алюминий", u: "99,5–99,8 %", o: [70, 30], s: [8] }
     ],
     build: function (ctx) {
-      var S = X.al, K = window.X3K(ctx, S, { scol: { alu: 0xf2efe6, cur: 0x6ad0ff, gas: 0xb8c4cc, bub: 0xd8e8ff, al: 0xe0e8f0 }, shadow: [-20, 20, 12, -10], sunP: [-10, 18, 16] });
+      var S = X.al, K = window.X3K(ctx, S, { mood: "day", pad: [40, 22, 0, 0], scol: { alu: 0xf2efe6, cur: 0x6ad0ff, gas: 0xb8c4cc, bub: 0xd8e8ff, al: 0xe0e8f0 }, shadow: [-20, 20, 12, -10], sunP: [-10, 18, 16] });
       var T = K.T, s = K.s, M = K.M, rep2 = K.rep2, rnd = K.rnd, mt = K.m, P0 = K.P0, PL = K.PL;
       var alM = M({ color: 0xd0d6dc, metalness: .9, roughness: .25 }), busM = M({ color: 0xc8a070, metalness: .85, roughness: .3 });
       var carbon = M({ color: 0x2a2a2c, roughness: .8, metalness: .2, map: rep2(H.texConcrete(), 2, 2) });
       var anodeM = M({ color: 0x303032, roughness: .85, metalness: .15, map: rep2(H.texConcrete(), 1, 1) });
       var refr = M({ color: 0xc9b59a, map: rep2(H.texBrick(), 4, 1), roughness: .9 });
-      var bathM = M({ color: 0xff9a40, emissive: 0xff5a10, emissiveIntensity: 1.1, roughness: .4 });
+      var bathM = K.melt({ dir: [.04, 0, .05], scale: 2.6, crust: .42, power: 1.25 });
       var metalM = M({ color: 0xd8dee6, emissive: 0x6a5a50, emissiveIntensity: .35, metalness: .9, roughness: .15 });
       var crustM = M({ color: 0xe6e1d8, roughness: .95, map: rep2(H.texConcrete(), 2, 2) });
       var hoodM = M({ color: 0x9aa3ab, map: rep2(H.texBrushed("hood", "#9aa3ab", "rgba(255,255,255,.2)"), 2, 2), metalness: .6, roughness: .4 });

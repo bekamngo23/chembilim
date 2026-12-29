@@ -13,7 +13,7 @@
 
   X.phos = {
     q: "Сары фосфор", theme: "warm", bg: ["#2b2a26", "#090908"], fov: 34, exposure: 1.0, dmin: 1.4, dmax: 64,
-    mode0: "ext", free: { az: .22, el: .38, d: 38, tg: [0, 3, 0], bx: [-18, 18], bz: [-10, 10], by: [0, 12] },
+    mode0: "ext", free: { az: .26, el: .15, d: 32, tg: [0, 4, 0], bx: [-18, 18], bz: [-10, 10], by: [0, 12] },
     kz: old.kz, micro: old.micro, journey: jr,
     tags: [
       { p: [-13.5, 1.0, 3], t: "Фосфорит", u: "Ca₃(PO₄)₂ · Қаратау", c: "#b8a888" },
@@ -56,7 +56,7 @@
       { p: [13.4, 1.6, -3.4], t: "Резервуарлар", u: "су астында сақтау", o: [60, -30], s: [6] }
     ],
     build: function (ctx) {
-      var S = X.phos, K = window.X3K(ctx, S, { scol: { feed: 0xd8c8a8, slag: 0xffb050, gas: 0xf0e0a0, water: 0x7ec8f0, p4: 0xf2e8a0 }, shadow: [-20, 20, 14, -12] });
+      var S = X.phos, K = window.X3K(ctx, S, { mood: "night", pad: [38, 18, 0, 0], scol: { feed: 0xd8c8a8, slag: 0xffb050, gas: 0xf0e0a0, water: 0x7ec8f0, p4: 0xf2e8a0 }, shadow: [-20, 20, 14, -12] });
       var T = K.T, s = K.s, M = K.M, rep2 = K.rep2, rnd = K.rnd, mt = K.m, P0 = K.P0, PL = K.PL;
       var cutObs = [], fullObs = [];
       /* ===== Шикізат үйінділері және конвейер ===== */
@@ -78,7 +78,7 @@
       K.info(K.shadow(tr), "Пеш трансформаторлары", "Үш фазалы трансформаторлар электродтарға төмен кернеулі, бірақ өте үлкен ток береді.");
       /* шлак пен феррофосфор шығару */
       K.pipe([[FX + 2.3, 1.4, .9], [FX + 3.2, 1.2, 1.0], [FX + 3.4, .8, 1.0]], .07, M({ color: 0xffb050, emissive: 0xff7010, emissiveIntensity: 1.3 }), "slag", null, .5);
-      var sp = K.grp(FX + 3.4, 0, 1.0); K.cyl(.55, .4, .8, mt.dark, 0, .4, 0, 20, sp); var sq = K.cyl(.5, .5, .05, M({ color: 0xffb050, emissive: 0xff7010, emissiveIntensity: 1.2 }), 0, .78, 0, 20, sp); sq.userData.keep = 1; K.info(K.shadow(sp), "Шлак ковшы", "Сұйық шлак летка арқылы ковшқа құйылады.");
+      var sp = K.grp(FX + 3.4, 0, 1.0); K.cyl(.55, .4, .8, mt.dark, 0, .4, 0, 20, sp); var sq = K.cyl(.5, .5, .05, K.melt({ dir: [.05, 0, .05], scale: 5, crust: .42, power: 1.6 }), 0, .78, 0, 20, sp); sq.userData.keep = 1; K.info(K.shadow(sp), "Шлак ковшы", "Сұйық шлак летка арқылы ковшқа құйылады.");
       var fp = K.grp(FX + 3.4, 0, -1.6); K.cyl(.4, .3, .5, mt.dark, 0, .25, 0, 20, fp); K.info(fp, "Феррофосфор қалыбы", "Ауыр феррофосфор бөлек летка арқылы шығарылады.");
       K.worker(function (t) { return [FX + 4.4, 0, 1.6 + .2 * Math.sin(t * .4), Math.PI, 1]; }, 0, { heat: 1, title: "Пеш жұмысшысы", text: "Летканы ашып, шлак пен феррофосфордың шығуын бақылайды." });
       /* ===== Газ: пештен → электрсүзгі → конденсаторлар ===== */
@@ -99,6 +99,7 @@
       K.pipe([[7.4, 6.0, .3], [8.6, 7.2, -1.6], [8.6, 7.4, -3]], .14, gM, "gas");
       var flare = K.cyl(.15, .2, 7.2, mt.steel, 8.6, 3.6, -3, 12); s.add(flare); var fl = H.glowSprite(ctx, 0xffa040, 1.6, .9); fl.position.set(8.6, 7.6, -3); s.add(fl); K.vis([fl], "ext real");
       K.frame(function (dt, t) { var q = 1 + .2 * Math.sin(t * 9) + .1 * Math.sin(t * 23); fl.scale.set(1.4 * q, 1.8 * q, 1); });
+      K.sparks({ p: [FX + 3.4, .95, 1.0], v: [.1, 1.4, .1], spread: 1.1, n: 60, life: .7 }); K.glow([FX + 3.4, 1, 1.0], 2.4, 0xff7a28, .7); K.lamp([FX + 3.3, 1.7, 1.4], 0xff7a26, 7, 9);
       K.smoke(8.6, 8.3, -3, { n: 18, op: .35, h: 3.5, size: .8, col: 0xb0aca6 });
       K.info(flare, "CO алауы", "Конденсацияланбаған CO жағылады не отын ретінде пайдаланылады.");
       /* су шашырату тамшылары (конденсаторда) */

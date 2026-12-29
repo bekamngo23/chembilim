@@ -12,7 +12,7 @@
 
   X.ferro = {
     q: "Феррохром", theme: "warm", bg: ["#2c2a27", "#090807"], fov: 34, exposure: 1.0, dmin: 1.4, dmax: 64,
-    mode0: "ext", free: { az: .25, el: .38, d: 34, tg: [1, 3, 0], bx: [-16, 18], bz: [-10, 10], by: [0, 12] },
+    mode0: "ext", free: { az: .26, el: .15, d: 30, tg: [1, 3.8, 0], bx: [-16, 18], bz: [-10, 10], by: [0, 12] },
     kz: old.kz, micro: old.micro, journey: jr,
     tags: [
       { p: [-11, 1.0, 2.8], t: "Хромит", u: "FeCr₂O₄ · Хромтау", c: "#3a3330" },
@@ -53,7 +53,7 @@
       { p: [FX + 4, 5.6, -5], t: "Қапшықты сүзгі", u: "шаң ұсталады", o: [60, -30], s: [6] }
     ],
     build: function (ctx) {
-      var S = X.ferro, K = window.X3K(ctx, S, { scol: { feed: 0x6a5a50, metal: 0xffb050, gas: 0xc8c8c8 }, shadow: [-18, 18, 14, -12] });
+      var S = X.ferro, K = window.X3K(ctx, S, { mood: "dusk", pad: [36, 20, 0, -1], scol: { feed: 0x6a5a50, metal: 0xffb050, gas: 0xc8c8c8 }, shadow: [-18, 18, 14, -12] });
       var T = K.T, s = K.s, M = K.M, rep2 = K.rep2, rnd = K.rnd, mt = K.m, P0 = K.P0, PL = K.PL;
       var cutObs = [], fullObs = [];
       [[2.8, 0x3a3330, "Хромит", "Хром кені (FeCr₂O₄) — қара, ауыр кесектер."], [-.6, 0x2e2b29, "Кокс", "Тотықсыздандырғыш."], [-4, 0xe8e4dc, "Кварцит", "SiO₂ — шлак түзуші."]].forEach(function (q) { var pl = new T.Mesh(new T.ConeGeometry(1.5, 1.4, 20, 2), M({ color: q[1], roughness: .95, map: rep2(H.texConcrete(), 2, 2) })); pl.position.set(-11, .7, q[0]); s.add(K.shadow(pl)); K.info(pl, q[2], q[3]); });
@@ -69,8 +69,8 @@
       K.info(K.shadow(tr), "Пеш трансформаторлары", "Электродтарға үлкен ток береді.");
       /* летка → науа → шөміш */
       var launder = K.box(2.0, .2, .4, M({ color: 0x3a2e28, roughness: .9 }), FX + 2.9, 1.15, .6); s.add(launder); launder.rotation.z = -.15;
-      var lq = K.box(1.9, .04, .25, M({ color: 0xffb050, emissive: 0xff7010, emissiveIntensity: 1.6 }), FX + 2.9, 1.27, .6); lq.rotation.z = -.15; lq.userData.keep = 1; s.add(lq);
-      var ladle = K.grp(FX + 4.2, 0, .7); K.cyl(.75, .55, 1.1, M({ color: 0x5a5550, metalness: .5, roughness: .6 }), 0, .6, 0, 24, ladle); var lsurf = K.cyl(.7, .7, .05, M({ color: 0xffb050, emissive: 0xff7010, emissiveIntensity: 1.3 }), 0, 1.12, 0, 24, ladle); lsurf.userData.keep = 1;
+      var lq = K.box(1.9, .04, .25, K.melt({ dir: [.7, 0, 0], scale: 5, crust: .28, power: 2.4 }), FX + 2.9, 1.27, .6); lq.rotation.z = -.15; lq.userData.keep = 1; s.add(lq);
+      var ladle = K.grp(FX + 4.2, 0, .7); K.cyl(.75, .55, 1.1, M({ color: 0x5a5550, metalness: .5, roughness: .6 }), 0, .6, 0, 24, ladle); var lsurf = K.cyl(.7, .7, .05, K.melt({ dir: [.05, 0, .05], scale: 4, crust: .3, power: 1.9 }), 0, 1.12, 0, 24, ladle); lsurf.userData.keep = 1;
       [-.8, .8].forEach(function (x) { K.box(.08, .4, .2, mt.steel, x, 1.0, 0, ladle); });
       K.info(K.shadow(ladle), "Шөміш", "Металл мен шлак летка арқылы шөмішке құйылады.");
       K.pipe([[FX + 2.2, 1.3, .6], [FX + 3.6, 1.1, .6], [FX + 4.2, 1.2, .7]], .001, mt.steel, "metal", null, .5);
@@ -93,6 +93,7 @@
       K.pipe([[FX + 1.2, 3.4, -.6], [FX + 1.6, 5.6, -2], [FX + 3, 5.6, -5]], .22, M({ color: 0x8a8f94, metalness: .5 }), "gas");
       var bag = K.grp(FX + 4, 0, -5); K.box(2.6, 3.2, 1.6, M({ color: 0xa0a8b0, metalness: .5, roughness: .45 }), 0, 3.0, 0, bag); for (var h = 0; h < 4; h++) K.cyl(.35, .1, .7, M({ color: 0xa0a8b0 }), -.95 + h * .63, 1.05, 0, 4, bag); [[-1.2, -.7], [1.2, -.7], [-1.2, .7], [1.2, .7]].forEach(function (q) { K.box(.12, 1.4, .12, mt.blue, q[0], .7, q[1], bag); });
       K.info(K.shadow(bag), "Қапшықты сүзгі", "Газ мата қапшықтардан өтеді — шаң ұсталады.");
+      K.sparks({ p: [FX + 4.1, 1.25, .7], v: [.2, 2, .1], spread: 1.7, n: 110, life: 1 }); K.glow([FX + 4.1, 1.3, .7], 3.2, 0xff8a30, .8); K.lamp([FX + 3.8, 2.1, 1.1], 0xff7a26, 12, 12);
       K.smoke(FX + 5.6, 5.0, -5, { n: 22, op: .45, h: 4, size: .95, col: 0xb4b0aa });
       K.worker(function (t) { var u = .5 + .5 * Math.sin(t * .2); return [-8 + u * 18, 0, 4.0]; }, 0xe86a1c);
       K.worker(function (t) { var a = t * .2; return [FX + 2.8 * Math.cos(a), 6.7, 2.8 * Math.sin(a)]; }, 0x2f6db5, { title: "Оператор", text: "Шихтаның берілуін және электродтардың орнын бақылайды." });

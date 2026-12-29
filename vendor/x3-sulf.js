@@ -13,7 +13,7 @@
 
   X.sulf = {
     q: "Күкірт қышқылы", theme: "warm", bg: ["#2b2c26", "#090a08"], fov: 34, exposure: 1.0, dmin: 1.4, dmax: 64,
-    mode0: "ext", free: { az: .2, el: .38, d: 40, tg: [-2, 3, 0], bx: [-20, 18], bz: [-10, 10], by: [0, 12] },
+    mode0: "ext", free: { az: .24, el: .14, d: 36, tg: [-2, 4.8, 0], bx: [-20, 18], bz: [-10, 10], by: [0, 12] },
     kz: old.kz, micro: old.micro, journey: jr,
     tags: [
       { p: [-15.5, 1.0, 2.2], t: "Күкірт", u: "S · сары кесек, 115 °C-та балқиды", c: "#f2d43a" },
@@ -56,7 +56,7 @@
       { p: [11.6, 2.4, 3], t: "Қышқыл резервуарлары", u: "H₂SO₄", o: [60, -30], s: [8] }
     ],
     build: function (ctx) {
-      var S = X.sulf, K = window.X3K(ctx, S, { scol: { s: 0xf2d43a, air: 0xeaf6ff, so2: 0xffd080, so3: 0xf0f0a0, ret: 0xc8e070, acid: 0xb8f0d0 }, shadow: [-22, 20, 14, -12] });
+      var S = X.sulf, K = window.X3K(ctx, S, { mood: "day", pad: [40, 16, -1, 0], scol: { s: 0xf2d43a, air: 0xeaf6ff, so2: 0xffd080, so3: 0xf0f0a0, ret: 0xc8e070, acid: 0xb8f0d0 }, shadow: [-22, 20, 14, -12] });
       var T = K.T, s = K.s, M = K.M, rep2 = K.rep2, rnd = K.rnd, mt = K.m, P0 = K.P0, PL = K.PL;
       var cutObs = [], fullObs = [];
       var vesM = M({ color: 0xc9cdd1, map: rep2(H.texBrushed("sv", "#c9cdd1", "rgba(255,255,255,.25)"), 4, 3), metalness: .6, roughness: .4 });

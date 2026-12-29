@@ -14,7 +14,7 @@
 
   X.haber = {
     q: "Аммиак синтезі", theme: "warm", bg: ["#2a2c30", "#08090b"], fov: 34, exposure: 1.0, dmin: 1.4, dmax: 64,
-    mode0: "ext", free: { az: .22, el: .38, d: 40, tg: [-1, 3, 0], bx: [-20, 20], bz: [-10, 10], by: [0, 12] },
+    mode0: "ext", free: { az: .26, el: .14, d: 37, tg: [.6, 4.6, 0], bx: [-20, 20], bz: [-10, 10], by: [0, 12] },
     kz: old.kz, micro: old.micro, journey: jr,
     tags: [
       { p: [-15.5, 1.2, 0], t: "Табиғи газ", u: "CH₄ — сутек көзі", c: "#9fb6c8" },
@@ -62,7 +62,7 @@
       { p: [15.5, 2.8, 2.5], t: "Аммиак резервуары", u: "", o: [60, -30], s: [10] }
     ],
     build: function (ctx) {
-      var S = X.haber, K = window.X3K(ctx, S, { scol: { ng: 0xb8c8d8, syn: 0x9fd0ff, air: 0xeaf6ff, co2: 0xb0b0b0, hot: 0xff9a50, nh3: 0xd6a0ff, rec: 0x6ab0ff }, shadow: [-22, 22, 14, -12], fogC: 0x101214 });
+      var S = X.haber, K = window.X3K(ctx, S, { mood: "dawn", pad: [42, 17, 0, 0], scol: { ng: 0xb8c8d8, syn: 0x9fd0ff, air: 0xeaf6ff, co2: 0xb0b0b0, hot: 0xff9a50, nh3: 0xd6a0ff, rec: 0x6ab0ff }, shadow: [-22, 22, 14, -12], fogC: 0x101214 });
       var T = K.T, s = K.s, M = K.M, rep2 = K.rep2, rnd = K.rnd, mt = K.m, P0 = K.P0, PL = K.PL;
       var cutObs = [], fullObs = [];
       function vessel(x, y, z, r, h, m, cut, g) { var ob = new T.Mesh(cut ? new T.CylinderGeometry(r, r, h, 40, 1, true, P0, PL) : new T.CylinderGeometry(r, r, h, 40), m); ob.position.set(x, y + h / 2, z); (g || s).add(ob); [y, y + h].forEach(function (yy, i) { var d = new T.Mesh(cut ? new T.SphereGeometry(r, 32, 10, P0, PL, i ? 0 : Math.PI / 2, Math.PI / 2) : new T.SphereGeometry(r, 32, 10, 0, Math.PI * 2, i ? 0 : Math.PI / 2, Math.PI / 2), m); d.position.set(x, yy, z); d.scale.y = .55; (g || s).add(d); }); return ob; }

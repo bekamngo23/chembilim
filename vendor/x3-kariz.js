@@ -13,7 +13,7 @@
 
   X.kariz = {
     q: "Кәріз суын тазарту", theme: "warm", bg: ["#26302e", "#070909"], fov: 34, exposure: 1.0, dmin: 1.4, dmax: 64,
-    mode0: "ext", free: { az: .2, el: .5, d: 40, tg: [0, 0, 0], bx: [-20, 20], bz: [-12, 10], by: [0, 8] },
+    mode0: "ext", free: { az: .28, el: .27, d: 28, tg: [1, .6, -.5], bx: [-20, 20], bz: [-12, 10], by: [0, 8] },
     kz: old.kz, micro: old.micro, journey: jr,
     tags: [
       { p: [-16, .8, 0], t: "Кәріз суы", u: "органика, құм, N, P, микробтар", c: "#8a7a5a" },
@@ -56,10 +56,10 @@
       { p: [3.2, 3.2, -6.4], t: "Алау", u: "артық биогаз", o: [60, -30], s: [8] }
     ],
     build: function (ctx) {
-      var S = X.kariz, K = window.X3K(ctx, S, { scol: { raw: 0x9a8a60, sl: 0x7a6040, air: 0xeaf6ff, mix: 0x7ec8a0, clean: 0x6ab0ff, ras: 0x8a7040, gas: 0xf0e0a0 }, shadow: [-22, 22, 14, -14], floorC: 0x6f7a6c });
+      var S = X.kariz, K = window.X3K(ctx, S, { mood: "day", far: "trees", gnd: 0x7f9464, keepOut: function (x, z) { return x > 15 && x < 42; }, scol: { raw: 0x9a8a60, sl: 0x7a6040, air: 0xeaf6ff, mix: 0x7ec8a0, clean: 0x6ab0ff, ras: 0x8a7040, gas: 0xf0e0a0 }, shadow: [-22, 22, 14, -14], floorC: 0x6f7a6c });
       var T = K.T, s = K.s, M = K.M, rep2 = K.rep2, rnd = K.rnd, mt = K.m, P0 = K.P0, PL = K.PL;
       var cutObs = [], fullObs = [], conc = mt.conc;
-      function water(col, op) { return M({ color: col, transparent: true, opacity: op || .78, roughness: .08, metalness: .1 }); }
+      function water(col, op) { return K.water(col, op || .82, 2, 2, .5); }
       var dirty = water(0x6a6040), mid = water(0x6a8a70), clean = water(0x5a8aa8, .7);
       /* ===== Коллектор, тор ===== */
       K.pipe([[-19, .6, 0], [-15.2, .6, 0]], .35, M({ color: 0x5a5a58, roughness: .8 }), "raw");
@@ -116,7 +116,11 @@
       var lamps = []; for (var l = 0; l < 6; l++) { var lm = K.cyl(.035, .035, .9, M({ color: 0xd8c8ff, emissive: 0x8a5aff, emissiveIntensity: 2 }), -.8 + l * .32, .45, 0, 8, uv); lm.rotation.x = Math.PI / 2; lamps.push(lm); var gl = H.glowSprite(ctx, 0x9a6aff, .9, .45); gl.position.set(-.8 + l * .32, .45, 0); uv.add(gl); }
       K.info(K.shadow(uv), "УК залалсыздандыру", "Суға батырылған ультракүлгін шамдар қалған микробтардың ДНҚ-сын бұзады.");
       K.pipe([[11.8, .5, 0], [13.4, .45, 0], [14.2, .3, 0]], .2, conc, "clean");
-      var river = new T.Mesh(new T.PlaneGeometry(4, 18), M({ color: 0x3a7aa8, transparent: true, opacity: .8, roughness: .05, metalness: .2 })); river.rotation.x = -Math.PI / 2; river.position.set(16.2, .06, 0); s.add(river); K.info(river, "Өзен", "Тазартылған су өзенге не жинақтауышқа жіберіледі.");
+      /* V292: иректелген өзен арнасы, құмды жағалау, тастар */
+      function riverGeo(w) { var W = w || 2.6, sh = new T.Shape(), i, n = 60; function cx(y) { return 1.5 * Math.sin(y * .09) + .5 * Math.sin(y * .23); } for (i = 0; i <= n; i++) { var y = -75 + 150 * i / n; sh[i ? "lineTo" : "moveTo"](cx(y) - W, y); } for (i = n; i >= 0; i--) { var y2 = -75 + 150 * i / n; sh.lineTo(cx(y2) + W * 1.15, y2); } return new T.ShapeGeometry(sh); }
+      var bank = new T.Mesh(riverGeo(3.3), M({ color: 0xb8a988, map: rep2(H.texConcrete(), .3, .3), roughness: 1 })); bank.rotation.x = -Math.PI / 2; bank.position.set(17.4, .035, 0); bank.receiveShadow = true; bank.userData.floor = 1; s.add(bank);
+      var RK = K.Q.bucket(new T.IcosahedronGeometry(1, 1), M({ color: 0x8b8880, roughness: .95 })); for (var rk = 0; rk < 46; rk++) { var ry = -30 + 60 * rnd(rk * 1.9), side = rk % 2 ? 1 : -1, rs = .12 + rnd(rk + 5) * .28; RK.at(new T.Vector3(17.4 + 1.5 * Math.sin(ry * .09) + .5 * Math.sin(ry * .23) + side * (2.9 + rnd(rk + 2) * .5), .06, -ry), null, new T.Vector3(rs * 1.3, rs * .7, rs)); } RK.done(K.st.far);
+      var river = new T.Mesh(riverGeo(), K.water(0x3f7f9c, 1, .16, .16, .8)); river.rotation.x = -Math.PI / 2; river.position.set(17.4, .06, 0); s.add(river); K.info(river, "Өзен", "Тазартылған су өзенге не жинақтауышқа жіберіледі.");
       /* ===== Лай желісі: метантенк, газ ұстағыш, алау ===== */
       K.pipe([[-6.2, .2, -2.8], [-6.2, .2, -5.0], [-4.8, .3, -5.6]], .1, M({ color: 0x7a6040 }), "sl", null, .4);
       var dg = K.grp(-4, 0, -6.4); var dgw = K.cyl(1.6, 1.6, 3.2, M({ color: 0xc8b890, roughness: .7, map: rep2(H.texConcrete(), 2, 2) }), 0, 1.6, 0, 40, dg); var dgd = new T.Mesh(new T.SphereGeometry(1.6, 32, 10, 0, Math.PI * 2, 0, Math.PI / 2), M({ color: 0xb0a080, roughness: .7 })); dgd.scale.y = .4; dgd.position.y = 3.2; dg.add(dgd);

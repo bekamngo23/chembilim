@@ -434,7 +434,7 @@
           flow.visible = m !== "ext" && m !== "chem"; gas.visible = drips.visible = m === "real" || m === "xray" || m === "bp";
           raceways.forEach(function (r) { r.visible = m !== "ext"; });
           workers.forEach(function (w) { w.g.visible = m === "ext" || m === "real"; });
-          var solid = m === "ext" || m === "real"; smoke.visible = sparks.visible = solid; sky.visible = solid && Q.skyOK(); DET.visible = solid; frontG.visible = m === "ext"; GLW.concat(LMP).forEach(function (g) { g.visible = solid; }); s.userData.fog = s.fog || s.userData.fog; TUNE.dirty(); shaftL.visible = shaftL2.visible = m !== "ext";
+          var solid = m === "ext" || m === "real"; smoke.visible = sparks.visible = solid; sky.visible = solid && Q.skyOK(); DET.visible = solid; frontG.visible = m === "ext"; GLW.concat(LMP).forEach(function (g) { g.visible = solid; }); s.userData.fog = s.fog || s.userData.fog; TUNE.on = solid; TUNE.dirty(); shaftL.visible = shaftL2.visible = m !== "ext";
           lumps3.visible = m !== "ext"; backs.forEach(function (b) { b.visible = m !== "ext"; }); iron.visible = slag.visible = chute.visible = m !== "ext";
         },
         update: function (dt, t, step) {
