@@ -551,3 +551,8 @@ three.js r187 (бұрын r128). `tools/three-entry.js` — r128-пен үйле
 - Қан слайды: p(CO₂) мен [HCO₃⁻] жүгірткілері, pH = 6,1 + lg([HCO₃⁻]/(0,03·p(CO₂))). Дереккөз: Wikipedia, Bicarbonate buffer system, Arterial blood gas test.
 - Стақан, цилиндр, тамызғыш және қан тамыры суреттері осы сайт үшін ЖИ арқылы жасалған (Higgsfield).
 - `vendor/lect.js`: ақшыл лекция түрі (`lt`) енді ортақ сахнамен (`d.scene`) істейді. Бұрынғы мұқаба суреті алынып тасталды.
+
+### V311 — 8-апта: бір слайдта бір ой
+- `vendor/lect_w8.js`: «Титрлеу» лекциясының қаңқасы: сол жақта сұрақ пен қысқа түсіндірме, оң жақта бір үлкен көрініс; жауап «Келесі» басқанда ашылады. 13 слайд, 70 минут. Егжей-тегжейлі формулалар (β, қан есебі) оқытушы жазбасына көшті.
+- Ортақ қаңқа `vendor/lect.js` ішінде (`side: 1`, `.lt-sd`, `.sd-l`, `.sd-r`), келесі апталарға да жарайды.
+- Ғалымдардың сапалы фотосы (Wikimedia Commons, қиылған, ақ-қара): [Гендерсон](https://commons.wikimedia.org/wiki/File:Lawrence_Joseph_Henderson_(1878-1942)_-_DPLA_-_7ffeaec24ae6b7d93dcc00857fbd6513.jpg) (No restrictions), [Сёренсен](https://commons.wikimedia.org/wiki/File:Soeren_Peter_Lauritz_Soerensen_1868-1939_2.jpg) (қоғамдық игілік), [Ван Слайк](https://commons.wikimedia.org/wiki/File:CroneVanSlyke1962.jpg) (Joop van Bilsen / Anefo, CC BY 4.0). Хассельбальхтың ашық лицензиялы фотосы табылмады, ол мәтінде аталады.
