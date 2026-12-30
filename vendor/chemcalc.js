@@ -148,4 +148,5 @@
       '.cc button:focus-visible,.cc input:focus-visible,.cc select:focus-visible{outline:3px solid #7fe0ff;outline-offset:1px}@media (max-width:760px){.cc{padding:12px}.cc-v{grid-template-columns:90px minmax(0,1fr) auto}}';
     var s = document.createElement("style"); s.textContent = css; document.head.appendChild(s);
   } catch (e) {}
+  window.CHEMCALC.ev = evaluate; window.CHEMCALC.C = CONST; window.CHEMCALC.fmt = fmt;
 })();

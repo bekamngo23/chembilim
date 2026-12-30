@@ -47,6 +47,10 @@ ROUTES = [
     ("explore/elz", "3D: электролиз"),
     ("explore/cell", "3D: гальваникалық элемент"),
     ("tech/t3", "сабақ + тақырып жолағы"),
+    ("lec", "лекциялар тізімі"),
+    ("lec/titr", "лекция: титрлеу, 1-слайд (3D)"),
+    ("lec/titr/8", "лекция: тірі титрлеу (3D)"),
+    ("lec/titr/10", "лекция: индикатор таңдау"),
     ("eco", "химиялық экология"),
     ("eco/ec1", "экология: биосфера (3D)"),
     ("eco/ec2", "экология: ластағыштардың таралуы (3D)"),
@@ -141,7 +145,7 @@ JS_CHECK = r"""() => {
       if (wide.length >= 4) break;
     }
   }
-  const M = document.getElementById('main');
+  const M = (document.querySelector('#chb-lc .lc-s')||document.getElementById('main'));
   return { over, wide, text: M ? M.innerText.trim().length : 0,
            waiting: !!document.querySelector('.x3-wait') };
 }"""

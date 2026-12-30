@@ -930,7 +930,7 @@ code,kbd,pre,.mono{overflow-wrap:anywhere}
 small,.small,.hint,.note,.sub,.cap,figcaption,.pill,.chip,.tag,.badge,label{font-size:max(12px,.8125rem)}
 .ico{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-3px;margin-right:6px}
 .btn{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
-.snd,#bgBtn,#srchBtn{font-size:13px;min-height:40px;padding:6px 12px;display:inline-flex;align-items:center}
+.snd,#bgBtn,#srchBtn,#tlBtn{font-size:13px;min-height:40px;padding:6px 12px;display:inline-flex;align-items:center}
 .l3-ppe .icoo{margin-right:6px}
 :focus-visible{outline:2px solid var(--acc,#2a7de1);outline-offset:2px}
 @media(max-width:520px){
@@ -5004,21 +5004,21 @@ html.x3-mopen{overflow:hidden}
  :root[data-sty="ref"] .tr .logo{order:0;flex:none;display:flex;align-items:center;gap:10px;min-width:0;padding:4px 6px 12px;margin:0 0 8px;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden}
  :root[data-sty="ref"] .tr .logo svg{flex:none;width:26px;height:26px}
  :root[data-sty="ref"] .tn{order:1;flex:1 0 auto;padding-bottom:10px;margin-bottom:8px!important;border-bottom:1px solid var(--line)}
- :root[data-sty="ref"] #srchBtn{order:2}
+ :root[data-sty="ref"] :is(#srchBtn,#tlBtn){order:2}
  :root[data-sty="ref"] .tr>.n24-setw{order:3;display:block;width:100%}
  :root[data-sty="ref"] .sb-tg{order:4}
- :root[data-sty="ref"] :is(#srchBtn,.n24-setw>#n24-set,.sb-tg){display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:40px;height:auto;padding:0 12px 0 15px!important;border:0!important;border-radius:6px!important;background:transparent!important;color:var(--ink2)!important;font:600 15px var(--f-read);cursor:pointer;white-space:nowrap;overflow:hidden;text-align:left}
- :root[data-sty="ref"] :is(#srchBtn,#n24-set,.sb-tg):hover{background:var(--note)!important;color:var(--ink)!important}
+ :root[data-sty="ref"] :is(#srchBtn,#tlBtn,.n24-setw>#n24-set,.sb-tg){display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:40px;height:auto;padding:0 12px 0 15px!important;border:0!important;border-radius:6px!important;background:transparent!important;color:var(--ink2)!important;font:600 15px var(--f-read);cursor:pointer;white-space:nowrap;overflow:hidden;text-align:left}
+ :root[data-sty="ref"] :is(#srchBtn,#tlBtn,#n24-set,.sb-tg):hover{background:var(--note)!important;color:var(--ink)!important}
  :root[data-sty="ref"] #n24-set[aria-expanded="true"]{background:var(--note)!important;color:var(--ink)!important}
- :root[data-sty="ref"] :is(#srchBtn,#n24-set,.sb-tg) svg{flex:none;width:20px;height:20px}
- :root[data-sty="ref"] :is(#srchBtn,#n24-set,.sb-tg) .btx{display:inline!important;position:static!important;width:auto!important;height:auto!important;clip:auto!important;overflow:visible!important;font-size:15px}
+ :root[data-sty="ref"] :is(#srchBtn,#tlBtn,#n24-set,.sb-tg) svg{flex:none;width:20px;height:20px}
+ :root[data-sty="ref"] :is(#srchBtn,#tlBtn,#n24-set,.sb-tg) .btx{display:inline!important;position:static!important;width:auto!important;height:auto!important;clip:auto!important;overflow:visible!important;font-size:15px}
  :root[data-sty="ref"] .tn a{gap:12px;white-space:nowrap;overflow:hidden}
  :root[data-sty="ref"] .tn a .ni{display:block;flex:none;width:20px;height:20px}
  :root[data-sty="ref"] :is(.tn a .nt,.btx,.lg-t){transition:opacity .2s ease}
  :root[data-sty="ref"] .tn::before{transition:opacity .2s ease}
  :root[data-sty="ref"] .sb-tg svg{transition:transform .3s cubic-bezier(.2,.8,.2,1)}
  :root[data-sty="ref"].sb-off .sb-tg svg{transform:rotate(180deg)}
- :root[data-sty="ref"].sb-off:not(.sb-peek) :is(.tn a .nt,#srchBtn .btx,#n24-set .btx,.sb-tg .btx,.lg-t){opacity:0;pointer-events:none}
+ :root[data-sty="ref"].sb-off:not(.sb-peek) :is(.tn a .nt,#srchBtn .btx,#tlBtn .btx,#n24-set .btx,.sb-tg .btx,.lg-t){opacity:0;pointer-events:none}
  :root[data-sty="ref"].sb-off:not(.sb-peek) .tn::before{opacity:0}
  /* жиюлы мәзір тышқан апарғанда немесе саусақпен сырғытқанда уақытша ашылады */
  :root[data-sty="ref"].sb-off.sb-peek .top{width:var(--sb);box-shadow:8px 0 28px rgba(23,33,43,.14)}

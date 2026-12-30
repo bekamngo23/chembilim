@@ -1,0 +1,194 @@
+/* LECT-BEGIN */
+/* chembilim · V304: «Лекция» — оқытушы сабақ өтетін слайдтар. Маршрут: #lec (тізім), #lec/<id>, #lec/<id>/<n>.
+   Топтама: window.CHB_LECT.add({id, t, sub, back, sl:[{t, min, note, html(), init(root, ctx), still(root), pic}]}).
+   Адымдар: data-s="1..n" бар элементтер «Келесі» басқанда бір-бірлеп шығады (орны бос тұрмай, орнын сақтап). */
+(function boot(n) {
+  if (window.CHB_LECT) return;
+  if (typeof PAGES === "undefined" || typeof pageHead === "undefined" || !PAGES.ac || !window.CHB_LECT3D) { if ((n || 0) < 600) setTimeout(function () { boot((n || 0) + 1); }, 50); return; }
+  var D = {}, ORDER = [], v = null;
+  function E(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function I(p) { return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + p + "</svg>"; }
+  var IC2 = { x: I('<path d="M6 6l12 12M18 6L6 18"/>'), prev: I('<path d="M15 5l-7 7 7 7"/>'), next: I('<path d="M9 5l7 7-7 7"/>'), pen: I('<path d="M4 20l1-4L16 5l3 3L8 19z"/>'), las: I('<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>'), all: I('<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>'), tool: I('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>'), note: I('<path d="M5 4h14v12l-4 4H5zM15 20v-4h4M8 9h8M8 13h5"/>'), full: I('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>'), undo: I('<path d="M9 7L4 12l5 5M4 12h10a5 5 0 0 1 0 8h-2"/>'), er: I('<path d="M8 20h12M5 15l9-10 6 5-8 10H9z"/>'), del: I('<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>') };
+  function mm(s) { return Math.floor(s / 60) + ":" + ("0" + Math.floor(s % 60)).slice(-2); }
+
+  /* ================= көрсеткіш ================= */
+  function open(d, at) {
+    if (v) shut();
+    var b = document.createElement("div"); b.id = "chb-lc"; b.setAttribute("role", "region"); b.setAttribute("aria-label", "Лекция: " + d.t);
+    b.innerHTML = '<div class="lc-stage"><div class="lc-fit"><div class="lc-slide" aria-live="polite"></div><canvas class="lc-ink" aria-hidden="true"></canvas></div></div><div class="lc-laser" hidden></div><div class="lc-black" hidden></div>' +
+      '<div class="lc-pens" role="toolbar" aria-label="Қалам" hidden></div><aside class="lc-note" aria-label="Оқытушыға жазба" hidden></aside><div class="lc-grid" role="dialog" aria-label="Барлық слайд" hidden></div>' +
+      '<div class="lc-bar"><i class="lc-pr"></i><div class="lc-l">' + B("x", "Лекцияны жабу", "Жабу") + '</div><div class="lc-c">' + B("prev", "Артқа (←)") + '<span class="lc-n"></span>' + B("next", "Келесі (→)") + '</div><div class="lc-r">' + B("pen", "Қалам (P)", "Қалам", "wd") + B("las", "Көрсеткіш (L)", "Көрсеткіш", "wd") + B("all", "Барлық слайд (G)", "Барлығы") + B("tool", "Калькулятор мен кестелер (K)", "Құралдар") + B("note", "Оқытушыға жазба (N)", "Жазба") + B("full", "Толық экран (F)", "Толық экран", "wd") + "</div></div>";
+    function B(k, a, t, c) { return '<button type="button" data-b="' + k + '" class="lc-b ' + (c || "") + '" aria-label="' + a + '" title="' + a + '">' + IC2[k] + (t ? "<span>" + t + "</span>" : "") + "</button>"; }
+    document.body.appendChild(b); document.documentElement.classList.add("lc-on");
+    v = { d: d, b: b, i: 0, st: 0, max: 0, clean: null, ink: {}, mode: "", col: "#d92d20", W: 1600, H: 900, k: 1, t0: Date.now(), win: null, onkey: key, onsize: function () { fit(); drawInk(); } };
+    b.querySelector(".lc-bar").onclick = function (e) { var k = e.target.closest("[data-b]"); if (k) act(k.getAttribute("data-b")); };
+    pens(); inkOn(); swipe();
+    document.addEventListener("keydown", key); addEventListener("resize", v.onsize); document.addEventListener("fullscreenchange", v.onsize);
+    v.tick = setInterval(notes, 1000);
+    fit(); go(Math.max(0, Math.min(d.sl.length - 1, at || 0)), false);
+  }
+  function shut() {
+    if (!v) return; var q = v; v = null; if (q.clean) q.clean(); clearInterval(q.tick); document.removeEventListener("keydown", q.onkey); removeEventListener("resize", q.onsize); document.removeEventListener("fullscreenchange", q.onsize);
+    if (q.win && !q.win.closed) q.win.close(); if (document.fullscreenElement) document.exitFullscreen().catch(function () {}); if (window.CHB_TOOLS) CHB_TOOLS.close(); q.b.remove(); document.documentElement.classList.remove("lc-on");
+  }
+  function fit() {
+    if (!v) return; var s = v.b.querySelector(".lc-stage"), w = s.clientWidth, h = s.clientHeight, port = w < 760 || w / h < 1.05, f = v.b.querySelector(".lc-fit"), sl = v.b.querySelector(".lc-slide");
+    v.port = port; v.b.classList.toggle("port", port);
+    if (port) { v.W = w < 760 ? 760 : 1000; v.k = w / v.W; v.H = Math.round(h / v.k); }
+    else { v.H = 900; v.W = Math.round(Math.max(1200, Math.min(1800, 900 * w / h))); v.k = Math.min(w / v.W, h / v.H); }
+    sl.style.width = v.W + "px"; sl.style.height = port ? "auto" : v.H + "px"; sl.style.minHeight = v.H + "px"; sl.style.transform = "scale(" + v.k + ")";
+    f.style.width = v.W * v.k + "px"; f.style.height = (port ? Math.max(v.H, sl.offsetHeight) : v.H) * v.k + "px"; f.style.marginTop = port ? 0 : Math.max(0, (h - v.H * v.k) / 2) + "px";
+  }
+  function slideH(d, i) { var s = d.sl[i]; return '<section class="lc-s ' + (s.c || "") + '">' + (s.c === "title" ? "" : "<h2>" + s.t + "</h2>") + s.html() + "</section>"; }
+  function go(i, end) {
+    if (!v || i < 0 || i >= v.d.sl.length) return; if (v.clean) { v.clean(); v.clean = null; }
+    var s = v.d.sl[i], R = v.b.querySelector(".lc-slide"); v.i = i; R.innerHTML = slideH(v.d, i); v.max = 0; each(R.querySelectorAll("[data-s]"), function (x) { v.max = Math.max(v.max, +x.getAttribute("data-s")); });
+    v.st = end ? v.max : 0; v.b.querySelector(".lc-stage").scrollTop = 0; v.b.querySelector(".lc-n").innerHTML = "<b>" + (i + 1) + "</b> / " + v.d.sl.length;
+    v.b.querySelector(".lc-pr").style.width = (i + 1) / v.d.sl.length * 100 + "%"; v.b.querySelector('[data-b="prev"]').disabled = i === 0;
+    v.f = null; if (s.init) v.clean = s.init(R.firstChild, { go: go, step: function () { return v ? v.st : 0; }, onstep: function (f) { v.f = f; }, fit: fit }) || null;
+    steps(true); fit(); drawInk(); notes(true);
+    try { history.replaceState(null, "", "#lec/" + v.d.id + (i ? "/" + (i + 1) : "")); curKey = "lec/" + v.d.id + (i ? "/" + (i + 1) : ""); } catch (e) {}
+  }
+  function steps(first) {
+    each(v.b.querySelectorAll(".lc-slide [data-s]"), function (x) { var on = +x.getAttribute("data-s") <= v.st; x.classList.toggle("in", on); if (on) x.removeAttribute("aria-hidden"); else x.setAttribute("aria-hidden", "true"); if ("inert" in x) x.inert = !on; if (on && !first && v.port && +x.getAttribute("data-s") === v.st) x.scrollIntoView({ block: "nearest", behavior: "smooth" }); });
+    if (v.f) v.f(v.st, first); v.b.querySelector('[data-b="next"]').disabled = v.i === v.d.sl.length - 1 && v.st >= v.max;
+  }
+  function next() { if (v.st < v.max) { v.st++; steps(); } else if (v.i < v.d.sl.length - 1) go(v.i + 1); }
+  function prev() { if (v.st > 0) { v.st--; steps(); } else if (v.i > 0) go(v.i - 1, true); }
+  function act(k) {
+    if (k === "x") { var bk = v.d.back; shut(); location.hash = bk; }
+    else if (k === "next") next(); else if (k === "prev") prev();
+    else if (k === "pen" || k === "las") mode(v.mode === k ? "" : k);
+    else if (k === "all") grid(); else if (k === "tool") { if (window.CHB_TOOLS) CHB_TOOLS.toggle(); }
+    else if (k === "note") { var n = v.b.querySelector(".lc-note"); n.hidden = !n.hidden; press("note", !n.hidden); notes(true); fit(); }
+    else if (k === "full") { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {}); }
+  }
+  function press(k, on) { v.b.querySelector('[data-b="' + k + '"]').setAttribute("aria-pressed", !!on); }
+  function key(e) {
+    if (!v || e.ctrlKey || e.metaKey || e.altKey) return; var t = e.target, tag = t && t.tagName, K = e.key; if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (t && t.isContentEditable)) return;
+    var g = v.b.querySelector(".lc-grid"), bl = v.b.querySelector(".lc-black");
+    if (K === "Escape") { if (!g.hidden) { grid(); e.preventDefault(); } else if (!bl.hidden) bl.hidden = true; else if (v.mode) mode(""); return; }
+    if (!g.hidden) return; if ((K === " " || K === "Enter") && t && t.closest && t.closest("button,a,[role=button]") && !t.closest(".lc-c")) return;
+    var c = e.code, f = { ArrowRight: next, PageDown: next, ArrowDown: next, " ": next, Enter: next, ArrowLeft: prev, PageUp: prev, ArrowUp: prev, Backspace: prev, Home: function () { go(0); }, End: function () { go(v.d.sl.length - 1); }, ".": function () { bl.hidden = !bl.hidden; } }[K] || { KeyP: "pen", KeyL: "las", KeyG: "all", KeyK: "tool", KeyN: "note", KeyF: "full" }[c];
+    if (c === "KeyB") f = function () { bl.hidden = !bl.hidden; }; if (!f) return; e.preventDefault(); if (typeof f === "string") act(f); else f();
+  }
+  function swipe() { var s = v.b.querySelector(".lc-stage"), p = null; s.addEventListener("touchstart", function (e) { p = e.touches.length === 1 && !v.mode && !e.target.closest("canvas,input,.lc-nosw") ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true }); s.addEventListener("touchend", function (e) { if (!p) return; var q = e.changedTouches[0], x = q.clientX - p[0], y = q.clientY - p[1]; p = null; if (Math.abs(x) > 60 && Math.abs(x) > Math.abs(y) * 2) x < 0 ? next() : prev(); }, { passive: true }); }
+
+  /* ---- қалам, өшіргіш, лазер ---- */
+  function mode(m) { v.mode = m; press("pen", m === "pen"); press("las", m === "las"); v.b.querySelector(".lc-pens").hidden = m !== "pen"; v.b.querySelector(".lc-ink").style.pointerEvents = m === "pen" ? "auto" : "none"; v.b.querySelector(".lc-laser").hidden = true; v.b.classList.toggle("lasing", m === "las"); }
+  function pens() {
+    var p = v.b.querySelector(".lc-pens"), cs = [["#d92d20", "Қызыл"], ["#1d5fd1", "Көк"], ["#15803d", "Жасыл"], ["#e0a100", "Сары"], ["ink", "Мәтін түсі"]];
+    p.innerHTML = cs.map(function (c) { return '<button type="button" data-c="' + c[0] + '" aria-label="' + c[1] + '" title="' + c[1] + '"><i style="background:' + (c[0] === "ink" ? "var(--ink)" : c[0]) + '"></i></button>'; }).join("") + '<button type="button" data-c="er" class="t">' + IC2.er + 'Өшіргіш</button><button type="button" data-c="un" class="t">' + IC2.undo + 'Қайтару</button><button type="button" data-c="del" class="t">' + IC2.del + "Бәрін өшіру</button>";
+    function mark() { each(p.children, function (x) { x.setAttribute("aria-pressed", x.getAttribute("data-c") === v.col); }); }
+    p.onclick = function (e) { var c = e.target.closest("[data-c]"); if (!c) return; c = c.getAttribute("data-c"); var k = v.ink[v.i] || []; if (c === "un") { k.pop(); drawInk(); } else if (c === "del") { v.ink[v.i] = []; drawInk(); } else { v.col = c; mark(); } }; mark();
+  }
+  function inkOn() {
+    var c = v.b.querySelector(".lc-ink"), cur = null, down = false, L = v.b.querySelector(".lc-laser");
+    function pt(e) { var r = c.getBoundingClientRect(); return [(e.clientX - r.left) / v.k, (e.clientY - r.top) / v.k]; }
+    function er(q) { v.ink[v.i] = (v.ink[v.i] || []).filter(function (s) { return !s.p.some(function (a) { return Math.hypot(a[0] - q[0], a[1] - q[1]) < 20; }); }); drawInk(); }
+    c.addEventListener("pointerdown", function (e) { if (v.mode !== "pen") return; e.preventDefault(); down = true; c.setPointerCapture(e.pointerId); var q = pt(e); if (v.col === "er") return er(q); cur = { c: v.col, p: [q] }; (v.ink[v.i] = v.ink[v.i] || []).push(cur); drawInk(); });
+    c.addEventListener("pointermove", function (e) { if (!down) return; var q = pt(e); if (v.col === "er") return er(q); var a = cur.p[cur.p.length - 1]; if (Math.hypot(a[0] - q[0], a[1] - q[1]) > 2) { cur.p.push(q); drawInk(); } });
+    ["pointerup", "pointercancel"].forEach(function (k) { c.addEventListener(k, function () { down = false; cur = null; }); });
+    v.b.addEventListener("pointermove", function (e) { if (!v || v.mode !== "las") return; L.hidden = !!e.target.closest(".lc-bar"); L.style.transform = "translate(" + e.clientX + "px," + e.clientY + "px)"; });
+  }
+  function drawInk() {
+    if (!v) return; var c = v.b.querySelector(".lc-ink"), f = v.b.querySelector(".lc-fit"), w = f.offsetWidth, h = f.offsetHeight, r = Math.min(2, devicePixelRatio || 1); if (c.width !== Math.round(w * r) || c.height !== Math.round(h * r)) { c.width = Math.round(w * r); c.height = Math.round(h * r); }
+    var x = c.getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); x.setTransform(r * v.k, 0, 0, r * v.k, 0, 0); x.lineCap = x.lineJoin = "round"; x.lineWidth = 5; var ink = getComputedStyle(v.b).getPropertyValue("--ink") || "#17212B";
+    (v.ink[v.i] || []).forEach(function (s) { x.strokeStyle = s.c === "ink" ? ink : s.c; x.beginPath(); var p = s.p; x.moveTo(p[0][0], p[0][1]); if (p.length === 1) x.lineTo(p[0][0] + .1, p[0][1]); for (var i = 1; i < p.length - 1; i++) x.quadraticCurveTo(p[i][0], p[i][1], (p[i][0] + p[i + 1][0]) / 2, (p[i][1] + p[i + 1][1]) / 2); if (p.length > 1) x.lineTo(p[p.length - 1][0], p[p.length - 1][1]); x.stroke(); });
+  }
+
+  /* ---- оқытушы жазбасы (осы экранда немесе бөлек терезеде) ---- */
+  function notes(force) {
+    if (!v) return; var n = v.b.querySelector(".lc-note"), s = v.d.sl[v.i], el = (Date.now() - v.t0) / 1000, before = v.d.sl.slice(0, v.i + 1).reduce(function (a, q) { return a + q.min; }, 0), tot = v.d.sl.reduce(function (a, q) { return a + q.min; }, 0);
+    var h = '<p class="lc-tm"><b class="lc-ck">' + mm(el) + "</b> / " + tot + " мин</p><p>Осы слайдқа <b>" + s.min + " мин</b>. Слайд соңына қарай жоспар: " + before + "-минут.</p><h3>Не айту керек</h3><ul>" + s.note.map(function (q) { return "<li>" + fmt(q) + "</li>"; }).join("") + "</ul>" + (v.d.sl[v.i + 1] ? "<p>Келесі слайд: <b>" + E(v.d.sl[v.i + 1].t) + "</b></p>" : "");
+    if (!n.hidden) { if (force) { n.innerHTML = h + '<button type="button" class="lc-win">Бөлек терезеде ашу</button><p class="lc-sm">Бөлек терезені өз экраныңызда қалдырыңыз — студенттер жазбаны көрмейді.</p>'; n.querySelector(".lc-win").onclick = popup; } else n.querySelector(".lc-ck").textContent = mm(el); }
+    if (v.win && !v.win.closed) { var w = v.win.document; if (force) w.getElementById("n").innerHTML = "<h1>" + (v.i + 1) + ". " + E(s.t) + "</h1>" + h; else { var k = w.querySelector(".lc-ck"); if (k) k.textContent = mm(el); } }
+  }
+  function popup() {
+    var w = window.open("", "chbnote", "width=460,height=720"); if (!w) { toast2("Браузер бөлек терезені бұғаттады. Осы сайтқа рұқсат беріңіз."); return; }
+    w.document.open(); w.document.write('<!DOCTYPE html><html lang="kk"><meta charset="utf-8"><title>Оқытушыға жазба</title><style>body{font:19px/1.5 system-ui;margin:22px;color:#17212B;background:#fff}h1{font-size:25px;margin:0 0 6px}h3{margin:14px 0 4px}li{margin:6px 0}.lc-tm{font-size:24px}button{font:600 19px system-ui;min-height:54px;flex:1;border:1px solid #cbd3da;border-radius:10px;background:#f7f8fa}div.b{display:flex;gap:10px;position:sticky;bottom:10px}</style><div id="n"></div><div class="b"><button id="p">← Артқа</button><button id="x">Келесі →</button></div></html>'); w.document.close();
+    w.document.getElementById("p").onclick = function () { v && prev(); }; w.document.getElementById("x").onclick = function () { v && next(); }; w.document.addEventListener("keydown", function (e) { if (v && /^(ArrowRight|PageDown|ArrowLeft|PageUp)$/.test(e.key)) { e.preventDefault(); /Right|Down/.test(e.key) ? next() : prev(); } });
+    v.win = w; v.b.querySelector(".lc-note").hidden = true; press("note", false); notes(true); fit();
+  }
+  function toast2(t) { var x = document.createElement("div"); x.className = "lc-toast"; x.setAttribute("role", "status"); x.textContent = t; v.b.appendChild(x); setTimeout(function () { x.remove(); }, 3500); }
+
+  /* ---- барлық слайд, PDF ---- */
+  function pics(d) { return Promise.all(d.sl.map(function (s) { if (!s.pic || s._pic) return 0; return new Promise(function (ok) { var h = document.createElement("div"); h.style.cssText = "position:fixed;left:-9999px;top:0;width:640px;height:720px"; document.body.appendChild(h); var tm = setTimeout(fin, 9000), a = CHB_LECT3D(h, Object.assign({ snap: true, onready: function (q) { a = q; try { if (s.picset) q.set(s.picset()); s._pic = q.snap(s.picw || 760, s.pich || 860); } catch (e) {} fin(); } }, s.pic)); function fin() { clearTimeout(tm); if (a) a.stop(); h.remove(); ok(); } }); })); }
+  function still(root, s) { each(root.querySelectorAll("[data-s]"), function (x) { x.classList.add("in"); }); var p = root.querySelector(".lc-3d"); if (p) p.innerHTML = s._pic ? '<img alt="" src="' + s._pic + '">' : ""; if (s.still) s.still(root); each(root.querySelectorAll("button,a,input"), function (x) { x.tabIndex = -1; }); }
+  function grid() {
+    var g = v.b.querySelector(".lc-grid"); if (!g.hidden) { g.hidden = true; g.innerHTML = ""; press("all", false); v.b.querySelector('[data-b="all"]').focus(); return; }
+    var d = v.d; g.hidden = false; press("all", true); g.innerHTML = '<div class="lc-gh"><h2>' + E(d.t) + '</h2><button type="button" class="lc-pdf">PDF сақтау</button><button type="button" class="lc-gx">Жабу</button></div><ol class="lc-gl">' + d.sl.map(function (s, i) { return '<li class="lc-gi"><div class="lc-t" role="button" tabindex="0" data-i="' + i + '"' + (i === v.i ? ' aria-current="true"' : "") + '><div class="lc-th"><div inert>' + slideH(d, i) + "</div></div><span>" + (i + 1) + ". " + E(s.t) + "</span></div></li>"; }).join("") + "</ol>";
+    function dr() { each(g.querySelectorAll(".lc-t"), function (x) { still(x, d.sl[+x.getAttribute("data-i")]); var t = x.querySelector(".lc-th"); t.firstChild.style.transform = "scale(" + t.clientWidth / 1600 + ")"; }); }
+    dr(); pics(d).then(function () { if (v && !g.hidden) dr(); });
+    g.querySelector(".lc-gx").onclick = grid; g.querySelector(".lc-pdf").onclick = function () { pdf(d, this); }; var gl = g.querySelector(".lc-gl"); gl.onclick = function (e) { var x = e.target.closest(".lc-t"); if (x) { var i = +x.getAttribute("data-i"); grid(); go(i); } }; gl.onkeydown = function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); gl.onclick(e); } };
+    (g.querySelector('.lc-t[aria-current]') || g).focus();
+  }
+  function pdf(d, btn) {
+    btn.disabled = true; btn.textContent = "Дайындалуда…";
+    pics(d).then(function () {
+      var p = document.createElement("div"); p.id = "lc-print"; p.innerHTML = d.sl.map(function (s, i) { return '<div class="lc-pg">' + slideH(d, i) + '<footer>ChemBilim · ' + E(d.t) + " · " + (i + 1) + " / " + d.sl.length + "</footer></div>"; }).join(""); document.body.appendChild(p); each(p.children, function (x, i) { still(x, d.sl[i]); });
+      var st = document.createElement("style"); st.textContent = "@page{size:1600px 900px;margin:0}@media print{html,body{background:#fff!important;height:auto!important;overflow:visible!important}body>*:not(#lc-print){display:none!important}#lc-print{display:block!important;position:static!important}}"; document.head.appendChild(st);
+      function fin() { p.remove(); st.remove(); removeEventListener("afterprint", fin); btn.disabled = false; btn.textContent = "PDF сақтау"; } addEventListener("afterprint", fin); setTimeout(function () { window.print(); }, 60);
+    });
+  }
+
+  /* ================= беттер ================= */
+  function card(d) { var m = d.sl.reduce(function (a, s) { return a + s.min; }, 0); return '<a class="lc-card" href="#lec/' + d.id + '"><b>' + E(d.t) + "</b><span>" + d.sl.length + " слайд · " + m + " минут · 3D, тәжірибе, есеп</span></a>"; }
+  PAGES.lec = function (m, id) {
+    var d = D[id]; if (d) { var k = (location.hash.split("/")[2] | 0) - 1; m.innerHTML = '<p class="lead">Лекция ашылды.</p>'; open(d, k > 0 ? k : 0); return; }
+    m.innerHTML = pageHead("Химия бөлімдері", "Лекция", "Оқытушы ашып, сабақ өтетін слайдтар: 3D, тірі тәжірибе, есептер, сұрақтар.") + '<div class="lc-cards">' + ORDER.map(function (q) { return card(D[q]); }).join("") + "</div>";
+  };
+  addEventListener("hashchange", function () { if (v && !/^#lec\/./.test(location.hash)) shut(); });
+  function sw(a) { return '<nav class="lc-sw" aria-label="Тақырыптың екі түрі"><a href="#' + a.page + '" class="on" aria-current="page">Жалпы ақпарат</a><a href="#lec/' + a.id + '">Лекция</a></nav>'; }
+  var ab = PAGES.acbook; if (ab) PAGES.acbook = function (m, i) { ab(m, i); var d = ORDER.map(function (q) { return D[q]; }).filter(function (q) { return q.page === "acbook/" + i; })[0]; if (d) { var h = m.querySelector(".mh") || m.querySelector("h1"); if (h && !m.querySelector(".lc-sw")) h.insertAdjacentHTML("afterend", sw(d)); } };
+  var ac = PAGES.ac; PAGES.ac = function (m, i) { ac(m, i); if (i === "syl") { var t = m.querySelector(".sec-tabs"); if (t && ORDER.length) t.insertAdjacentHTML("afterend", '<section class="lc-top"><h2>Дайын лекциялар</h2><div class="lc-cards">' + ORDER.map(function (q) { return card(D[q]); }).join("") + "</div></section>"); } };
+  window.CHB_LECT = { add: function (d) { D[d.id] = d; ORDER.push(d.id); if (/^#(lec|acbook|ac\/syl)/.test(location.hash) && window.chbRR) { if (/^#lec/.test(location.hash) && document.getElementById("main") && !v) route(location.hash.slice(1)); else chbRR(); } }, close: shut };
+
+  var st = document.createElement("style"); st.id = "lect-css";
+  st.textContent = `
+html.lc-on,html.lc-on body{overflow:hidden!important}
+#chb-lc{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;background:var(--bench);color:var(--ink);font-family:var(--f-read)}
+#chb-lc *,.lc-pg *{box-sizing:border-box}
+#chb-lc [hidden]{display:none!important}
+.lc-stage{flex:1;min-height:0;overflow:hidden;position:relative}.port .lc-stage{overflow-y:auto;overscroll-behavior:contain}
+.lc-fit{position:relative;margin:0 auto}.lc-slide{transform-origin:0 0;position:absolute;left:0;top:0}.lc-ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;touch-action:none;cursor:crosshair;z-index:5}
+.lasing .lc-stage{cursor:none}.lc-laser{position:fixed;left:-13px;top:-13px;width:26px;height:26px;border-radius:50%;background:#ff2a1a;border:5px solid rgba(255,120,100,.6);background-clip:padding-box;pointer-events:none;z-index:30}
+.lc-black{position:absolute;inset:0;background:#000;z-index:40}
+.lc-bar{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:6px 14px calc(6px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line);z-index:20}
+.lc-pr{position:absolute;left:0;top:-3px;height:3px;background:var(--pa);transition:width .25s}
+.lc-l,.lc-c,.lc-r{display:flex;align-items:center;gap:4px}.lc-r{justify-content:flex-end}.lc-n{min-width:74px;text-align:center;font-size:17px;color:var(--ink2)}.lc-n b{color:var(--ink)}
+.lc-b{display:inline-flex;align-items:center;gap:7px;min-width:44px;min-height:44px;justify-content:center;padding:0 10px;border:1px solid transparent;border-radius:9px;background:none;color:var(--ink);font:600 14px var(--f-read);cursor:pointer;white-space:nowrap}.lc-b svg{width:22px;height:22px;flex:none}.lc-b:hover{background:color-mix(in srgb,var(--pa) 10%,transparent)}.lc-b[aria-pressed=true]{background:color-mix(in srgb,var(--pa) 16%,transparent);color:var(--pa)}.lc-b:disabled{opacity:.35;cursor:default}
+.lc-c .lc-b{border-color:var(--line);width:62px}.lc-c .lc-b[data-b=next]{background:var(--pa);border-color:var(--pa);color:#fff}
+#chb-lc :is(button,a,input,.lc-t):focus-visible{outline:3px solid var(--pa);outline-offset:2px}
+.lc-pens{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(66px + env(safe-area-inset-bottom,0px));display:flex;gap:4px;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 26px rgba(10,25,40,.18);z-index:21}
+.lc-pens button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;height:44px;border:0;border-radius:9px;background:none;color:var(--ink);font:600 14px var(--f-read);cursor:pointer;white-space:nowrap}.lc-pens .t{padding:0 10px}.lc-pens svg{width:20px;height:20px}.lc-pens i{width:24px;height:24px;border-radius:50%}.lc-pens [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--pa)}
+.lc-note{position:absolute;right:12px;top:12px;bottom:74px;width:350px;max-width:calc(100vw - 24px);overflow:auto;padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 34px rgba(10,25,40,.2);z-index:22;font-size:16px;line-height:1.5}.lc-note p{margin:0 0 8px}.lc-note h3{margin:14px 0 4px;font-size:17px}.lc-note ul{margin:0 0 12px;padding-left:20px}.lc-note li{margin:6px 0}.lc-tm{font-size:19px}.lc-ck{color:var(--pa)}.lc-sm{font-size:14px;color:var(--ink2)}.lc-win{width:100%;min-height:46px;border:1px solid var(--line);border-radius:9px;background:none;color:inherit;font:600 15px var(--f-read);cursor:pointer;margin-bottom:8px}
+@media(min-width:1100px){#chb-lc:has(.lc-note:not([hidden])):not(.port) .lc-stage{margin-right:374px}}
+.lc-toast{position:absolute;left:50%;bottom:80px;transform:translateX(-50%);padding:12px 18px;border-radius:10px;background:var(--ink);color:var(--surface);z-index:50}
+.lc-grid{position:absolute;inset:0;overflow:auto;background:var(--bench);z-index:35;padding:16px 22px 40px}.lc-gh{display:flex;gap:10px;align-items:center;position:sticky;top:-16px;margin:0 -22px 14px;padding:12px 22px;background:var(--bench);border-bottom:1px solid var(--line);z-index:2}.lc-gh h2{margin:0;flex:1;font-size:22px}.lc-gh button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:inherit;font:600 15px var(--f-read);cursor:pointer}.lc-gh .lc-pdf{background:var(--pa);border-color:var(--pa);color:#fff}
+.lc-gl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}.lc-gi{margin:0}.lc-t{display:block;font:600 15px var(--f-read);text-align:left;cursor:pointer}.lc-t>span{display:block;padding:6px 2px}
+.lc-th{position:relative;aspect-ratio:16/9;overflow:hidden;border:1px solid var(--line);border-radius:9px;background:var(--bench)}.lc-th>div{width:1600px;height:900px;transform-origin:0 0;position:absolute;left:0;top:0;pointer-events:none}.lc-th .lc-s{height:900px}[aria-current] .lc-th{outline:3px solid var(--pa)}
+/* --- слайд --- */
+.lc-s{height:100%;min-height:inherit;padding:44px 70px 36px;display:flex;flex-direction:column;font-size:32px;line-height:1.42;text-align:left;font-weight:400}
+.lc-s h2{font:700 54px/1.15 var(--f-read)!important;margin:0 0 30px!important;padding:0!important;border:0!important;letter-spacing:-.01em;color:var(--ink)!important}.lc-s h3{font:700 36px/1.25 var(--f-read)!important;margin:0 0 10px!important;color:var(--ink)!important}.lc-s p{margin:0 0 18px;font-size:inherit;line-height:inherit;max-width:none}
+.lc-s ul,.lc-s ol{margin:0;padding:0;list-style:none}.lc-s [data-s]{opacity:0;visibility:hidden;transform:translateY(10px)}.lc-s [data-s].in{opacity:1;visibility:visible;transform:none;transition:opacity .32s,transform .32s}
+@media(prefers-reduced-motion:reduce){.lc-s [data-s].in{transition:none}}
+.lc-2{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}.lc-2.l{grid-template-columns:1.25fr 1fr}.lc-2.r{grid-template-columns:1fr 1.25fr}.lc-2>*{min-width:0}.lc-2.tp{align-items:start}
+.lc-3d{position:relative;align-self:stretch;min-height:0;border-radius:20px;overflow:hidden;background:color-mix(in srgb,var(--ink2) 17%,var(--bench))}.lc-3d canvas,.lc-3d img{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:contain;display:block}.lc-w8{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink2);font-size:26px;text-align:center}
+.lc-s .big{font-size:44px;line-height:1.3;font-weight:700}.lc-s .mut{color:var(--ink2)}.lc-s .sm{font-size:27px}.lc-s .ac{color:var(--pa)}
+.lc-s :is(button,.lb){font:600 28px/1.2 var(--f-read);min-height:66px;padding:10px 26px;border:2px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);cursor:pointer;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:10px}.lc-s button:hover{border-color:var(--pa)}.lc-s button[aria-pressed=true]{border-color:var(--pa);background:color-mix(in srgb,var(--pa) 14%,var(--surface));color:var(--pa)}.lc-s button.pr{background:var(--pa);border-color:var(--pa);color:#fff}.lc-s button:disabled{opacity:.4;cursor:default}
+.lc-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.lc-s sub,.lc-s sup{line-height:0;font-size:.68em}
+.lc-s table{border-collapse:collapse;width:100%;font-size:30px;margin:0;background:none}.lc-s :is(th,td){padding:14px 16px;border:0;border-bottom:2px solid var(--line);text-align:left;background:none;color:inherit}.lc-s th{color:var(--ink2);font-weight:600;font-size:26px}
+.lc-s svg text{font-family:var(--f-read);fill:var(--ink)}
+.port .lc-s{padding:34px 34px 60px;font-size:33px;height:auto}.port .lc-s h2{font-size:48px!important;margin-bottom:22px!important}.port :is(.lc-2,.lc-2.l,.lc-2.r){grid-template-columns:1fr;gap:30px;align-items:start;flex:none}.port .lc-3d{height:760px}
+/* --- сайт беттері --- */
+.lc-sw{display:inline-flex;gap:3px;padding:3px;margin:10px 0 16px;border:1px solid var(--line);border-radius:11px;background:var(--surface)}.lc-sw a{display:flex;align-items:center;min-height:44px;padding:0 20px;border-radius:8px;font:600 16px var(--f-read);color:var(--ink2);text-decoration:none}.lc-sw a.on{background:var(--pa);color:#fff}.lc-sw a:not(.on):hover{color:var(--ink);background:color-mix(in srgb,var(--pa) 10%,transparent)}
+.lc-top{margin:18px 0 26px}.lc-top h2{margin:0 0 10px;font-size:22px}.lc-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}.lc-card{display:grid;gap:4px;padding:16px 18px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);text-decoration:none}.lc-card b{font-size:19px}.lc-card span{color:var(--ink2);font-size:15px}.lc-card:hover{border-color:var(--pa)}
+#lc-print{display:none}.lc-pg{position:relative;width:1600px;height:900px;overflow:hidden;break-after:page;page-break-after:always;background:#fff;--bench:#fff;--surface:#fff;--ink:#17212B;--ink2:#526170;--line:#DCE2E8;--pa:#0F766E;color:#17212B;font-family:var(--f-read);-webkit-print-color-adjust:exact;print-color-adjust:exact}.lc-pg .lc-s{height:880px}.lc-pg footer{position:absolute;right:40px;bottom:14px;font-size:18px;color:#526170}.lc-pg .np{display:none!important}
+@media(max-width:1380px){.lc-r .lc-b span,.lc-l .lc-b span{display:none}}
+@media(max-width:759px){.lc-b.wd{display:none}.lc-bar{padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));gap:2px}.lc-b{padding:0 8px}.lc-c .lc-b{width:50px}.lc-n{min-width:54px;font-size:15px}.lc-r{gap:0}.lc-note{left:12px;right:12px;width:auto;top:auto;max-height:60vh}.lc-grid{padding:16px 12px 40px}.lc-gh{margin:0 -12px 12px;padding:10px 12px}.lc-gh h2{font-size:18px}.lc-gl{grid-template-columns:1fr 1fr;gap:10px}.lc-t>span{font-size:13px}}
+`;
+  document.head.appendChild(st);
+})();
+/* LECT-END */
