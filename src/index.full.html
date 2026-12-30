@@ -27365,7 +27365,7 @@ html.lc-on,html.lc-on body{overflow:hidden!important}
   if (!window.CHB_LECT || typeof solvepH === "undefined" || typeof IND === "undefined") { if ((n || 0) < 600) setTimeout(function () { boot((n || 0) + 1); }, 50); return; }
   window.CHB_L_TITR = 1;
   var KA = { HCl: 1e7, HAc: 1.8e-5 }, CB = .1, VA = 25, BL = "#0B3BE8", PK = "#D3156F", TAU = Math.PI * 2;
-  function pH(ac, ca, v) { var V = VA + v, na = CB * v / V, c = ca * VA / V, K = KA[ac]; return solvepH(function (h) { return h + na - 1e-14 / h - c * K / (K + h); }); }
+  function pH(ac, ca, v) { var V = VA + v, na = CB * v / V, c = ca * VA / V, K = KA[ac]; var a = -2, b = 16, i, m, h; for (i = 0; i < 46; i++) { m = (a + b) / 2; h = Math.pow(10, -m); if (h + na - 1e-14 / h - c * K / (K + h) > 0) a = m; else b = m; } return (a + b) / 2; }
   function c(x, d) { return Number(x).toFixed(d).replace(".", ",").replace(/^-/, "−"); }
   function volAt(ac, ca, p) { var a = 0, b = 60; for (var i = 0; i < 60; i++) { var m = (a + b) / 2; pH(ac, ca, m) < p ? a = m : b = m; } return (a + b) / 2; }
   function mix(a, b, t) { function q(s, i) { return parseInt(s.slice(i, i + 2), 16); } return "#" + [1, 3, 5].map(function (i) { return ("0" + Math.round(q(a, i) + (q(b, i) - q(a, i)) * t).toString(16)).slice(-2); }).join(""); }
@@ -27386,8 +27386,8 @@ html.lc-on,html.lc-on body{overflow:hidden!important}
     var RM = matchMedia("(prefers-reduced-motion:reduce)").matches, still = o.still, port = false, W = 1600, H = 900, L = 0, S = 0, raf = 0, dead = false, lt = 0, sig = "", force = true;
     el.innerHTML = '<div class="tp-bl"></div><svg class="tp-sb"></svg><div class="tp-w"><img class="tp-bu" src="' + P.bur + '" alt=""><canvas class="tp-dc" width="400" height="800"></canvas><span class="lx-fl tp-fl" style="--c:' + CLEAR[0] + ";--o:" + CLEAR[1] + '"><i></i><canvas class="tp-pl" width="571" height="900"></canvas><img src="' + P.flask + '" alt=""></span></div><svg class="tp-sv" role="img" aria-label="Титрлеу қисығы және мазмұны"></svg><canvas class="tp-ln"></canvas>';
     var BLU = q(el, ".tp-bl"), SB = q(el, ".tp-sb"), SV = q(el, ".tp-sv"), WD = q(el, ".tp-w"), BU = q(el, ".tp-bu"), FL = q(el, ".tp-fl"), LN = q(el, ".tp-ln"), dc = q(el, ".tp-dc").getContext("2d"), pc = q(el, ".tp-pl").getContext("2d"), lc = LN.getContext("2d"), LK = still ? 1 : 2;
-    var T = {}, Q = null, M = { V: 0, Vt: 0, vs: 200, ac: "HCl", ca: .1, band: null, marks: [], drip: 0, eq: false }, drops = [], pls = [], I = [], nd = 0, cA = [0, 0], cT = [0, 0], cache = {};
-    function p(v) { var k = M.ac + M.ca + "|" + v.toFixed(7); return cache[k] || (Object.keys(cache).length > 6000 && (cache = {}), cache[k] = pH(M.ac, M.ca, v)); }
+    var T = {}, Q = null, M = { V: 0, Vt: 0, vs: 200, ac: "HCl", ca: .1, band: null, marks: [], drip: 0, eq: false }, drops = [], pls = [], I = [], nd = 0, cA = [0, 0], cT = [0, 0], cache = {}, nc = 0;
+    function p(v) { var k = M.ac + M.ca + "|" + v.toFixed(7); return cache[k] || (++nc > 6000 && (cache = {}, nc = 0), cache[k] = pH(M.ac, M.ca, v)); }
     function mp(v) { var k = "m" + v.toFixed(7); return cache[k] || (cache[k] = pH("HCl", .1, v)); }
     function size(pt, w, h) { port = pt; W = w; H = h; [SB, SV].forEach(function (s) { s.setAttribute("viewBox", "0 0 " + w + " " + h); s.setAttribute("width", w); s.setAttribute("height", h); }); LN.width = w * LK; LN.height = Math.max(1, h * LK); LN.style.width = w + "px"; LN.style.height = h + "px"; force = true; }
     /* мақсатты қалып: әр бөлім өз параметрін береді, қалғаны осыдан алынады */
