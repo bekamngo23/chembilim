@@ -31,7 +31,7 @@
       el.innerHTML = '<div class="tp-bl"></div><svg class="tp-sb"></svg>' + vh() + vh() + '<svg class="tp-sv" role="img" aria-label="Тәжірибе көрінісі және мазмұны"></svg><canvas class="tp-ln"></canvas>';
       var BLU = q(el, ".tp-bl"), SB = q(el, ".tp-sb"), SV = q(el, ".tp-sv"), LN = q(el, ".tp-ln"), lc = LN.getContext("2d"), T = {}, Q = null, I = [], M = {};
       var VS = [0, 1].map(function (i) { var w = el.querySelectorAll(".tp-w")[i]; return { w: w, bu: q(w, ".tp-bu"), fl: q(w, ".tp-fl"), l: q(w, ".tp-fl>i"), p: q(w, ".ts-pp"), dc: q(w, ".tp-dc").getContext("2d"), pc: q(w, ".tp-pl").getContext("2d"), dr: [], pl: [], nd: 0, a: 0, dirty: 0 }; });
-      function reset() { M.V = M.Vt = 0; M.vs = 200; M.liq = [CLEAR, CLEAR]; M.ppt = [null, null]; M.gas = [0, 0]; M.plume = ["224,36,132", "224,36,132"]; M.nm = ["", ""]; M.val = ["", ""]; M.drip = 0; M.g = null; M.bal = null; M.svg = null; M.n = null; M.tint = null; M.ondrop = null; M.still = still || RM; VS.forEach(function (v) { v.dr = []; v.pl = []; v.a = 0; }); }
+      function reset() { M.V = M.Vt = 0; M.vs = 200; M.liq = [CLEAR, CLEAR]; M.ppt = [null, null]; M.gas = [0, 0]; M.plume = ["224,36,132", "224,36,132"]; M.nm = ["", ""]; M.val = ["", ""]; M.drip = 0; M.g = null; M.bal = null; M.svg = null; M.n = null; M.tint = null; M.ondrop = null; M.hk = null; M.hs = {}; M.ht = 0; M.ha = 0; M.hg = 0; M.hf = 0; M.hya = M.hyt = 0; M.hpi = M.hpt = 0; M.hsel = null; M.hv = null; M.hdk = 0; M.still = still || RM; VS.forEach(function (v) { v.dr = []; v.pl = []; v.a = 0; }); }
       function size(pt, w, h) { port = pt; W = w; H = h; [SB, SV].forEach(function (s) { s.setAttribute("viewBox", "0 0 " + w + " " + h); s.setAttribute("width", w); s.setAttribute("height", h); }); LN.width = w * LK; LN.height = Math.max(1, h * LK); LN.style.width = w + "px"; LN.style.height = h + "px"; force = true; }
       function goal() { var d = { bw: port ? 0 : 500, bh: L ? 0 : 744, x0: port ? 380 : 1050, y0: 706, s0: .9, o0: 0, b0: 0, d0: 0, x1: port ? 560 : 1300, y1: 706, s1: .9, o1: 0, b1: 0, d1: 0, lx: port ? 480 : 985, ly: port ? 300 : 400, lr: 0, gx: port ? 90 : 594, gy: 84, gw: port ? 620 : 502, gh: port ? 430 : 712, go: 0, bl: 0, px: port ? 380 : 850, py: 96, ba: 0, mn: port || o.sl[L].ns ? 0 : 1 }; Object.assign(d, o.sl[L].sc ? o.sl[L].sc(S, port) : {}); if (M.bal) d.ba = M.bal.a || 0; T = d; }
       function snap() { Q = Object.assign({}, T); M.V = M.Vt; VS.forEach(function (v, i) { v.a = M.ppt[i] ? M.ppt[i][1] : 0; }); }
@@ -73,7 +73,7 @@
         for (var i = 0; i < I.length; i++) for (var j = i + 1; j < I.length; j++) { var a = I[i], b = I[j]; if (a.to || b.to) continue; var x = b.x - a.x, y = b.y - a.y, d = Math.hypot(x, y) || 1, sl = KN[a.k][4] === "s" && KN[b.k][4] === "s", m = KN[a.k][3] + KN[b.k][3] + (sl ? 0 : D.gap == null ? 22 : D.gap); if (d < m) { var w = (m - d) * Math.min(.5, (sl ? 14 : d < m - 19 ? 9 : 2.4) * dt), fa = KN[a.k][4] === "f" ? 0 : 1, fb = KN[b.k][4] === "f" ? 0 : 1; a.x -= x / d * w * fa * (2 - fb); a.y -= y / d * w * fa * (2 - fb); b.x += x / d * w * fb * (2 - fa); b.y += y / d * w * fb * (2 - fa); } }
       }
       function lens(dt) {
-        lc.setTransform(LK, 0, 0, LK, 0, 0); if (LN._on || Q.lr > 2) lc.clearRect(0, 0, W, H); var R = Q.lr; LN._on = R > 2; if (R < 2) return;
+        lc.setTransform(LK, 0, 0, LK, 0, 0); if (LN._on || Q.lr > 2 || M.hk) lc.clearRect(0, 0, W, H); var R = Q.lr; LN._on = R > 2; if (R < 2) return;
         var ax = Q.x0, ay = Q.y0 - 105 * Q.s0, k = R / 262, r0 = 15 * cl(k * 1.2), DD = Math.hypot(Q.lx - ax, Q.ly - ay), an = Math.atan2(Q.ly - ay, Q.lx - ax);
         if (DD > R && Q.o0 > .4) { var be = Math.acos(cl((R - r0) / DD, -1, 1)) + Math.PI, e = function (s) { return [[ax + Math.cos(an + s * be) * r0, ay + Math.sin(an + s * be) * r0], [Q.lx + Math.cos(an + s * be) * R, Q.ly + Math.sin(an + s * be) * R]]; }, a = e(1), b = e(-1); lc.fillStyle = "rgba(11,59,232,.09)"; lc.beginPath(); lc.moveTo(a[0][0], a[0][1]); lc.lineTo(a[1][0], a[1][1]); lc.lineTo(b[1][0], b[1][1]); lc.lineTo(b[0][0], b[0][1]); lc.fill(); lc.strokeStyle = "#7F97EE"; lc.lineWidth = 1.6; [a, b].forEach(function (z) { lc.beginPath(); lc.moveTo(z[0][0], z[0][1]); lc.lineTo(z[1][0], z[1][1]); lc.stroke(); }); lc.beginPath(); lc.arc(ax, ay, r0, 0, TAU); lc.fillStyle = "rgba(255,255,255,.5)"; lc.fill(); lc.strokeStyle = BL; lc.lineWidth = 3; lc.stroke(); }
         lc.save(); lc.beginPath(); lc.arc(Q.lx, Q.ly, R, 0, TAU); lc.clip(); var g = lc.createRadialGradient(Q.lx - 70 * k, Q.ly - 90 * k, 20 * k, Q.lx, Q.ly, R); g.addColorStop(0, "#1E3FC4"); g.addColorStop(1, "#081A72"); lc.fillStyle = g; lc.fillRect(Q.lx - R, Q.ly - R, 2 * R, 2 * R); if (M.tint) { lc.fillStyle = M.tint; lc.fillRect(Q.lx - R, Q.ly - R, 2 * R, 2 * R); } lc.translate(Q.lx, Q.ly); lc.scale(k, k);
@@ -114,6 +114,7 @@
         }
         [0, 1].forEach(function (i) { var o = Q["o" + i], a = M.nm[i], b = M.val[i]; if (typeof b === "function") b = b(M.V); if (o < .05 || !a && !b) return; var s = cl(Q["s" + i] * 1.02, .62, 1.15), w = Math.max(128, String(a).length * 11.5 + 34, String(b).length * 19 + 34), hh = a && b ? 84 : 50; h += '<g opacity="' + o + '" transform="translate(' + Q["x" + i] + "," + (Q["y" + i] - 72 * Q["s" + i]) + ") scale(" + s + ')"><rect x="' + -w / 2 + '" y="' + -hh / 2 + '" width="' + w + '" height="' + hh + '" rx="18" fill="#fff" opacity=".94"/>' + (a ? tx(0, b ? -12 : 7, a, b ? 19 : 22, b ? MU : IN, "middle", 700) : "") + (b ? tx(0, a ? 26 : 11, b, 33, BL, "middle", 700) : "") + "</g>"; });
         if (M.svg) h += M.svg(Q, tx, port);
+        if (M.hk && K.H[M.hk].drag) { var hb = M.hb(port); h += '<rect data-r="1" x="' + hb[0] + '" y="' + hb[1] + '" width="' + hb[2] + '" height="' + hb[3] + '" fill="transparent"/>'; }
         return h;
       }
       function draw(dt) {
@@ -126,7 +127,7 @@
           wet(v, i, dt);
         });
         var g = JSON.stringify(Q) + M.V + L; if (g !== sig || force) { sig = g; force = false; SB.innerHTML = under(); SV.innerHTML = over(); }
-        lens(dt);
+        lens(dt); if (M.hk) { LN._on = true; lc.setTransform(LK, 0, 0, LK, 0, 0); K.HD(lc, M, dt, port, still, RM); }
       }
       function frame(now) {
         if (dead) return; raf = requestAnimationFrame(frame); var dt = Math.min(.05, (now - lt) / 1000 || 0), e = 1 - Math.exp(-dt * 4); lt = now;
@@ -135,8 +136,8 @@
         if (M.drip && !RM) VS.forEach(function (v, i) { if (Q["b" + i] > .5 && Q["o" + i] > .5) { v.nd -= dt; if (v.nd <= 0) { drop(i, M.ondrop && (function () { M.ondrop(i); })); v.nd = M.drip; } } });
         if (api.tick) api.tick(M, dt); draw(dt);
       }
-      SV.addEventListener("pointerdown", function (e) { var g = e.target.closest("[data-g]"); if (g && o.go) { e.preventDefault(); o.go(+g.getAttribute("data-g")); } });
-      reset(); var api = { M: M, size: size, go: go, drop: drop, redraw: function () { force = true; goal(); }, tick: null, start: function () { if (!raf) raf = requestAnimationFrame(frame); }, once: function () { snap(); draw(0); }, stop: function () { dead = true; cancelAnimationFrame(raf); } };
+      SV.addEventListener("pointerdown", function (e) { var g = e.target.closest("[data-g]"); if (g && o.go) { e.preventDefault(); o.go(+g.getAttribute("data-g")); } if (e.target.closest("[data-r]")) { var px = e.clientX, py = e.clientY, mv = function (v) { M.hyt += (v.clientX - px) * .011; M.hpt = cl(M.hpt - (v.clientY - py) * .008, -1.1, 1.1); px = v.clientX; py = v.clientY; }, up = function () { removeEventListener("pointermove", mv); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); }; addEventListener("pointermove", mv); addEventListener("pointerup", up); addEventListener("pointercancel", up); } });
+      if (D.pre) D.pre(); reset(); var api = { M: M, size: size, go: go, drop: drop, redraw: function () { force = true; goal(); }, tick: null, start: function () { if (!raf) raf = requestAnimationFrame(frame); }, once: function () { snap(); draw(0); }, stop: function () { dead = true; cancelAnimationFrame(raf); } };
       return api;
     };
   }
@@ -156,13 +157,13 @@
     WHO: WHO, uni: uni, turn: turn, BL: BL, OR: OR, CY: CY, PK: PK, IN: IN, MU: MU, CLEAR: CLEAR, P: P, c: c, lg: lg, cl: cl, q: q, each: each, mix: mix, fr: fr, ex: ex, sup: sup, key: key, fl: fl, press: press, im: im, rng: rng, rngOn: rngOn, nb: nb,
     /* мұқаба: o = {chips, after, watch, fs, liq, plume, ppt, two:[аттары], model} */
     cover: function (t, s, o) {
-      return { nm: "Басы", t: t, s: s, c: "cov " + (o.fs || ""), min: o.min || 3, n: 1, ph: 640, note: o.note || [],
+      return { _k: "cover", nm: "Басы", t: t, s: s, c: "cov " + (o.fs || ""), min: o.min || 3, n: 1, ph: 640, note: o.note || [],
         sc: function (st, p) { return o.two ? p ? { o0: 1, b0: 1, d0: 1, x0: 200, y0: 600, s0: .78, o1: 1, b1: 1, d1: 1, x1: 560, y1: 600, s1: .78 } : { bw: 720, o0: 1, b0: 1, d0: 1, x0: 940, y0: 716, s0: 1.04, o1: 1, b1: 1, d1: 1, x1: 1364, y1: 716, s1: 1.04 } : p ? { o0: 1, b0: 1, d0: 1, x0: 380, y0: 610, s0: .95 } : { bw: 720, o0: 1, b0: 1, d0: 1, x0: 1160, y0: 716, s0: 1.22 }; },
         model: function (st, M, f) { M.liq = [o.liq || CLEAR, o.liq2 || o.liq || CLEAR]; M.plume = [o.plume || "224,36,132", o.plume2 || o.plume || "224,36,132"]; if (o.two) M.nm = o.two; if (st) M.drip = 2.2; if (st && o.ppt) M.ppt = [o.ppt, null]; if (st && o.gas) M.gas = [1, 0]; if (o.model) o.model(st, M, f); },
         p: function () { return '<ul class="tp-ch">' + o.chips.map(function (x) { return "<li>" + x + "</li>"; }).join("") + '</ul><div class="tp-2">' + key("Сабақтан кейін", o.after) + key("Байқаңыз", o.watch, 1) + "</div>"; }, html: function () { return ""; } };
     },
     plan: function (Q, end, note) {
-      return { nm: "Жоспар", t: "Бүгін не өтеміз?", s: "Сұрақты басса, сол бөлім ашылады.", min: 2, note: note || ["Сұрақтарды оқып, қайсысының жауабын қазір білетінін сұраңыз.", "Сабақ соңында осы слайдқа оралып, әр сұраққа бір сөйлеммен жауап бергізіңіз."],
+      return { _k: "plan", nm: "Жоспар", t: "Бүгін не өтеміз?", s: "Сұрақты басса, сол бөлім ашылады.", min: 2, note: note || ["Сұрақтарды оқып, қайсысының жауабын қазір білетінін сұраңыз.", "Сабақ соңында осы слайдқа оралып, әр сұраққа бір сөйлеммен жауап бергізіңіз."],
         p: function () { return key("Басты сұрақ", end); },
         html: function () { return '<div class="ts-pl">' + Q.map(function (x, i) { return '<button type="button" data-go="' + x[1] + '"><i class="no">' + (i + 1) + "</i><b>" + x[0] + '</b><span class="pl">' + x[2] + " мин</span></button>"; }).join("") + "</div>"; },
         init: function (r, x) { r.addEventListener("click", function (e) { var b = e.target.closest("[data-go]"); if (b) x.go(+b.getAttribute("data-go") - 1); }); } };
@@ -180,9 +181,9 @@
     lens: function (nm, t, s, o) {
       function low(v) { return o.ct(v).map(function (a, i) { return '<div class="cd' + (i === 3 ? " bl" : "") + '"><b>' + a[0] + "</b><span>" + a[1] + "</span></div>"; }).join(""); }
       return { nm: nm, t: t, s: s, ns: 1, min: o.min || 6, ph: o.g ? 1010 : 640, note: o.note, sst: 0,
-        sc: function (st, p) { return p ? { o0: 1, b0: o.bu === 0 ? 0 : 1, x0: 130, y0: 560, s0: .56, lx: 505, ly: 290, lr: 235, go: o.g ? 1 : 0, gx: 96, gy: 680, gw: 600, gh: 240 } : o.g ? { o0: 1, b0: o.bu === 0 ? 0 : 1, x0: 624, y0: 640, s0: .62, lx: 958, ly: 338, lr: 278, go: 1, gx: 1330, gy: 84, gw: 200, gh: 440 } : { o0: 1, b0: o.bu === 0 ? 0 : 1, x0: 720, y0: 640, s0: .8, lx: 1212, ly: 334, lr: 290 }; },
+        sc: function (st, p) { return p ? { o0: 1, b0: o.bu === 0 ? 0 : 1, x0: 130, y0: 560, s0: .56, lx: 505, ly: 290, lr: o.hero ? 0 : 235, go: o.g ? 1 : 0, gx: 96, gy: 680, gw: 600, gh: 240 } : o.g ? { o0: 1, b0: o.bu === 0 ? 0 : 1, x0: 624, y0: 640, s0: .62, lx: 958, ly: 338, lr: 278, go: 1, gx: 1330, gy: 84, gw: 200, gh: 440 } : { o0: 1, b0: o.bu === 0 ? 0 : 1, x0: 720, y0: 640, s0: .8, lx: 1212, ly: 334, lr: o.hero ? 0 : 290 }; },
         model: function (st, M, f) { if (!f) return; M.V = M.Vt = o.r.v; this.ap(M, o.r.v); },
-        ap: function (M, v) { M.n = o.n(v); if (o.g) M.g = o.g(v); if (o.liq) M.liq = [o.liq(v), CLEAR]; if (o.ppt) M.ppt = [o.ppt(v), null]; if (o.gas) M.gas = [o.gas(v), 0]; if (o.tint) M.tint = o.tint(v); if (o.x) o.x(v, M); if (o.plume) M.plume = [o.plume, o.plume]; },
+        ap: function (M, v) { if (o.hero) { K.hero(M, o.hero, "live", function (p) { return p ? [270, 20, 470, 540] : [900, 30, 660, 610]; }, 0, 1); M.hv = o.hv(v); } else M.n = o.n(v); if (o.g) M.g = o.g(v); if (o.liq) M.liq = [o.liq(v), CLEAR]; if (o.ppt) M.ppt = [o.ppt(v), null]; if (o.gas) M.gas = [o.gas(v), 0]; if (o.tint) M.tint = o.tint(v); if (o.x) o.x(v, M); if (o.plume) M.plume = [o.plume, o.plume]; },
         smodel: function (M) { var v = o.sv == null ? o.r.v : o.sv; M.V = M.Vt = v; this.ap(M, v); },
         p: function () { var m = o.ms(o.r.v); return '<div class="tp-eq">' + o.eq + '</div><ul class="tp-lg">' + o.lg.map(function (a) { var k = o.K[a[0]]; return '<li><i style="background:' + k[1] + ";color:" + k[2] + '">' + k[0] + "</i>" + a[1] + "</li>"; }).join("") + '</ul><div class="tp-key"><b class="tp-n1">' + m[0] + '</b><p class="tp-n2">' + m[1] + "</p></div>"; },
         html: function () { return '<div class="tp-low"><div class="tp-4" style="grid-template-columns:repeat(' + o.ct(o.r.v).length + ',1fr)">' + low(o.r.v) + "</div>" + rng(o.r, 1) + "</div>"; },
@@ -203,12 +204,12 @@
     pick: function (nm, t, s, A, ks, o) {
       o = o || {}; function res(a) { return '<b class="vd ' + (a.v ? "v" + a.v : "v0") + '">' + a.h + "</b>" + (a.eq ? '<p class="ts-eq">' + a.eq + "</p>" : "") + "<p>" + a.p + "</p>"; }
       return { nm: nm, t: t, s: s, ns: 1, min: o.min || 6, ph: 560, note: o.note,
-        sc: function (st, p) { return p ? { o0: 1, d0: 1, x0: 380, y0: 545, s0: .86, b0: 0 } : { o0: 1, d0: 1, x0: 826, y0: 800, s0: 1.2, b0: 1 }; },
-        set: function (M, i) { var a = A[i]; M.liq = [a.liq || CLEAR, CLEAR]; M.ppt = [a.ppt || null, null]; M.gas = [a.gas || 0, 0]; M.nm = [a.nm || "", ""]; M.val = [a.val || "", ""]; },
+        sc: function (st, p) { return o.hero ? {} : p ? { o0: 1, d0: 1, x0: 380, y0: 545, s0: .86, b0: 0 } : { o0: 1, d0: 1, x0: 826, y0: 800, s0: 1.2, b0: 1 }; },
+        set: function (M, i) { var a = A[i]; if (o.hero) { K.hero(M, o.hero, "live", function (p) { return p ? [90, 10, 580, 540] : [540, 60, 530, 780]; }, !M.hk || o.hero === "proton", 1); if (o.hero === "proton") M.hs = {}; M.hsel = i; return; } M.liq = [a.liq || CLEAR, CLEAR]; M.ppt = [a.ppt || null, null]; M.gas = [a.gas || 0, 0]; M.nm = [a.nm || "", ""]; M.val = [a.val || "", ""]; },
         model: function (st, M, f) { if (f) this.set(M, o.i || 0); },
         p: function () { return keys(ks); },
-        html: function () { return '<div class="tp-ind ts-pk"><div class="tp-il">' + A.map(function (a, i) { return '<button type="button" data-i="' + i + '" aria-pressed="' + (i === (o.i || 0)) + '"><i style="background:' + (a.c || BL) + '"></i><span>' + a.n + "</span><small>" + (a.s || "") + "</small></button>"; }).join("") + '</div><div class="cd ts-re" aria-live="polite"><div>' + res(A[o.i || 0]) + "</div></div></div>"; },
-        init: function (r, x) { var me = this, M = x.sc.M; r.addEventListener("click", function (e) { var b = e.target.closest("[data-i]"); if (!b) return; var i = +b.getAttribute("data-i"); press(r, "[data-i]", b); q(r, ".ts-re").innerHTML = nb("<div>" + res(A[i]) + "</div>"); x.sc.drop(0, function () { if (r.isConnected && b.getAttribute("aria-pressed") === "true") { me.set(M, i); M.touch(); } }); }); } };
+        html: function () { return '<div class="tp-ind ts-pk' + (o.hero ? " hr" : "") + '"><div class="tp-il">' + A.map(function (a, i) { return '<button type="button" data-i="' + i + '" aria-pressed="' + (i === (o.i || 0)) + '"><i style="background:' + (a.c || BL) + '"></i><span>' + a.n + "</span><small>" + (a.s || "") + "</small></button>"; }).join("") + '</div><div class="cd ts-re" aria-live="polite"><div>' + res(A[o.i || 0]) + "</div></div></div>"; },
+        init: function (r, x) { var me = this, M = x.sc.M; r.addEventListener("click", function (e) { var b = e.target.closest("[data-i]"); if (!b) return; var i = +b.getAttribute("data-i"); press(r, "[data-i]", b); q(r, ".ts-re").innerHTML = nb("<div>" + res(A[i]) + "</div>"); if (o.hero) return me.set(M, i); x.sc.drop(0, function () { if (r.isConnected && b.getAttribute("aria-pressed") === "true") { me.set(M, i); M.touch(); } }); }); } };
     },
     /* адымдар: dl = [[сан, түсінік]], R = [[белгі, мәтін]], o = {img, em, foot:[тақырып,мәтін], ks} */
     steps: function (nm, t, s, dl, R, o) {
@@ -233,14 +234,14 @@
     practice: function (A, ks, note) { return { nm: "Жаттығу", t: "Өз бетінше шығарыңыз", s: "Шешуін ашпай тұрып, дәптерге есептеңіз.", min: 6, note: note || ["Әр есепке екі минут беріп, шешуін тақтада студент түсіндірсін.", "Содан кейін «Шешуі» батырмасын басыңыз."], p: function () { return keys(ks || [["Уақыт", "Бір есепке екі минут."]]); }, html: function () { return '<ol class="co tp-ex">' + A.map(function (a, i) { return '<li class="cd"><i class="no">' + (i + 1) + "</i><div><p>" + a[1] + '</p><span class="pl">' + a[0] + '</span></div><div class="an"><button type="button" class="np" aria-expanded="false">Шешуі</button><div class="lt-a" hidden><span>' + a[2] + "</span><b>" + a[3] + "</b></div></div></li>"; }).join("") + "</ol>"; }, init: ans, still: ansS }; },
     quiz: function (A, note) { return { nm: "Сұрақтар", t: "Өзіңізді тексеріңіз", s: "Алдымен ойланыңыз, содан кейін жауабын ашыңыз.", min: 4, note: note || ["Әр сұраққа 30–40 секунд беріңіз, алдымен қол көтертіп дауыс алыңыз.", "Содан кейін ғана «Жауабы» батырмасын басыңыз."], p: function () { return key("Тәртібі", "Жауабыңызды көршіңізге түсіндіріп көріңіз. Түсіндіре алсаңыз, тақырыпты меңгердіңіз."); }, html: function () { return '<ol class="gr g22 tp-q">' + A.map(function (a, i) { return '<li class="cd"><i class="no">' + (i + 1) + "</i><p>" + a[0] + '</p><button type="button" class="np" aria-expanded="false">Жауабы</button><div class="lt-a" hidden>' + a[1] + "</div></li>"; }).join("") + "</ol>"; }, init: ans, still: ansS }; },
     end: function (A, o) {
-      return { nm: "Қорытынды", t: "Есте не қалуы керек", s: "Төрт ойды өз сөзіңізбен қайталап көріңіз.", min: 3, ph: 520, note: ["Төрт ойды қайталап шығыңыз.", "Қол көтертіп, санын белгілеңіз. «Қайта түсіндіріңіз» көп болса, келесі сабақты осы жерден бастаңыз."].concat(o.src ? ["Дереккөздер: " + o.src] : []),
+      return { _k: "end", nm: "Қорытынды", t: "Есте не қалуы керек", s: "Төрт ойды өз сөзіңізбен қайталап көріңіз.", min: 3, ph: 520, note: ["Төрт ойды қайталап шығыңыз.", "Қол көтертіп, санын белгілеңіз. «Қайта түсіндіріңіз» көп болса, келесі сабақты осы жерден бастаңыз."].concat(o.src ? ["Дереккөздер: " + o.src] : []),
         sc: function (s, p) { return p ? { o0: 1, b0: 1, d0: 1, x0: 380, y0: 505, s0: .82 } : { o0: 1, b0: 1, d0: 1, x0: 748, y0: 716, s0: 1.06 }; }, model: function (s, M) { M.liq = [o.liq || CLEAR, CLEAR]; M.ppt = [o.ppt || null, null]; M.gas = [o.gas || 0, 0]; },
         p: function () { return '<p class="tp-vq">Бүгінгі сабақ қалай болды?</p><div class="lt-fb">' + OUT.map(function (x) { return '<button type="button" data-o="1"><i></i><span>' + x + "</span><b>0</b></button>"; }).join("") + '</div><div class="tp-row np"><a class="lb" href="#' + o.pg + '">Тақырыпты оқу</a></div>'; },
         html: function () { return '<ol class="co tp-end">' + A.map(function (a, i) { return '<li class="cd stp"><i>' + (i + 1) + "</i><div><h3>" + a[0] + "</h3><p>" + a[1] + "</p></div></li>"; }).join("") + "</ol>"; },
         init: function (r) { r.addEventListener("click", function (e) { var b = e.target.closest("[data-o]"); if (!b) return; var k = q(b, "b"), A = r.querySelectorAll("[data-o]"), n = 0; k.textContent = +k.textContent + 1; each(A, function (x) { n += +q(x, "b").textContent; }); each(A, function (x) { q(x, "i").style.width = +q(x, "b").textContent / n * 100 + "%"; }); }); } };
     },
     /* d = {wk, t, sl, mc(u), kinds, rx, force} */
-    add: function (d) { var id = "w" + d.wk; d.sl.forEach(function (s) { s.t = nb(">" + s.t + "<").slice(1, -1); s.s = nb(">" + s.s + "<").slice(1, -1); ["p", "html"].forEach(function (k) { var f = s[k]; s[k] = function () { return f ? nb(f.call(s)) : ""; }; }); }); CHB_LECT.add({ id: id, t: d.t, page: id, back: "#" + id, sl: d.sl, scene: Scene(d) }); }
+    add: function (d) { var id = "w" + d.wk; if (d.hero) K.dress(d); d.sl.forEach(function (s) { s.t = nb(">" + s.t + "<").slice(1, -1); s.s = nb(">" + s.s + "<").slice(1, -1); ["p", "html"].forEach(function (k) { var f = s[k]; s[k] = function () { return f ? nb(f.call(s)) : ""; }; }); }); CHB_LECT.add({ id: id, t: d.t, page: id, back: "#" + id, sl: d.sl, scene: Scene(d) }); }
   };
   function ans(r, x) { r.addEventListener("click", function (e) { var b = e.target.closest("[aria-expanded]"); if (!b) return; b.nextElementSibling.hidden = false; b.setAttribute("aria-expanded", "true"); x.fit(); }); }
   function ansS(r) { each(r.querySelectorAll(".lt-a"), function (a) { a.hidden = false; a.previousElementSibling.setAttribute("aria-expanded", "true"); }); }
