@@ -77,6 +77,12 @@ US='"use strict";'; assert js.startswith(US)
 js=US+'\n'+pre+js[len(US):].rstrip()+'\n'+tail
 # V245: сирек керек жоғарғы деңгейлі функциялардың денесі m/cold.js-ке шығады (тізім: tools/cold.txt, жаңарту: tools/coldscan.py).
 # m/cold.js "defer" болып жүктеледі; одан бұрын керек болса — vendor/cold.js оны синхронды жүктейді.
+# V299: жабық бөліктердің ішіндегі сирек керек функциялар m/nest.js-ке шығады (tools/nestsplit.py; тізімі tools/nest.txt).
+import nestsplit
+nest=''
+if not os.environ.get('CHB_NONEST'):
+    js,nest=nestsplit.split(js)
+    if nest: js=US+'\n'+open(D+'/vendor/nest.js').read().replace('__SRC__','m/nest.js'+Q(nest))+js[len(US):]
 import coldsplit
 cold=''
 if not os.environ.get('CHB_NOCOLD'):
@@ -103,6 +109,7 @@ while True:
     s=s[:m.start()]+rep+s[m.end():]; i=m.start()+len(rep); mods.append('"./'+name+qm+'"')
 if cold:
     open(D+'/m/cold.js','w').write(cold); i=s.index('<script src="app.js'+q+'"')
+    if nest: open(D+'/m/nest.js','w').write(nest); mods.append('"./m/nest.js'+Q(nest)+'"')
     mods.append('"./m/cold.js'+Q(cold)+'"')
 # V245: m/*.js тегтерін app.js іске қосылған соң ғана жазамыз (document.write): әйтпесе браузер бәрін қатар жүктеп,
 # app.js кешігеді. Реті мен DOMContentLoaded тәртібі сол күйі; файлдардың бәрі preload арқылы қатар келеді.
@@ -113,9 +120,9 @@ L=[x.strip('"')[2:] for x in mods]; js_=lambda x: '"'+x+'"'
 KEEP='core1 core2 core3 core4 prac ui250 hin hubs refu shpu rfrx'.split()
 tags=[re.sub(r'^m/\d+-|\.js.*$','',x) for x in L]
 assert all(k in tags for k in KEEP), 'KEEP: модуль табылмады'
-late=[i for i,t in enumerate(tags) if t not in KEEP and not L[i].startswith('m/cold.js')]
+late=[i for i,t in enumerate(tags) if t not in KEEP and not L[i].startswith(('m/cold.js','m/nest.js'))]
 s=s.replace('<!--MODS-->','<script>(function(){var M=['+','.join(map(js_,L))+'],d=document,T=window.CHB_LATE,Z='+json.dumps(late,separators=(',',':'))+';window.CHB_M=function(n){if(T.on&&Z.indexOf(n)>=0)T.q.push(M[n]);else d.write(\'<script src="\'+M[n]+\'"><\\/script>\')};'
-  +('var C=M.pop();addEventListener("load",function(){setTimeout(function(){var x=d.createElement("script");x.src=C;d.head.appendChild(x)},300)});' if cold else '')+
+  +('var C=['+('M.pop(),' if nest else '')+'M.pop()];addEventListener("load",function(){setTimeout(function(){C.forEach(function(u){var x=d.createElement("script");x.src=u;d.head.appendChild(x)})},300)});' if cold else '')+
   'd.write(M.filter(function(u,n){return!T.on||Z.indexOf(n)<0}).map(function(u){return\'<link rel="preload" as="script" href="\'+u+\'">\'}).join(""));'
   '})()</script>')
 # V245: басты беттің дайын көшірмесі (tools/prerender.py) — JS жүктелгенше көрінеді
