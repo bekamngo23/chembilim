@@ -95,6 +95,7 @@
   function liquid(R, y0, y1) { return lathe([[0, y0], [R * .82, y0], [R * .94, y0 + .05], [R, y0 + .16], [R, y1 + .035], [R * .975, y1 + .012], [R * .93, y1], [0, y1]], 72); }
   var CM = new T.Matrix4();
 
+  window.X3B = { C: C, own: own, std: std, env: env, glass: glass, liq: liq, atom: atom, desk: desk, sh: sh, caus: caus, light: light, metal: metal, rbox: rbox, beaker: beaker, liquid: liquid, low: low };
   var UP = {};
   /* ========== Гальваникалық элемент ========== */
   UP.cell = function (U, r) {
