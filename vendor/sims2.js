@@ -43,8 +43,8 @@
         var lx = i === 0 ? x - 34 : x + 34; g += '<text class="gv-m" x="' + lx + '" y="86">' + m.s + '</text><text class="gv-s" x="' + x + '" y="206">' + m.salt + '</text>';
         if (C) g += '<text class="gv-r ' + (isAn ? "an" : "ca") + '" x="' + lx + '" y="66">' + (isAn ? "Анод (−)" : "Катод (+)") + '</text>';
       });
-      /* тұзды көпір */
-      g += '<path d="M104 150 L104 104 Q104 92 116 92 L244 92 Q256 92 256 104 L256 150" class="gv-br"/><text class="gv-s" x="180" y="120">тұзды көпір (KNO₃)</text>';
+      /* тұз көпірі */
+      g += '<path d="M104 150 L104 104 Q104 92 116 92 L244 92 Q256 92 256 104 L256 150" class="gv-br"/><text class="gv-s" x="180" y="120">тұз көпірі (KNO₃)</text>';
       /* сым және вольтметр */
       g += '<path d="M70 70 L70 22 L158 22 M202 22 L290 22 L290 70" class="gv-w' + (run ? " on" : "") + '"/><circle cx="180" cy="22" r="20" class="gv-vm"/><text class="gv-v" x="180" y="27">' + (run ? c(C.emf, 2) + " В" : "0 В") + '</text>';
       if (run) {
@@ -68,7 +68,7 @@
         '<dt>Катод (+), тотықсыздану</dt><dd>' + ca.s + SUP[ca.n] + ' + ' + k(ca.n) + 'e⁻ → ' + ca.s + ' &nbsp; <small>E° = ' + sg(ca.e) + ' В</small></dd>' +
         '<dt>Жалпы реакция</dt><dd>' + k(ka) + an.s + ' + ' + k(kc) + ca.s + SUP[ca.n] + ' → ' + k(ka) + an.s + SUP[an.n] + ' + ' + k(kc) + ca.s + '</dd>' +
         '<dt>ЭҚК</dt><dd><b>E = E°(катод) − E°(анод) = ' + sg(ca.e) + ' − (' + sg(an.e) + ') = ' + c(C.emf, 2) + ' В</b></dd></dl>' +
-        '<p class="gv-n">Потенциалы кішірек (белсендірек) металл — анод: ол ериді. Электрондар сыртқы сым арқылы анодтан катодқа ағады, ал тұзды көпірдегі иондар ерітінділерді бейтарап ұстайды (NO₃⁻ анодқа, K⁺ катодқа).</p>';
+        '<p class="gv-n">Потенциалы кішірек (белсендірек) металл — анод: ол ериді. Электрондар сыртқы сым арқылы анодтан катодқа ағады, ал тұз көпіріндегі иондар ерітінділерді бейтарап ұстайды (NO₃⁻ анодқа, K⁺ катодқа).</p>';
     }
     function tick() { if (!document.body.contains(el)) return; t += 1; draw(); raf = requestAnimationFrame(tick); }
     function stop() { on = false; t = 0; cancelAnimationFrame(raf); bt.textContent = "Сымды қосу"; draw(); }
