@@ -20,6 +20,7 @@ FILES = [
   (ROOT + '/vendor/x3-ferro.js', ['/* chembilim · 3D түсіндірме: «Феррохром»'], 'X.ferro.v2 = 1;'),
   (ROOT + '/vendor/x3-zinc.js', ['/* chembilim · 3D түсіндірме: «Мырыш электролизі»'], 'X.zinc.v2 = 1;'),
   (ROOT + '/vendor/x3-kariz.js', ['/* chembilim · 3D түсіндірме: «Кәріз суын тазарту»'], 'X.kariz.v2 = 1;'),
+  (ROOT + '/vendor/x3-basic.js', ['/* chembilim · негізгі 3D көріністердің сапа қабаты'], 'window.X3BASIC = 1;'),
 ]
 for p in PAGES:
     s = open(p).read()
