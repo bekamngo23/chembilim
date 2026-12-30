@@ -20,6 +20,7 @@
   function el(x, y) { return '<circle class="ec-e" cx="' + x + '" cy="' + y + '" r="8"/><text class="ec-et" x="' + x + '" y="' + (y + 4) + '">e⁻</text>'; }
   /* микро: сол жақта металл торы, оң жақта ерітінді. o: m металл, a [ион, бағыт out/in], e up/down/sol, g газ, w судың қосымша жазуы */
   function mic(o) {
+    if (typeof o === "string") return o;
     var s = '<rect class="ec-w" x="78" y="0" width="142" height="140"/><rect x="0" y="0" width="78" height="140" fill="' + (MET[o.m] || "#8a949c") + '"/>', i, j;
     for (i = 0; i < 3; i++) for (j = 0; j < 5; j++) if (!(o.a && o.a[1] === "out" && i === 2 && j === 1)) s += '<circle class="ec-at" cx="' + (14 + i * 25) + '" cy="' + (14 + j * 28) + '" r="11"/>';
     s += '<text class="ec-mt" x="39" y="134">' + (o.n || o.m) + "</text>";
@@ -30,6 +31,7 @@
   }
   /* макро: стақан. o: s ерітінді түсі, m металл, d қабат түсі, b көпіршік */
   function mac(o) {
+    if (typeof o === "string") return o;
     var s = '<path class="ec-gl" d="M40 18V118Q40 126 48 126H152Q160 126 160 118V18"/><rect x="42" y="46" width="116" height="78" rx="6" fill="' + (o.s || "#dbe9ef") + '" opacity=".8"/>';
     if (o.m) s += '<rect x="86" y="8" width="28" height="104" rx="3" fill="' + MET[o.m] + '"/>'; if (o.d) s += '<path d="M83 48q-5 8 0 16q-6 9 0 18q-5 10 1 20q-3 8 4 12h24q7-4 4-12q6-10 1-20q6-9 0-18q5-8 0-16z" fill="' + o.d + '" opacity=".95"/>';
     if (o.b) for (var i = 0; i < 9; i++) s += '<circle class="ec-bb" cx="' + (78 + i * 37 % 46) + '" cy="' + (52 + i * 23 % 58) + '" r="' + (2.5 + i % 3) + '"/>';
@@ -82,12 +84,13 @@
         if (b.getAttribute("data-ok") === "1") {
           if (!miss) sc[eq ? 1 : 0]++; miss = 0; b.classList.add("ok"); [].forEach.call(b.parentNode.children, function (x) { x.disabled = true; }); st++;
           if (!eq) { host.querySelector(".ec-s2").hidden = false; fb.innerHTML = "<p>Дұрыс. Енді теңдеуін таңдаңыз.</p>"; } else fb.innerHTML = "<p><b>Дұрыс.</b> " + cur[4] + '</p><button type="button" class="btn" data-nx>' + (i < L.length - 1 ? "Келесі" : "Нәтиже") + "</button>";
-        } else { miss++; b.classList.add("no"); b.disabled = true; fb.innerHTML = "<p>" + (eq ? "Бұл емес. Қай жақта электрон тұрғанына және зат түзіле ме, жоғала ма, соған қараңыз." : "Бұл емес. Ион қай бағытта қозғалады және электрон қай жолмен жүреді?") + "</p>"; }
+        } else { miss++; b.classList.add("no"); b.disabled = true; fb.innerHTML = "<p>" + (eq ? D[3] || "Бұл емес. Қай жақта электрон тұрғанына және зат түзіле ме, жоғала ма, соған қараңыз." : D[2] || "Бұл емес. Ион қай бағытта қозғалады және электрон қай жолмен жүреді?") + "</p>"; }
       });
       draw();
     };
   }
   Object.keys(TRI).forEach(function (k) { VIZ[k] = tri(k); });
+  window.CHB_TRI = { add: function (k, d) { TRI[k] = d; VIZ[k] = tri(k); }, mac: mac, all: TRI };
 
   /* ================= Электрондарды теңестіру ================= */
   var HF = [
