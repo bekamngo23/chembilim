@@ -69,7 +69,7 @@
   }
   function press(k, on) { v.b.querySelector('[data-b="' + k + '"]').setAttribute("aria-pressed", !!on); }
   function key(e) {
-    if (!v || e.ctrlKey || e.metaKey || e.altKey) return; var t = e.target, tag = t && t.tagName, K = e.key; if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (t && t.isContentEditable)) return;
+    if (!v || e.ctrlKey || e.metaKey || e.altKey) return; var t = e.target, tag = t && t.tagName, K = e.key; if ((/^(INPUT|TEXTAREA|SELECT)$/.test(tag) && !(t.type === "range" && /^Page/.test(K))) || (t && t.isContentEditable)) return;
     var g = v.b.querySelector(".lc-grid"), bl = v.b.querySelector(".lc-black");
     if (K === "Escape") { if (!g.hidden) { grid(); e.preventDefault(); } else if (!bl.hidden) bl.hidden = true; else if (v.mode) mode(""); return; }
     if (!g.hidden) return; if ((K === " " || K === "Enter") && t && t.closest && t.closest("button,a,[role=button]") && !t.closest(".lc-c")) return;
@@ -153,9 +153,9 @@
   };
   addEventListener("hashchange", function () { if (v && !/^#lec\/./.test(location.hash)) shut(); });
   function sw(a) { return '<nav class="lc-sw" aria-label="Тақырыптың екі түрі"><a href="#' + a.page + '" class="on" aria-current="page">Жалпы ақпарат</a><a href="#lec/' + a.id + '">Лекция</a></nav>'; }
-  var ab = PAGES.acbook; if (ab) PAGES.acbook = function (m, i) { ab(m, i); var d = ORDER.map(function (q) { return D[q]; }).filter(function (q) { return q.page === "acbook/" + i; })[0]; if (d) { var h = m.querySelector(".mh") || m.querySelector("h1"); if (h && !m.querySelector(".lc-sw")) h.insertAdjacentHTML("afterend", sw(d)); } };
-  var ac = PAGES.ac; PAGES.ac = function (m, i) { ac(m, i); if (i === "syl") { var t = m.querySelector(".sec-tabs"); if (t && ORDER.length) t.insertAdjacentHTML("afterend", '<section class="lc-top"><h2>Дайын лекциялар</h2><div class="lc-cards">' + ORDER.map(function (q) { return card(D[q]); }).join("") + "</div></section>"); } };
-  window.CHB_LECT = { add: function (d) { D[d.id] = d; ORDER.push(d.id); if (/^#(lec|acbook|ac\/syl)/.test(location.hash) && window.chbRR) { if (/^#lec/.test(location.hash) && document.getElementById("main") && !v) route(location.hash.slice(1)); else chbRR(); } }, close: shut };
+  ["acbook", "phys"].forEach(function (pg) { var ab = PAGES[pg]; if (ab) PAGES[pg] = function (m, i) { ab(m, i); var d = ORDER.map(function (q) { return D[q]; }).filter(function (q) { return q.page === pg + "/" + i; })[0]; if (d) { var h = m.querySelector(".mh") || m.querySelector("h1"); if (h && !m.querySelector(".lc-sw")) h.insertAdjacentHTML("afterend", sw(d)); } }; });
+  var ac = PAGES.ac; PAGES.ac = function (m, i) { ac(m, i); if (i === "syl") { var t = m.querySelector(".sec-tabs"); var O = ORDER.filter(function (q) { return /^acbook/.test(D[q].page); }); if (t && O.length) t.insertAdjacentHTML("afterend", '<section class="lc-top"><h2>Дайын лекциялар</h2><div class="lc-cards">' + O.map(function (q) { return card(D[q]); }).join("") + "</div></section>"); } };
+  window.CHB_LECT = { add: function (d) { D[d.id] = d; ORDER.push(d.id); if ((/^#(lec|acbook|ac\/syl)/.test(location.hash) || location.hash === "#" + d.page) && window.chbRR) { if (/^#lec/.test(location.hash) && document.getElementById("main") && !v) route(location.hash.slice(1)); else chbRR(); } }, close: shut };
 
   var st = document.createElement("style"); st.id = "lect-css";
   st.textContent = `
