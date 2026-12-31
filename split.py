@@ -117,7 +117,7 @@ L=[x.strip('"')[2:] for x in mods]; js_=lambda x: '"'+x+'"'
 # V272: басты бет (#home) ашылғанда қажет емес модульдер «load»-тан кейін, сол ретімен жүктеледі.
 # Басқа бетке тікелей кіргенде бәрі бұрынғыдай бірден жүктеледі. Жүктеліп жатқанда бет ауыстырылса,
 # <head>-тегі тыңдаушы маршрутты модульдер келгенше тоқтатып тұрады (CHB_LATE).
-KEEP='core1 core2 core3 core4 prac ui250 hin hubs refu shpu rfrx'.split()
+KEEP='core1 core2 core3 core4 prac ui250 hin hubs refu shpu rfrx nd'.split()
 tags=[re.sub(r'^m/\d+-|\.js.*$','',x) for x in L]
 assert all(k in tags for k in KEEP), 'KEEP: модуль табылмады'
 late=[i for i,t in enumerate(tags) if t not in KEEP and not L[i].startswith(('m/cold.js','m/nest.js'))]

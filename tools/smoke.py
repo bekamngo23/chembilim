@@ -151,7 +151,7 @@ JS_CHECK = r"""() => {
       if (wide.length >= 4) break;
     }
   }
-  const M = (document.querySelector('#chb-lc .lc-s')||document.getElementById('main'));
+  const M = (document.querySelector('#chb-lc .lc-stage')||document.getElementById('main'));
   return { over, wide, text: M ? M.innerText.trim().length : 0,
            waiting: !!document.querySelector('.x3-wait') };
 }"""
