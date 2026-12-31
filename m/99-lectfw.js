@@ -10,9 +10,11 @@
   function page(o) {
     var run = o.run;
     o.D = function () { return (o.bgi ? '<img class="xw-b" src="' + o.bgi + '" alt="" style="' + (o.bgs || "") + '">' + (o.sh ? '<i class="xw-s" style="background:' + o.sh + '"></i>' : "") : "") + '<div class="xw-i"><header><div>' + (o.nh ? "" : F.H1(o.h || o.t, o.z || 46)) + (o.kk ? '<p class="xw-k">' + o.kk + "</p>" : "") + "</div>" + brand() + '</header><div class="xw-m" style="' + (o.g || "") + '">' + o.b() + "</div><footer><span>" + (o.le || "") + "</span><span>" + (o.src || "") + '</span><a href="' + URL + '" target="_blank" rel="noopener">' + NM + "</a></footer></div>"; };
+    /* free: торсыз бет, b() абсолют орналасады, логотип пен дереккөз қалады */
+    if (o.free) o.D = function () { return o.b() + brand().replace('class="xw-l"', 'class="xw-l xw-fl"') + '<div class="xw-ff"><span>' + (o.src || "") + '</span><a href="' + URL + '" target="_blank" rel="noopener">' + NM + "</a></div>"; };
     o.c = "xw " + (o.c || "");
     o.run = function (r, x) {
-      var q = run ? run(r, x) || {} : {}, ro, st = q.stop; if (q.draw) { q.draw(); if (window.ResizeObserver && !x.pdf) { ro = new ResizeObserver(function () { q.draw(); }); ro.observe(r.querySelector(".xw-m")); } }
+      var q = run ? run(r, x) || {} : {}, ro, st = q.stop; if (q.draw) { q.draw(); if (window.ResizeObserver && !x.pdf) { ro = new ResizeObserver(function () { q.draw(); }); ro.observe(r.querySelector(".xw-m") || r); } }
       q.stop = function () { if (ro) ro.disconnect(); if (st) st(); }; return q;
     };
     return F.page(o);
@@ -31,7 +33,14 @@
   /* бұрынғы 1600×900 беттердегі логотиптің бос орны (1 – жоғарғы оң бұрыш); tools ішінде емес, қолмен тексерілген */
   var LG = {w1:[1,[14,798],[1478,798],1,[1478,798],1,1,[738,8],[1478,798],1,1,1,1,1,1],w2:[[1478,798],1,[8,660],[1478,798],1,[14,14],[14,14],[1478,798],1,[1478,798],[1478,798],[738,798],[1478,798],[1480,62],[1478,798],[738,8],[14,14],1,1,1,1],w3:[[14,14],1,1,1,1,1,1,1,1,1,1,1,1,1,1],w4:[1,1,1,[1478,798],[1478,798],1,[1478,798],1,[14,14],1,1,1,1,1],w5:[[1478,798],[1478,798],1,[1478,798],[14,798],1,1,[14,14],1,1,1,[738,798],1],w6:[1,1,[738,798],1,[14,14],1,1,1,1,1,1,1,1,1,1],w7:[1,1,1,1,1,1,1,1,1,1,[600,600],1,[1478,798],1],w9:[1,[1478,798],1,1,1,1,1,1,1,1,1,1,1,1,1],w10:[1,1,1,1,[1478,798],1,[1478,798],1,1,1,1,1,1],w11:[1,1,1,1,1,1,1,[1478,798],1,1,1,1,1,1],w12:[1,1,1,1,1,1,1,1,1,1,1,[1480,660],1,1],w13:[1,1,1,1,[1478,798],1,[8,192],1,1,1,1,1,1,1,1],w14:[1,1,1,1,1,1,1,1,1,1,1,1,1],w15:[1,1,1,1,1,1,1,[1478,798],1,1,1,1,[1478,798],1,1]};
   window.CHB_LG = function (id, i) { var p = LG[id] && LG[id][i]; if (!p) return ""; if (p === 1) p = [1478, 14]; return brand().replace('class="xw-l"', 'class="a xw-l" style="left:' + p[0] + "px;top:" + p[1] + 'px"'); };
-  window.CHB_FW = { page: page, plot: plot, line: line, rng: rng, brand: brand };
+  /* кенеп: stage(el, still, f(g, w, h, t, dt)) — бүкіл бетке, бірлігі беттің бірлігі; still болса бір кадр */
+  function stage(el, still, f) {
+    var g = el.getContext("2d"), last = 0;
+    function fr(t) { var w = el.clientWidth || 1600, h = el.clientHeight || 900, q = 1.5; if (el.width !== Math.round(w * q)) { el.width = Math.round(w * q); el.height = Math.round(h * q); } g.setTransform(q, 0, 0, q, 0, 0); g.clearRect(0, 0, w, h); f(g, w, h, t, Math.min(.05, t - last)); last = t; }
+    if (still) { fr(0); return { stop: function () {}, draw: function () { fr(0); } }; }
+    return { stop: F.loop(fr), draw: function () {} };
+  }
+  window.CHB_FW = { stage: stage, page: page, plot: plot, line: line, rng: rng, brand: brand };
 
   var st = document.createElement("style"); st.id = "lectfw-css"; st.textContent = `
 .fp-w.xw{width:100%;height:900px;font-size:25px}#chb-lc .lc-stage .fp-w.xw{overflow:visible}.fp-w.xw.wh{background:#fff;--p:#fff}
@@ -49,6 +58,7 @@
 .fp .xb{padding:14px 24px;border-radius:16px;background:#fff;color:#0D2350;font-weight:700;text-align:center;transition:.25s}.fp .xb:hover{background:#D5E4FD}.fp .xb[aria-pressed=true]{background:#2A6BDB;color:#fff}.xc .xb:not([aria-pressed=true]),.wh .xb:not([aria-pressed=true]){background:#DCE9FE}.xr{display:flex;gap:14px;flex-wrap:wrap}
 html body .fp .xw input[type=range]{width:100%;display:block;margin:26px 0 18px!important}.fp .xw:is(.nt,.bl2,.dk) input[type=range]::-webkit-slider-runnable-track{background:#8FB8FF!important}.fp .xw:is(.nt,.bl2,.dk) input[type=range]::-moz-range-track{background:#8FB8FF}
 .fp .xo{list-style:none;counter-reset:x;display:flex;flex-direction:column;justify-content:space-between}.fp .xo>li{counter-increment:x;display:flex;gap:18px;align-items:baseline}.fp .xo>li::before{content:counter(x);font-weight:700;color:#2A6BDB;font-size:30px;min-width:24px}
+.fp a.xw-fl{position:absolute;right:48px;top:26px;z-index:5;background:#ffffffeb;padding:8px 13px 9px}.xw-fl img{width:54px;height:54px}.xw-ff{position:absolute;left:56px;right:56px;bottom:14px;display:flex;justify-content:space-between;font-size:17px;color:var(--ink2);z-index:4}.xw:is(.nt,.bl2,.dk) .xw-ff{color:#DCE8FF}.fp canvas.xs{position:absolute;left:0;top:0;width:100%;height:900px}
 .fp .xz{width:100%;height:100%;object-fit:contain}
 `;
   document.head.appendChild(st);
