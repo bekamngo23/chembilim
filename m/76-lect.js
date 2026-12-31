@@ -43,8 +43,8 @@
     if (q.win && !q.win.closed) q.win.close(); if (document.fullscreenElement) document.exitFullscreen().catch(function () {}); if (window.CHB_TOOLS) CHB_TOOLS.close(); q.b.remove(); document.documentElement.classList.remove("lc-on");
   }
   function fit() {
-    if (!v) return; var s = v.b.querySelector(".lc-stage"), w = s.clientWidth, h = s.clientHeight, port = w < 760 || w / h < 1.05, f = v.b.querySelector(".lc-fit"), sl = v.b.querySelector(".lc-slide");
-    v.port = port; v.b.classList.toggle("port", port);
+    if (!v) return; var s = v.b.querySelector(".lc-stage"), w = s.clientWidth, h = s.clientHeight, port = false,  f = v.b.querySelector(".lc-fit"), sl = v.b.querySelector(".lc-slide");
+    v.port = port; v.b.classList.toggle("port", port); v.b.classList.toggle("tall", w / h < 1.3);
     if (port) { v.W = w < 760 ? 760 : 1000; v.k = w / v.W; v.H = Math.round(h / v.k); }
     else { v.H = 900; v.W = 1600; v.k = Math.min(w / v.W, h / v.H); }
     sl.style.width = v.W + "px"; sl.style.height = port ? "auto" : v.H + "px"; sl.style.minHeight = v.H + "px"; sl.style.transform = "scale(" + v.k + ")";
@@ -232,6 +232,7 @@ html.lc-on,html.lc-on body{overflow:hidden!important}
 .lc-top{margin:18px 0 26px}.lc-top h2{margin:0 0 10px;font-size:22px}.lc-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}.lc-card{display:grid;gap:4px;padding:16px 18px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);text-decoration:none}.lc-cards{list-style:none;margin:0;padding:0}.lc-cards>li{display:grid;margin:0}.lc-card{align-content:start}.lc-card em{font:700 14px var(--f-read);color:var(--pa)}.lc-xh{margin:22px 0 10px;font-size:18px}.lc-card b{font-size:19px}.lc-card span{color:var(--ink2);font-size:15px}.lc-card:hover{border-color:var(--pa)}
 #lc-print{display:none}.lc-pg{position:relative;width:1600px;height:900px;overflow:clip;contain:strict;break-after:page;page-break-after:always;background:#fff;--bench:#fff;--surface:#fff;--ink:#17212B;--ink2:#526170;--line:#DCE2E8;--pa:#0F766E;color:#17212B;font-family:var(--f-read);-webkit-print-color-adjust:exact;print-color-adjust:exact}.lc-pg .lc-s{height:900px}.lc-pg .np{display:none!important}.lc-pg *{box-shadow:none!important}
 @media(max-width:1380px){.lc-r .lc-b span,.lc-l .lc-b span{display:none}}
+#chb-lc.tall .lc-stage{background:#14233F!important}#chb-lc.tall .lc-slide{overflow:hidden}#chb-lc.tall .lc-fit{background:var(--stg,#F4F8FC);overflow:hidden}#chb-lc.tall:has(.lc-stage) .lc-stage::after{content:"Үлкенірек көру үшін телефонды бұрыңыз";position:absolute;left:0;right:0;bottom:22px;text-align:center;color:#B9C8E0;font:600 15px var(--f-read)}@media(min-width:760px){#chb-lc.tall .lc-stage::after{display:none}}@media(max-height:480px){.lc-bar{padding-top:2px;padding-bottom:calc(2px + env(safe-area-inset-bottom,0px))}.lc-b{min-height:38px}}
 @media(max-width:759px){.lc-b.wd{display:none}.lc-bar{padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));gap:2px}.lc-b{padding:0 8px}.lc-c .lc-b{width:50px}.lc-n{min-width:54px;font-size:15px}.lc-r{gap:0}.lc-note{left:12px;right:12px;width:auto;top:auto;max-height:60vh}.lc-grid{padding:16px 12px 40px}.lc-gh{margin:0 -12px 12px;padding:10px 12px}.lc-gh h2{font-size:18px}.lc-gl{grid-template-columns:1fr 1fr;gap:10px}.lc-t>span{font-size:13px}}
 `;
   document.head.appendChild(st);
