@@ -182,7 +182,7 @@ html.lc-on,html.lc-on body{overflow:hidden!important}
 #chb-lc{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;--pa:#4071B2;background:var(--bench);color:var(--ink);font-family:var(--f-read)}
 #chb-lc *,.lc-pg *{box-sizing:border-box}
 #chb-lc [hidden]{display:none!important}
-.lc-stage{flex:1;min-height:0;overflow:hidden;position:relative}.port .lc-stage{overflow-y:auto;overscroll-behavior:contain}
+.lc-stage{flex:1;min-height:0;overflow:hidden;overflow:clip;position:relative}.port .lc-stage{overflow-y:auto;overscroll-behavior:contain}
 .lc-fit{position:relative;margin:0 auto}.lc-slide{pointer-events:none;transform-origin:0 0;position:absolute;left:0;top:0}.lc-ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;touch-action:none;cursor:crosshair;z-index:5}
 .lasing .lc-stage{cursor:none}.lc-laser{position:fixed;left:-13px;top:-13px;width:26px;height:26px;border-radius:50%;background:#ff2a1a;border:5px solid rgba(255,120,100,.6);background-clip:padding-box;pointer-events:none;z-index:30}
 .lc-black{position:absolute;inset:0;background:#000;z-index:40}

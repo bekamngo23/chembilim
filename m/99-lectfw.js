@@ -43,7 +43,7 @@
   window.CHB_FW = { stage: stage, page: page, plot: plot, line: line, rng: rng, brand: brand };
 
   var st = document.createElement("style"); st.id = "lectfw-css"; st.textContent = `
-.fp-w.xw{width:100%;height:900px;font-size:25px}#chb-lc .lc-stage .fp-w.xw{overflow:visible}.fp-w.xw.wh{background:#fff;--p:#fff}
+.fp-w.xw{container-type:inline-size;overflow:clip;width:100%;height:900px;font-size:25px}#chb-lc .lc-stage .fp-w.xw{overflow:visible}.fp-w.xw.wh{background:#fff;--p:#fff}
 .xw-i{position:absolute;inset:0;padding:30px 56px 16px;display:flex;flex-direction:column}.xw-i header{display:flex;justify-content:space-between;align-items:flex-start;gap:40px;min-height:98px;flex:none}.xw-i footer span:nth-child(2){white-space:nowrap}.xw-i header>div{flex:1;min-width:0;padding-top:4px}.fp p+p.xw-k{font-size:25px;line-height:1.3;margin-top:6px;color:var(--ink2)}.xw:is(.nt,.bl2,.dk) .xw-k{color:#DCE8FF!important}
 .fp a.xw-l{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;color:#0D2350;border-radius:18px}.xw-l img{width:62px;height:62px;object-fit:contain}.fp .xw-l b{font-size:19px;line-height:1.1}.xw:is(.nt,.bl2,.dk) a.xw-l{background:#fff;padding:7px 12px 9px;margin:-6px -8px 0 0}.xw:is(.nt,.bl2,.dk) .xw-l img{width:52px;height:52px}
 .fp a.a.xw-l{position:absolute;z-index:4;width:108px;box-sizing:border-box;background:#ffffffeb;padding:6px 4px 7px}.a.xw-l img{width:50px;height:50px}.fp .a.xw-l b{font-size:17px}
