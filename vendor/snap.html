@@ -1,6 +1,6 @@
 <style>.chb-snap{display:contents}
-/* V327: компьютерде ескі басты бет жыпылықтап көрінбесін */
-@media(min-width:1000px){html[data-rt=home] #main:has(>.n24-hero):not(:has(>.nd-home)){animation:chbNd .01s 2.5s both!important}}@keyframes chbNd{from{opacity:0}to{opacity:1}}
+/* V327, V330: компьютерде ескі бет жыпылықтап көрінбесін */
+@media(min-width:1000px){html[data-rt=home] #main:has(>.n24-hero):not(:has(>.nd-home)),html:not(.nd):is([data-rt=chem],[data-rt=videos],[data-rt=explore],[data-rt=sim]) #main:has(>.mh){animation:chbNd .01s 5s both!important}}@keyframes chbNd{from{opacity:0}to{opacity:1}}
 .chb-ld{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;padding:8px 14px;border:1px solid var(--line,#DCE2E8);border-radius:8px;background:var(--surface,#fff);color:var(--ink2,#526170);font:500 14px/1.4 var(--f-read,system-ui,sans-serif);animation:chbShow .01s .8s both}
 body:has(.chb-wait) :is(.chb-fb,.chb-copy){display:none}
 .chb-set #main .prose{visibility:hidden}
