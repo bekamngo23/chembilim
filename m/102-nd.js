@@ -1,5 +1,5 @@
 /* ND-BEGIN */
-/* chembilim · V327: дизайн, тек компьютерге (ені 1000 px-тен бастап). Телефон беттері өзгермейді.
+/* chembilim · V328: дизайн, тек компьютерге (ені 1000 px-тен бастап). Телефон беттері өзгермейді.
    1) бөлімдер — әр саланың өз нысаны бар тор; 2) бөлім беті — әр сабақ суреті бар карточка; 3) лекциялар — сол жақта тізім, оң жақта мұқаба;
    4) сабақ — сол жақта мазмұны, негізгі бағанда мәтін мен көрнекілік (бір уақытта бір бөлім ашық); 5) қойындыларда жылжымалы белгі; 6) дыбыс (P.snd); 7) басты бет — home(). */
 (function () {
@@ -201,6 +201,7 @@ html.nd:is([data-rt=chem],[data-rt=lec],[data-rt=ac]) #main#main#main .mh,html.n
 html.nd[data-rt=chem] #main#main#main .mh h1{margin:0!important;font-size:32px!important}
 html.nd[data-rt=chem] #main#main#main .nd-seg.nf-sec.nf-sec{display:flex!important;width:max-content!important;margin:0 0 18px!important}
 /* басты бет */
+html.nd[data-sty=ref][data-theme=light]{--bench:#fff}
 html.nd #main#main#main:has(>.nd-home){max-width:1200px!important;width:100%;padding-top:20px}html.nd #main#main#main:has(>.nd-home)>:not(.nd-home,.ob-home,.psl2){display:none!important}
 .nd-home h2{margin:34px 0 14px!important;padding:0!important;border:0!important;font:700 24px/1.25 var(--f-read)!important;color:var(--ink)}.nd-home a{color:var(--ink);text-decoration:none}#main#main#main .nd-home img{max-width:none;margin:0;border-radius:0;opacity:1!important;filter:none!important}
 .nh-top{position:relative;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);height:clamp(430px,calc(100vh - 176px),560px);border-radius:24px;background:var(--nd-t)}.nh-l{display:flex;flex-direction:column;justify-content:center;gap:26px;padding:34px 0 34px 44px;min-width:0;position:relative;z-index:3}
