@@ -113,8 +113,8 @@
 
   /* ---------- ерігіштік ---------- */
   function sol(b) {
-    var SN = { R: "Р", M: "М", N: "Н", "-": "–", "?": "?" };
-    b.innerHTML = '<div class="tl-lg"><span class="R">Р ериді</span><span class="M">М аз ериді</span><span class="N">Н ерімейді</span><span class="D">– ыдырайды не жоқ</span><span class="Q">? дерек жоқ</span></div><div class="tl-slw"><div class="tl-stw"><table class="tl-s"><thead><tr><th></th>' + SANs.map(function (a) { return "<th>" + fmt(a.lab) + "</th>"; }).join("") + "</tr></thead><tbody>" + SCATs.map(function (k, i) { return "<tr><th>" + fmt(k.lab) + "</th>" + SANs.map(function (a, j) { var s = solStatus(k, a); return '<td><button type="button" class="' + ({ "-": "D", "?": "Q" }[s] || s) + '" data-s="' + i + "," + j + '" aria-label="' + E(compFormula(k, a) + ": " + SNAME[s]) + '">' + SN[s] + "</button></td>"; }).join("") + "</tr>"; }).join("") + '</tbody></table></div><div class="tl-card" aria-live="polite"></div></div>';
+    var SN = { R: "Е", M: "АЕ", N: "ЕМ", "-": "Ы", "?": "?" };
+    b.innerHTML = '<div class="tl-lg"><span class="R">Е ериді</span><span class="M">АЕ аз ериді</span><span class="N">ЕМ ерімейді</span><span class="D">Ы ыдырайды не жоқ</span><span class="Q">? дерек жоқ</span></div><div class="tl-slw"><div class="tl-stw"><table class="tl-s"><thead><tr><th></th>' + SANs.map(function (a) { return "<th>" + fmt(a.lab) + "</th>"; }).join("") + "</tr></thead><tbody>" + SCATs.map(function (k, i) { return "<tr><th>" + fmt(k.lab) + "</th>" + SANs.map(function (a, j) { var s = solStatus(k, a); return '<td><button type="button" class="' + ({ "-": "D", "?": "Q" }[s] || s) + '" data-s="' + i + "," + j + '" aria-label="' + E(compFormula(k, a) + ": " + SNAME[s]) + '">' + SN[s] + "</button></td>"; }).join("") + "</tr>"; }).join("") + '</tbody></table></div><div class="tl-card" aria-live="polite"></div></div>';
     var K = b.querySelector(".tl-card");
     function card() {
       b.classList.toggle("has", !!st.sol); if (!st.sol) { K.innerHTML = '<p class="tl-n">Катион мен анионның қиылысын басыңыз.</p>'; return; }
