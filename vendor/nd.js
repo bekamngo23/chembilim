@@ -1,6 +1,6 @@
-/* chembilim · V325: жаңа дизайн, тек компьютерге (ені 1000 px-тен бастап). Телефон беттері өзгермейді.
-   1) бөлімдер — әр саланың өз нысаны бар тор; 2) бөлім беті — екі бағанды таза тізім; 3) лекциялар — сол жақта тізім, оң жақта мұқаба;
-   4) сабақ — сол жақта мазмұны, негізгі бағанда мәтін мен көрнекілік (үзіліссіз бет); 5) қойындыларда жылжымалы белгі; 6) дыбыс (P.snd). */
+/* chembilim · V326: дизайн, тек компьютерге (ені 1000 px-тен бастап). Телефон беттері өзгермейді.
+   1) бөлімдер — әр саланың өз нысаны бар тор; 2) бөлім беті — әр сабақ суреті бар карточка; 3) лекциялар — сол жақта тізім, оң жақта мұқаба;
+   4) сабақ — сол жақта мазмұны, негізгі бағанда мәтін мен көрнекілік (бір уақытта бір бөлім ашық); 5) қойындыларда жылжымалы белгі; 6) дыбыс (P.snd). */
 (function () {
   if (window.CHB_ND) return;
   var MQ = matchMedia("(min-width:1000px)"), RM = matchMedia("(prefers-reduced-motion:reduce)"), H = document.documentElement;
@@ -70,12 +70,15 @@
     }
   }
 
-  /* ---------- бөлім беті: екі бағанды тізім, тақырып жанында саланың нысаны ---------- */
+  function pic(id) { var m = el("img", "nd-lp"); m.src = "img/nl_" + id + ".webp"; m.alt = ""; m.width = m.height = 88; m.decoding = "async"; m.onerror = function () { m.style.visibility = "hidden"; }; return m; }
+
+  /* ---------- бөлім беті: сабақ карточкалары, әрқайсысында тақырыптың өз суреті ---------- */
   function sect(M) {
     var L = M.querySelectorAll(":scope>.gl-list"), k = location.hash.slice(1); if (!L.length || !/^(gen|ac|org|inorg|phys|bio|tech|eco)$/.test(k)) return;
     var W = el("div", "nd-sec"), G; M.insertBefore(W, L[0].previousElementSibling && L[0].previousElementSibling.matches(".part-h") ? L[0].previousElementSibling : L[0]);
     while (W.nextElementSibling && W.nextElementSibling.matches(".part-h,.gl-list")) { var e = W.nextElementSibling; if (!G || e.matches(".part-h")) { G = el("div", "nd-gr"); W.appendChild(G); } G.appendChild(e); }
-    if (W.children.length < 2) W.classList.add("nd-one"); each(W.querySelectorAll(".gl-li small"), function (s) { s.innerHTML = s.innerHTML.replace(/ · ойын$/, ""); });
+    if (W.children.length < 2) W.classList.add("nd-one");
+    each(W.querySelectorAll(".gl-li"), function (a, i) { var m = pic((a.getAttribute("href") || "").split("/")[1]); a.insertBefore(m, a.firstChild); a.style.setProperty("--i", Math.min(i, 11)); });
     var im = el("img", "nd-hp"); im.src = "img/nd3_" + k + ".webp"; im.alt = ""; M.insertBefore(im, M.firstChild);
   }
 
@@ -115,24 +118,33 @@
       b.onclick = function () { if (b.classList.contains("on")) return; each(s.querySelectorAll("button"), function (y) { y.classList.toggle("on", y === b); y.setAttribute("aria-pressed", y === b); }); Q.forEach(function (y) { y.hidden = y !== x; }); x.classList.remove("nd-in"); x.offsetWidth; x.classList.add("nd-in"); mark(s, "", b); play("slide"); dispatchEvent(new Event("resize")); }; s.appendChild(b);
     }); v.insertBefore(s, v.firstChild);
   }
-  var late = null, spy = null;
+  var late = null, goTo = null;
   function lesson(M) {
-    var th = $(".acc-on", M); if (!th) { H.classList.remove("nd-les"); spy = late = null; return; }
+    var th = $(".acc-on", M); if (!th) { H.classList.remove("nd-les"); goTo = late = null; return; }
     var id = location.hash.slice(1), pics = PIC[id.split("/")[1]] || [];
     each(th.querySelectorAll(":scope>.acc"), function (a, i) { each(a.querySelectorAll(".acc-b"), function (b) { b.hidden = false; }); each(a.querySelectorAll(".acc-v"), function (v) { var t = $(".acc-t", v.parentNode), b = $(".acc-vb", v) || v; while (b.firstElementChild) t.appendChild(b.firstElementChild); v.remove(); }); var L = a.querySelectorAll(".acc-t"); var hd = $(".acc-hd", a), ld = $(".mh .lead", M); each(L, function (t, j) { split(t, j ? null : pics[i], j || !hd ? "" : hd.innerHTML, i || j || !ld ? "" : ld.innerHTML); }); if (hd && $(".nd-hd", a)) hd.classList.add("nd-x"); });
     var tp = $(":scope>.tp-strip", M), pg = $(":scope>.gl-pager", M); if (tp && pg && tp.nextElementSibling !== pg) M.insertBefore(tp, pg);
     if ($(".nd-toc", M)) { if (late) late(); return; } H.classList.add("nd-les");
     var S = [].filter.call(th.querySelectorAll(":scope>.acc"), function (a) { return $(".acc-t", a) && $(".acc-t", a).children.length; }).map(function (a) { return { e: a, n: ($(".acc-hd,.acc-h", a) || a).textContent.replace(/^[^\p{L}\d«(]+/u, "").trim() }; });
-    var h = $(".mh", M), sec = id.split("/")[0], bk = el("a", "nd-bk", IB); bk.href = "#" + ({ acbook: "ac", acprep: "ac" }[sec] || sec); bk.setAttribute("aria-label", "Бөлімге қайту"); h.insertBefore(bk, h.firstChild);
-    var toc = el("nav", "nd-toc", '<i class="nd-mk" aria-hidden="true"></i>'), cur = -1, hold = 0; toc.setAttribute("aria-label", "Сабақ мазмұны"); if ($(".lc-sw", M)) toc.classList.add("nd-r3");
-    function add(s) { var b = el("button", "", s.n.replace(/</g, "&lt;")); b.type = "button"; b.setAttribute("data-b", "next"); b.onclick = function () { on(s); hold = Date.now() + 900; play("slide"); s.e.scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "start" }); }; s.b = b; toc.appendChild(b); }
-    function on(s) { if (cur === s) return; cur = s; S.forEach(function (x) { x.b.classList.toggle("on", x === s); if (x === s) x.b.setAttribute("aria-current", "true"); else x.b.removeAttribute("aria-current"); }); mark(toc, "", s.b); }
-    late = function () { var q = $("#lx-qz", M) || $(".n23-self", M); if (!q || S.some(function (s) { return s.t; })) return; if (q.id) q.classList.add("acc-shown"); var s = { e: q, n: "Тест", t: 1 }; S.push(s); add(s); };
-    S.forEach(add); h.parentNode.insertBefore(toc, h.nextSibling); late();
-    spy = function () { if (Date.now() < hold || !toc.isConnected) return; var c = S[0]; S.forEach(function (s) { if (s.e.getBoundingClientRect().top < innerHeight * .35) c = s; }); if (scrollY > 0 && innerHeight + scrollY > document.documentElement.scrollHeight - 4) c = S[S.length - 1]; if (c) on(c); }; if (S.length < 2) toc.hidden = true; spy(); setTimeout(function () { cur = -1; if (spy) spy(); }, 80);
-    each(M.querySelectorAll(".nd-v>.nd-seg"), function (s) { mark(s, ""); });
+    var h = $(".mh", M), sec = id.split("/")[0], bk = el("a", "nd-bk", IB); bk.href = "#" + ({ acbook: "ac", acprep: "ac" }[sec] || sec); bk.setAttribute("aria-label", "Бөлімге қайту"); h.insertBefore(bk, h.firstChild); h.appendChild(pic(id.split("/")[1]));
+    var toc = el("nav", "nd-toc", '<i class="nd-mk" aria-hidden="true"></i>'), cur = 0, ft = el("div", "nd-ft", '<button type="button" class="nd-b"></button><button type="button" class="nd-b nd-nx"></button>'), F = ft.children; toc.setAttribute("aria-label", "Сабақ мазмұны"); if ($(".lc-sw", M)) toc.classList.add("nd-r3");
+    try { cur = +sessionStorage.getItem("nd:" + id) || 0; } catch (e) {}
+    function add(s) { var b = el("button", "", s.n.replace(/</g, "&lt;")); b.type = "button"; b.setAttribute("data-b", "next"); b.onclick = function () { var i = S.indexOf(s); if (cur !== i) show(i); }; s.b = b; var t = S[S.indexOf(s) + 1]; toc.insertBefore(b, t ? t.b : null); }
+    function foot() {
+      var n = S.length - 1, q = S[cur - 1], x = S[cur + 1]; F[0].hidden = !q; F[1].hidden = !x; ft.hidden = n < 1; if (q) F[0].innerHTML = IB + "<span>Алдыңғы</span>"; if (x) { F[1].innerHTML = "<span></span>" + IN; F[1].firstChild.textContent = "Келесі: " + x.n; }
+      for (var e = th.nextElementSibling; e; e = e.nextElementSibling) if (e !== ft) e.classList.toggle("nd-off", !!x); var tp = $(":scope>.tp-strip", M) || $(":scope>.gl-pager", M); if (tp && ft.nextElementSibling !== tp) M.insertBefore(ft, tp);
+    }
+    function show(i, q) {
+      var up = i < cur; cur = Math.max(0, Math.min(S.length - 1, i)); if (!q) try { sessionStorage.setItem("nd:" + id, cur); } catch (e) {}
+      S.forEach(function (s, j) { var on = j === cur; s.e.classList.toggle("nd-off", !on); s.e.classList.remove("nd-r", "nd-l"); if (on && !q) { s.e.offsetWidth; s.e.classList.add(up ? "nd-l" : "nd-r"); } s.b.classList.toggle("on", on); if (on) s.b.setAttribute("aria-current", "true"); else s.b.removeAttribute("aria-current"); });
+      foot(); mark(toc, "", S[cur].b); each(M.querySelectorAll(".nd-v>.nd-seg"), function (s) { mark(s, ""); }); if (!q) { play("slide"); scrollTo(0, 0); } dispatchEvent(new Event("resize"));
+    }
+    F[0].onclick = function () { show(cur - 1); }; F[1].onclick = function () { show(cur + 1); }; each(F, function (b) { b.setAttribute("data-b", "next"); });
+    late = function () { var hi = $(":scope>.hin", th); if (hi && !S.some(function (s) { return s.e === hi; })) { var l = S.length, z = l && S[l - 1].t ? l - 1 : l, y = { e: hi, n: "Қалай ашылды" }; S.splice(z, 0, y); add(y); hi.classList.add("nd-off"); if (ft.isConnected) { if (cur >= z) cur++; show(cur, 1); } } var q = $("#lx-qz", M) || $(".n23-self", M); if (!q || S.some(function (s) { return s.t; })) { if (ft.isConnected) foot(); return; } if (q.id) q.classList.add("acc-shown"); var s = { e: q, n: "Тест", t: 1 }, w = 0; try { w = +sessionStorage.getItem("nd:" + id) || 0; } catch (e) {} S.push(s); add(s); s.e.classList.add("nd-off"); if (ft.isConnected) { if (w === S.length - 1) show(w, 1); else foot(); } };
+    S.forEach(add); h.parentNode.insertBefore(toc, h.nextSibling); M.appendChild(ft); late(); if (S.length < 2) toc.hidden = true; show(cur, 1); setTimeout(function () { if (toc.isConnected) mark(toc, "", S[cur].b); }, 80);
+    goTo = function (e) { S.forEach(function (s, j) { if (j !== cur && s.e.contains(e)) show(j, 1); }); };
   }
-  var rq = 0; addEventListener("scroll", function () { if (!spy || rq) return; rq = requestAnimationFrame(function () { rq = 0; if (spy) spy(); }); }, { passive: true });
+  var si = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = function () { if (goTo && MQ.matches && this.closest && this.closest("#main")) goTo(this); return si.apply(this, arguments); };
 
 
   /* ---------- іске қосу ---------- */
@@ -154,8 +166,8 @@
 #main#main#main .nd-seg.nd-seg.nd-seg>:is(a,button){position:relative!important;z-index:1!important;display:inline-flex!important;align-items:center!important;min-height:42px!important;padding:0 18px!important;margin:0!important;border:0!important;border-radius:9px!important;background:none!important;box-shadow:none!important;color:var(--ink2)!important;font:600 16px/1.2 var(--f-read)!important;text-decoration:none!important;white-space:nowrap!important;cursor:pointer!important;transition:color .25s!important}
 #main#main#main .nd-seg.nd-seg.nd-seg>:is(a,button):hover{color:var(--ink)!important}#main#main#main .nd-seg.nd-seg.nd-seg>.on{color:var(--nd-on)!important}#main#main#main .nd-seg.nd-seg.nd-seg>*:after{display:none!important}#main#main#main .nd-seg.sec-tabs b{font:inherit!important}#main#main#main .nd-seg.sec-tabs>a{flex-direction:row!important;align-items:center!important}#main#main#main .nd-seg:is(.sec-tabs,.x-tabs2){vertical-align:top}#main#main#main .x-tabs2+.sec-tabs.nd-seg.nd-seg.nd-seg{margin-left:12px!important}#main#main#main .nd-v .ph-dl dd{min-width:0;overflow-wrap:anywhere}#main#main#main .nd-v .ab-cond{flex-wrap:wrap;min-width:0}#main#main#main .nd-v .ab-cond>*{min-width:0;max-width:100%}#main#main#main .nd-v .ab-cond{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}#main#main#main .nd-seg.sec-tabs small{display:none!important}
 .nd-b,.nd-go,.nd-more{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border:0;border-radius:12px;background:var(--nd-t);color:var(--ink);font:600 16px/1.2 var(--f-read);text-decoration:none;cursor:pointer;transition:transform .12s,background-color .2s,filter .2s}.nd-more:hover{background:var(--nd-t2)}.nd-go:active{transform:scale(.97)}
-#main#main#main a.nd-go{background:var(--pa);color:var(--nd-on)}#main#main#main a.nd-go:hover{filter:brightness(1.1)}:is(.nd-go,.nd-bk) svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-:is(.nd-go,.nd-more,.nd-bk,.nd-seg>*,.nd-ls button,.nd-toc button,.nd-sec .gl-li,.nd-sub .cs-c):focus-visible{outline:3px solid var(--pa);outline-offset:3px}
+#main#main#main a.nd-go{background:var(--pa);color:var(--nd-on)}#main#main#main a.nd-go:hover{filter:brightness(1.1)}:is(.nd-go,.nd-bk,.nd-b) svg{flex:none}:is(.nd-go,.nd-bk,.nd-b) svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:is(.nd-go,.nd-b,.nd-more,.nd-bk,.nd-seg>*,.nd-ls button,.nd-toc button,.nd-sec .gl-li,.nd-sub .cs-c):focus-visible{outline:3px solid var(--pa);outline-offset:3px}
 @keyframes nd-up{from{opacity:0;transform:translateY(18px)}}
 /* ортақ: тақырып сол жақта, қойындылар оның астында */
 html.nd:is([data-rt=chem],[data-rt=lec],[data-rt=ac],.nd-les) #main#main#main,html.nd #main#main#main:has(>.nd-sec){max-width:1200px!important;width:100%;padding-top:20px;position:relative}
@@ -174,20 +186,23 @@ html.nd[data-rt=chem] #main#main#main .nd-seg.nf-sec.nf-sec{display:flex!importa
 .nd-ls{position:relative}:is(.nd-ls,.nd-toc) .nd-mk{background:var(--nd-t2);border-radius:12px}#main#main#main .nd-ls button{position:relative;z-index:1;width:100%;display:grid;grid-template-columns:44px 1fr;align-items:center;min-height:46px;padding:7px 14px 7px 4px;border:0;background:none;color:var(--ink2);font:400 17px/1.3 var(--f-read);text-align:left;cursor:pointer;transition:color .2s}#main#main#main .nd-ls button b{color:var(--pa);text-align:center;font-variant-numeric:tabular-nums}#main#main#main .nd-ls button:is(:hover,.on){color:var(--ink)}#main#main#main .nd-ls button.on{font-weight:600}.nd-ls h3{margin:0;padding:18px 0 6px 14px;font-size:16px}.nd-more{margin:34px 0 20px}.lc-top{margin:0!important;padding:0!important;border:0!important;background:none!important}
 /* бөлім беті */
 #main#main#main>.nd-hp{position:absolute;right:28px;top:10px;width:96px;height:96px;max-width:none;object-fit:contain;opacity:1!important;filter:none!important;margin:0;animation:nd-up .5s var(--nd-e);pointer-events:none}html.nd #main#main#main:has(>.nd-sec) .gl-prog{max-width:520px;margin:4px 0 18px}html.nd #main#main#main:has(>.nd-sec) .mh{max-width:calc(100% - 180px)}
-.nd-sec{columns:2;column-gap:28px;margin:0 0 34px;min-height:0}.nd-gr{break-inside:avoid;padding-bottom:14px}.nd-one .nd-gr{break-inside:auto}
-#main#main#main .nd-sec .gl-list{display:block;margin:0;padding:0;border:0;background:none}#main#main#main .nd-sec .gl-list li{margin:0;padding:0;border:0;background:none;break-inside:avoid}
-#main#main#main .nd-sec .gl-li.gl-li{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;min-height:60px;padding:8px 14px 8px 6px;margin:0;border:0!important;border-radius:12px;background:none!important;box-shadow:none!important;color:var(--ink);transform:none!important;transition:background-color .18s}#main#main#main .nd-sec .gl-li.gl-li:hover{background:var(--nd-t2)!important}
-#main#main#main .nd-sec .gl-li b{display:block;font:600 17px/1.3 var(--f-read)!important;color:var(--ink)}#main#main#main .nd-sec .gl-li small{display:block!important;margin:2px 0 0;font:400 15px/1.35 var(--f-read)!important;color:var(--ink2)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:none}#main#main#main .nd-sec .gl-li .gl-n{width:auto;height:auto;margin:0;border:0!important;background:none!important;color:var(--pa)!important;font:700 17px/1.3 var(--f-read);text-align:center;display:block}#main#main#main .nd-sec .gl-tx{min-width:0;display:block}
-#main#main#main .nd-sec .part-h{margin:0;padding:6px 0 6px 14px;border:0}#main#main#main .nd-sec .part-h h2{margin:0;font-size:16px!important;color:var(--ink2)}
+.nd-sec{margin:0 0 34px}.nd-gr{margin:0 0 22px}#main#main#main>.nd-hp~.nd-sec .nd-lp{opacity:1!important;filter:none!important}
+#main#main#main .nd-sec .gl-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:12px;margin:0;padding:0;border:0;background:none}#main#main#main .nd-sec .gl-list li{display:flex;margin:0;padding:0;border:0;background:none;min-width:0}
+#main#main#main .nd-sec .gl-li.gl-li{position:relative;display:grid;grid-template-columns:88px minmax(0,1fr);column-gap:16px;align-items:center;width:100%;height:auto;min-height:120px;padding:14px 44px 14px 14px;margin:0;border:0!important;border-radius:16px;background:var(--nd-t)!important;box-shadow:none!important;color:var(--ink);transform:none!important;transition:background-color .2s;animation:nd-up .45s calc(var(--i)*30ms) var(--nd-e) backwards}#main#main#main .nd-sec .gl-li.gl-li:hover{background:var(--nd-t2)!important}#main#main#main .nd-sec .gl-li.gl-li:after{display:none}
+#main#main#main .nd-sec .nd-lp{display:block;width:88px;height:88px;max-width:none;object-fit:contain;margin:0;border-radius:0;transition:transform .45s var(--nd-e)}#main#main#main .nd-sec .gl-li:is(:hover,:focus-visible) .nd-lp{transform:scale(1.08) rotate(-3deg)}
+#main#main#main .nd-sec .gl-tx{min-width:0;display:block}#main#main#main .nd-sec .gl-li b{display:block;font:600 17px/1.3 var(--f-read)!important;color:var(--ink);text-wrap:balance}#main#main#main .nd-sec .gl-li small{display:none!important}
+#main#main#main .nd-sec .gl-li .gl-n{position:absolute;right:14px;top:12px;width:auto;min-width:0;height:auto;margin:0;border:0!important;background:none!important;color:var(--ink2)!important;font:600 15px/1.3 var(--f-read);display:block}#main#main#main .nd-sec .gl-li.done .gl-n{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ok)!important;color:var(--nd-on)!important;font-size:14px}
+#main#main#main .nd-sec .part-h{margin:0 0 10px;padding:0;border:0}#main#main#main .nd-sec .part-h h2{margin:0;font-size:19px!important;color:var(--ink)}
+@media(max-width:1239px){#main#main#main .nd-sec .gl-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* сабақ: сол жақта мазмұны, негізгі бағанда мәтін */
 html.nd-les #main#main#main{display:grid;grid-template-columns:220px minmax(0,780px);column-gap:44px;align-content:start}html.nd-les #main#main#main>*{grid-column:2;min-width:0}html.nd-les #main#main#main>.mh{grid-column:1/-1;grid-row:1}html.nd-les #main#main#main>.lc-sw{grid-column:1/-1;grid-row:2;justify-self:start}
 html.nd-les #main#main#main>.nd-toc{grid-column:1;grid-row:2/span 300;position:sticky;top:20px;align-self:start;max-height:calc(100vh - 40px);overflow:auto;margin:0}html.nd-les #main#main#main>.nd-toc.nd-r3{grid-row:3/span 300}html.nd-les #main#main#main>.nd-toc[hidden]{display:none}
 #main#main#main .nd-toc button{position:relative;z-index:1;display:block;width:100%;min-height:42px;padding:9px 14px;border:0;border-radius:12px;background:none;color:var(--ink2);font:400 16px/1.35 var(--f-read);text-align:left;cursor:pointer;transition:color .2s}#main#main#main .nd-toc button:is(:hover,.on){color:var(--ink)}#main#main#main .nd-toc button.on{font-weight:600}
 html.nd-les #main#main#main :is(.tw-hint){display:none}html.nd-les #main#main#main>:is(.backbar,.bk-run,.lx-nav,.n23-goal,.gl-links,.gl-key){display:none!important}html.nd-les #main#main#main .mh :is(.crumb,.gl-key,.lead,[class^=n24-]){display:none!important}
 html.nd-les #lx-qz :has(>.opt){display:grid!important;grid-template-columns:1fr 1fr;gap:10px}html.nd-les #lx-qz :has(>.opt)>:not(.opt){grid-column:1/-1}html.nd-les #lx-qz .opt{margin:0;align-items:center}
-html.nd-les #main#main#main .mh{display:grid!important;grid-template-columns:48px minmax(0,1fr);column-gap:16px;align-items:center;margin:0 0 20px;padding:0;border:0;max-width:none}html.nd-les #main#main#main .mh h1{grid-column:2;margin:0;line-height:1.2}html.nd-les #main#main#main .mh>:not(.nd-bk,h1){grid-column:1/-1}
+html.nd-les #main#main#main .mh{display:grid!important;grid-template-columns:48px minmax(0,1fr) 88px;column-gap:16px;align-items:center;margin:0 0 20px;padding:0;border:0;max-width:none}html.nd-les #main#main#main .mh h1{grid-column:2;margin:0;line-height:1.2}html.nd-les #main#main#main .mh>:not(.nd-bk,h1,.nd-lp){grid-column:1/-1}html.nd-les #main#main#main .mh>.nd-lp{grid-column:3;grid-row:1;width:88px;height:88px;max-width:none;object-fit:contain;margin:-10px 0;opacity:1!important;filter:none!important;animation:nd-up .5s var(--nd-e)}
 .nd-bk{display:grid;place-items:center;width:48px;height:48px;border-radius:12px;background:var(--nd-t);color:var(--ink)}.nd-bk:hover{background:var(--nd-t2)}
-html.nd-les #main#main#main .acc-on{max-width:none;margin:0;padding:0;border:0;background:none}html.nd-les #main#main#main .acc{max-width:none;margin:0 0 46px;padding:0;border:0;background:none;box-shadow:none;scroll-margin-top:20px}html.nd-les #main#main#main :is(.acc-qz,.n23-self){max-width:none;margin:0 0 20px;border:0;border-radius:16px;background:var(--nd-t);padding:22px 24px;scroll-margin-top:20px}html.nd-les .chb-fb{display:none}
+html.nd-les #main#main#main .acc-on{max-width:none;margin:0;padding:0;border:0;background:none}html.nd-les #main#main#main .acc{max-width:none;margin:0 0 20px;padding:0;border:0;background:none;box-shadow:none;scroll-margin-top:20px;min-height:calc(100vh - 210px)}html.nd-les #main#main#main .nd-off.nd-off.nd-off{display:none!important}html.nd-les #main#main#main .nd-r{animation:nd-r .45s var(--nd-e)}html.nd-les #main#main#main .nd-l{animation:nd-l .45s var(--nd-e)}@keyframes nd-r{from{opacity:0;transform:translateX(44px)}}@keyframes nd-l{from{opacity:0;transform:translateX(-44px)}}html.nd-les #main#main#main:has(>.nd-r3) :is(.acc,.acc-on>.hin){min-height:calc(100vh - 272px)}.nd-ft{display:flex;gap:14px;margin:0 0 30px}.nd-ft[hidden],.nd-ft>[hidden]{display:none!important}.nd-ft .nd-nx{margin-left:auto;min-width:0;background:var(--pa);color:var(--nd-on)}.nd-ft .nd-b:hover{background:var(--nd-t2)}.nd-ft .nd-nx:hover{background:var(--pa);filter:brightness(1.1)}.nd-ft .nd-b:active{transform:scale(.97)}html.nd-les #main#main#main :is(.acc-qz,.n23-self){max-width:none;margin:0 0 20px;border:0;border-radius:16px;background:var(--nd-t);padding:22px 24px;scroll-margin-top:20px}html.nd-les :is(.chb-fb,.acc-tests){display:none!important}html.nd-les #main#main#main #lx-qz{order:-1}html.nd-les #main#main#main .acc-on>.hin{margin:0 0 20px;min-height:calc(100vh - 210px);scroll-margin-top:20px}html.nd-les #main#main#main .acc-on>.hin>:first-child{margin-top:0}
 html.nd-les #main#main#main :is(.nd-hd,.acc-hd){margin:0;font-size:27px;line-height:1.25;text-wrap:balance;border:0;padding:0}html.nd-les #main#main#main :is(.acc-b,.acc-t){max-width:none;padding:0;margin:0}
 /* бір баған: мәтін → көрнекілік → қосымша */
 .nd-g{display:flex;flex-direction:column;gap:14px}.nd-t{display:contents}.nd-v{order:1;min-width:0;margin:6px 0}.nd-t>details{order:2}.nd-p[hidden]{display:none!important}.nd-p.nd-in{animation:nd-up .4s var(--nd-e)}
