@@ -55,7 +55,7 @@
       });
       H.appendChild(s);
     });
-    if (!n) H.innerHTML = '<p class="rf-empty">Шпаргалкада мұндай жазба табылмады.</p>'; return n;
+    if (!n) H.innerHTML = '<p class="rf-empty">Қысқаша анықтамада мұндай жазба табылмады.</p>'; return n;
   }
   function draw(A, t, cb) {
     var q = String(t || "").trim(), tag = {}, self = this;
@@ -67,7 +67,7 @@
     ord = []; box = A; g.className = "sp-grid sh-g";
     L.forEach(function (x) { var h = document.createElement("h2"); h.className = "sh-gh"; h.textContent = x[0]; g.appendChild(h); x[1].forEach(function (y) { var c = C[y[0]]; tidy(c, y[0]); y[2] = y[1] || c.querySelector("h3").innerHTML; ord.push(y[0]); g.appendChild(c); }); });
     if (rest.length) G.push(L[L.length - 1]);
-    var r = document.createElement("div"); r.className = "shu"; r.innerHTML = '<nav class="sh-nav" aria-label="Шпаргалка мазмұны">' + L.map(function (x) { return "<p>" + x[0] + "</p><ul>" + x[1].map(function (y) { return '<li><a data-t="' + y[0] + '" href="#ref/shp/' + y[0] + '">' + y[2] + "</a></li>"; }).join("") + "</ul>"; }).join("") + '</nav><div class="sh-read"><a class="sh-all" data-t="" href="#ref/shp">← Барлық тақырып</a><div class="sh-pg"></div></div><div class="sh-hits" aria-live="polite"></div>';
+    var r = document.createElement("div"); r.className = "shu"; r.innerHTML = '<nav class="sh-nav" aria-label="Қысқаша анықтама мазмұны">' + L.map(function (x) { return "<p>" + x[0] + "</p><ul>" + x[1].map(function (y) { return '<li><a data-t="' + y[0] + '" href="#ref/shp/' + y[0] + '">' + y[2] + "</a></li>"; }).join("") + "</ul>"; }).join("") + '</nav><div class="sh-read"><a class="sh-all" data-t="" href="#ref/shp">← Барлық тақырып</a><div class="sh-pg"></div></div><div class="sh-hits" aria-live="polite"></div>';
     A.insertBefore(r, A.firstChild); r.querySelector(".sh-read").insertBefore(g, r.querySelector(".sh-pg")); if (pr) r.querySelector(".sh-nav").appendChild(pr); if (top) top.remove();
     r.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest("a[data-t]"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); var id = a.getAttribute("data-t"); if (a.getAttribute("data-clear")) { var i = document.querySelector(".rf-q"); history.pushState(null, "", "#ref/shp/" + id); if (i) { i.value = ""; i.dispatchEvent(new Event("input", { bubbles: true })); window.scrollTo(0, 0); } } else open(id); });
     var k = ord.length; if (q) { r.classList.add("sh-q"); k = hits(r, q, tag); } show(cur()); if (cb) cb(k, ord.length);

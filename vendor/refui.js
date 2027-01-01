@@ -1,11 +1,11 @@
 /* chembilim · V256: «Анықтамалық» беттерінің бір үлгісі — мазмұн өзгермейді, тек берілуі */
 (function () {
   if (window.CHB_REFUI) return; window.CHB_REFUI = 1;
-  var SH = ["Шпаргалка", "Сапалық реакциялар", "Ерігіштік", "Индикаторлар", "Формулалар", "Заттар мен иондар", "Терминдер"], STEP = 12, lim = {}, phone = window.matchMedia("(max-width:700px)");
+  var SH = ["Қысқаша анықтама", "Сапалық реакциялар", "Ерігіштік", "Индикаторлар", "Формулалар", "Заттар мен иондар", "Терминдер"], STEP = 12, lim = {}, phone = window.matchMedia("(max-width:700px)");
   function head(m) {
     var r = m.querySelector(".rf.rf-chr"), h = r && r.querySelector(".rf-h1"); if (!h || r.__ru) return; r.__ru = 1;
     var on = r.querySelector(".rf-gt .tab.on"), tb = r.querySelector(".rf-gt"), full = on ? on.textContent : "Анықтамалық", c = r.querySelector(".crumb");
-    h.textContent = full === "Шпаргалка" ? "Химия шпаргалкасы" : full; if (c) c.innerHTML = '<a href="#ref">Анықтамалық</a>';
+    h.textContent = full === "Қысқаша анықтама" ? "Қысқаша анықтама" : full; if (c) c.innerHTML = '<a href="#ref">Анықтамалық</a>';
     [].forEach.call(tb.children, function (a, i) { if (SH[i]) { a.setAttribute("title", a.textContent); a.setAttribute("aria-label", a.textContent); a.textContent = SH[i]; } });
     if (/^#ref\/(qcmp|ref_ion|ref_reag|ref_rx|act|pt)\b/.test(location.hash)) [].forEach.call(r.querySelectorAll(".rf-sbar,.rf-other"), function (x) { x.classList.add("ru-off"); }); /* бұл беттерде ортақ іздеу ештеңе сүзбейді */
     if (/^#ref\/(shp|const|pt|orb)\b/.test(location.hash)) { var ed = r.querySelector(".rf-main>.hy-ed"); if (ed) ed.classList.add("ru-off"); }
