@@ -28,7 +28,7 @@
   if (typeof window.sfx === "function") { var s1 = window.sfx; window.sfx = function (k) { return MQ.matches && (k === "ok" || k === "no") ? play(k) : s1.apply(this, arguments); }; }
 
   /* ---------- жылжымалы белгісі бар қойынды ---------- */
-  var last = {};
+  var last = {}, tg = 0;
   function mark(box, key, on) {
     var m = $(":scope>.nd-mk", box); if (!m) { m = el("i", "nd-mk"); m.setAttribute("aria-hidden", "true"); box.insertBefore(m, box.firstChild); }
     on = on || $(":scope>.on,:scope>[aria-pressed=true]", box); if (!on || !on.offsetWidth) { m.style.opacity = 0; return; }
@@ -38,7 +38,9 @@
     put(n); n.t = Date.now(); if (key) last[key] = n;
   }
   function tabs(M) { each(M.querySelectorAll(".x-tabs2,.sec-tabs,.lc-sw"), function (n, i) { if (!n.offsetWidth) return; n.classList.add("nd-seg"); mark(n, n.classList[0] + i); }); }
-  document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest(".nd-seg>a"); if (a && !a.classList.contains("on")) { each(a.parentNode.children, function (x) { x.classList.toggle("nd-was", x.classList.contains("on") && x !== a); }); each(last ? Object.keys(last) : [], function (k) { last[k].t = Date.now(); }); } }, true);
+  document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest(".nd-seg>a"); if (a && !a.classList.contains("on")) { each(a.parentNode.children, function (x) { x.classList.toggle("nd-was", x.classList.contains("on") && x !== a); }); each(last ? Object.keys(last) : [], function (k) { last[k].t = Date.now(); }); tg = Date.now(); document.documentElement.classList.add("nd-tg"); } }, true);
+  /* қойынды ауысқанда тақырып пен қойынды орнында тұрады, тек астындағы мазмұн баяу ауысады */
+  addEventListener("hashchange", function () { if (Date.now() - tg > 1500) document.documentElement.classList.remove("nd-tg"); }, true);
 
   /* ---------- 1. бөлімдер ---------- */
   function chem(M) {
