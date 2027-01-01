@@ -110,6 +110,8 @@ ROUTES = [
     ("tables", "кестелер"),
     ("calc", "калькулятор"),
     ("about", "сайт туралы"),
+    ("home", "басты бет (құралдар)"),
+    ("ac/syl", "лекция карточкалары"),
 ]
 OFFLINE_ROUTES = ["", "gen", "elements/26", "explore/haber"]
 
@@ -153,6 +155,7 @@ JS_CHECK = r"""() => {
   }
   const M = (document.querySelector('#chb-lc .lc-stage')||document.getElementById('main'));
   return { over, wide, text: M ? M.innerText.trim().length : 0,
+           junk: M ? (M.innerText.match(/undefined|\[object |\bNaN\b/g) || []).slice(0, 3) : [],
            waiting: !!document.querySelector('.x3-wait') };
 }"""
 
@@ -191,6 +194,7 @@ def run_matrix(pw, base, widths, schemes, routes, fails):
                 if bad: prob.append("консоль: " + " | ".join(x[:160] for x in bad[:3]))
                 if r["over"] > 1: prob.append("көлденең шығу %dpx %s" % (r["over"], ", ".join(r["wide"])))
                 if r["text"] < 40: prob.append("бет бос (%d таңба)" % r["text"])
+                if r["junk"]: prob.append("мәтінде код қалдығы: " + ", ".join(r["junk"]))
                 if r["waiting"]: prob.append("3D «жүктелуде» күйінде қалды")
                 st = "OK " if not prob else "ҚАТЕ"
                 print("%s %s #%-14s %-24s %4dms %s" % (tag, st, route, name, (time.time() - t0) * 1000,

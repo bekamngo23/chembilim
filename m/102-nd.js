@@ -48,25 +48,16 @@
   }
 
   /* ---------- 2. лекциялар ---------- */
-  var lcur = "";
   function lect(M) {
     var ol = $("ol.lc-cards", M); if (!ol || $(".nd-lec", M)) return; var A = [].slice.call(M.querySelectorAll(".lc-card")); if (A.length < 3) return;
-    var W = el("div", "nd-lec", '<div class="nd-ls"><i class="nd-mk" aria-hidden="true"></i></div><div class="nd-pv"><div class="nd-im"></div><div class="nd-pd"><p></p><a class="nd-go">Бастау ' + IN + '</a></div></div>'), ls = $(".nd-ls", W), im = $(".nd-im", W), go = $(".nd-go", W), cur = -1, R = [], x = 0;
+    var W = el("div", "nd-lec"), G = el("div", "nd-lg"), x = 0; W.appendChild(G);
     A.forEach(function (a, i) {
       var id = a.getAttribute("href").split("/")[1], em = $("em", a), n = em && /^\d+-лекция$/.test(em.textContent) ? parseInt(em.textContent, 10) : 0;
-      if (!n && !x) { x = 1; ls.appendChild(el("h3", "", "Қосымша лекциялар")); }
-      var b = el("button", "", "<b>" + (n || "+") + "</b><span>" + $("b", a).innerHTML + "</span>"); b.type = "button"; b.setAttribute("data-b", "next");
-      R.push({ b: b, id: id, i: $("span", a).textContent.split(" · ").slice(0, 2).join(", ") }); b.onclick = function () { if (cur === i) { play("drop"); location.hash = "lec/" + id; } else sel(i); }; ls.appendChild(b);
+      if (!n && !x) { x = 1; W.appendChild(el("h2", "", "Қосымша лекциялар")); W.appendChild(G = el("div", "nd-lg")); }
+      var c = el("a", "nd-lk", '<img src="img/ndl_' + id + '.webp" alt="" width="1280" height="715" decoding="async"' + (i > 5 ? ' loading="lazy"' : "") + '><span class="lk-t">' + (n ? "<i>" + n + "</i>" : "") + "<b>" + $("b", a).innerHTML + "</b></span><small>" + $("span", a).textContent.split(" · ").slice(0, 2).join(", ") + "</small>");
+      c.href = "#lec/" + id; c.setAttribute("data-b", "next"); c.style.setProperty("--i", Math.min(i, 8)); $("img", c).onerror = function () { this.style.visibility = "hidden"; }; c.onclick = function () { play("drop"); }; G.appendChild(c);
     });
-    function sel(i, q) {
-      var up = i < cur, r = R[i]; cur = i; lcur = r.id; R.forEach(function (y, j) { y.b.classList.toggle("on", i === j); y.b.setAttribute("aria-pressed", i === j); }); mark(ls, "", r.b);
-      $("p", W).textContent = r.i; go.href = "#lec/" + r.id; var n = el("img"); n.src = "img/ndl_" + r.id + ".webp"; n.alt = ""; n.onerror = function () { n.remove(); }; im.appendChild(n);
-      if (q) return; play("slide"); if (!calm() && n.animate) n.animate([{ transform: "translateY(" + (up ? -100 : 100) + "%)" }, { transform: "none" }], { duration: 480, easing: "cubic-bezier(.22,.8,.25,1)" });
-      clearTimeout(im.t); im.t = setTimeout(function () { while (im.children.length > 1) im.firstChild.remove(); }, 540);
-    }
-    go.setAttribute("data-b", "next"); go.addEventListener("click", function () { play("drop"); });
     ol.parentNode.insertBefore(W, ol); each(M.querySelectorAll(".lc-cards,.lc-xh,.lc-top>h2"), function (e) { e.hidden = true; e.classList.add("nd-x"); });
-    var i0 = 0; R.forEach(function (r, i) { if (r.id === lcur) i0 = i; }); sel(i0, 1); setTimeout(function () { if (R[cur].b.isConnected) mark(ls, "", R[cur].b); }, 90);
     var T = $(".lc-top", M); if (T && T.nextElementSibling) {
       var box = el("div", "nd-wk"), b = el("button", "nd-more", "Апталық курс: 15 апта"); b.type = "button"; b.setAttribute("aria-expanded", "false"); while (T.nextElementSibling) box.appendChild(T.nextElementSibling); box.hidden = true;
       b.onclick = function () { box.hidden = !box.hidden; b.setAttribute("aria-expanded", !box.hidden); if (!box.hidden) { dispatchEvent(new Event("resize")); b.scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "start" }); } }; T.parentNode.appendChild(b); T.parentNode.appendChild(box);
@@ -163,7 +154,7 @@
 
   /* ---------- басты бет (V327): бірінші экран → бөлімдер → құралдар → апта ---------- */
   var FL = [["gen", "Жалпы химия"], ["ac", "Аналитикалық химия", "acbook"], ["org", "Органикалық химия"], ["inorg", "Бейорганикалық химия"], ["phys", "Физикалық химия"], ["bio", "Биохимия"], ["tech", "Химиялық технология"], ["eco", "Химиялық экология"]];
-  var TL = [["elements", "el", "Химиялық элементтер кестесі", "118 элементтің қасиеті мен құрылысы"], ["labs", "lab", "Виртуалды зертхана", "Тәжірибені экранда өзіңіз жасаңыз"], ["calc", "calc", "Есептеу"], ["train", "test", "Тесттер"], ["play", "play", "Ойындар"], ["review", "rep", "Бүгінгі қайталау"]];
+  var TOOLS = [["elements", "el", "Химиялық элементтер кестесі", "118 элементтің қасиеті мен құрылысы"], ["labs", "lab", "Виртуалды зертхана", "Тәжірибені экранда өзіңіз жасаңыз"], ["calc", "calc", "Есептеу"], ["train", "test", "Тесттер"], ["play", "play", "Ойындар"], ["review", "rep", "Бүгінгі қайталау"]];
   function home(M) {
     var old = $(":scope>.n24-hero", M), sr = $("#hs", M); if (!old || $(":scope>.nd-home", M)) return;
     var cn = function (f) { var c = window.CRS && CRS[f[2] || f[0]], L = c && c.L || []; return [L.filter(function (l) { return typeof crsDone === "function" && crsDone(l.id); }).length, L.length]; }, N, D, T, sum = function () { N = FL.map(cn); D = T = 0; N.forEach(function (n) { D += n[0]; T += n[1]; }); }; sum();
@@ -173,7 +164,7 @@
     var W = el("div", "nd-home"), A = '<section class="nh-top"><div class="nh-l"><h1>Химияны қазақша түсініп үйрен.</h1><div class="nh-s"></div><a class="nh-c" href="' + h + '"><span class="nh-ci"></span><span class="nh-ct"><small>' + (neu ? "Осы сабақтан бастаңыз" : "Осы жерден жалғастырыңыз") + '</small><b></b><em>' + FL[fi][1] + '</em></span><span class="nh-go">' + (neu ? "Бастау" : "Жалғастыру") + IN + '</span></a></div><div class="nh-sc" aria-hidden="true">' +
       '<i class="nh-o o1"><img src="img/nh_flask.webp" alt=""></i>' + [0, 1, 2, 3, 4].map(function (i) { return '<u style="--i:' + i + '"></u>'; }).join("") + '<i class="nh-o o2"><img src="img/nh_water.webp" alt=""></i><i class="nh-o o3"><img src="img/nh_crystal.webp" alt=""></i><i class="nh-o o4"><img src="img/nh_dna.webp" alt=""></i></div></section>' +
       '<h2>Бөлімдер</h2><nav class="nh-f" aria-label="Химия бөлімдері">' + cards()+ '</nav>' +
-      '<h2>Құралдар</h2><nav class="nh-t" aria-label="Құралдар">' + TL.map(function (t) { return '<a href="#' + t[0] + '"' + (t[3] ? ' class="big"' : "") + '><span><b>' + t[2] + '</b>' + (t[3] ? "<small>" + t[3] + "</small>" : "") + '</span><img src="img/nh_' + t[1] + '.webp" alt="" loading="lazy" decoding="async"></a>'; }).join("") + '</nav>';
+      '<h2>Құралдар</h2><nav class="nh-t" aria-label="Құралдар">' + TOOLS.map(function (t) { return '<a href="#' + t[0] + '"' + (t[3] ? ' class="big"' : "") + '><span><b>' + t[2] + '</b>' + (t[3] ? "<small>" + t[3] + "</small>" : "") + '</span><img src="img/nh_' + t[1] + '.webp" alt="" loading="lazy" decoding="async"></a>'; }).join("") + '</nav>';
     var now = Date.now(), wd = 0, di = ["Дс", "Сс", "Ср", "Бс", "Жм", "Сб", "Жс"], days = "", cnt = 0; try { wd = (new Date(pDay() + "T00:00:00Z").getUTCDay() + 6) % 7; for (var i = 0; i < 7; i++) { var on = i <= wd && (P.days || {})[pDay(now - (wd - i) * 864e5)] > 0; cnt += on ? 1 : 0; days += '<li class="' + (on ? "on" : "") + (i === wd ? " now" : "") + '"><i></i>' + di[i] + "</li>"; } } catch (e) {}
     W.innerHTML = A + '<section class="nh-w"><div><b>Осы апта</b><small>' + (cnt ? cnt + " күн оқыдыңыз" : "Бүгін бір сабақтан бастаңыз") + '</small></div><ol>' + days + '</ol><a href="#progress"><b>' + D + " / " + T + '</b><small>сабақ меңгерілді</small></a></section>';
     $(".nh-ct b", W).textContent = nm; var ci = pic(lid); ci.onerror = function () { ci.onerror = null; ci.src = "img/nd3_" + FL[fi][0] + ".webp"; }; $(".nh-ci", W).appendChild(ci);
@@ -232,7 +223,7 @@
   var ob = new MutationObserver(run);
   function boot() { H.classList.toggle("nd", MQ.matches); var M = document.getElementById("main"); if (M && M !== M0) { M0 = M; ob.disconnect(); ob.observe(M, { childList: true, subtree: true }); } run(); }
   boot(); document.addEventListener("DOMContentLoaded", boot); addEventListener("load", boot); addEventListener("hashchange", function () { setTimeout(boot, 0); });
-  addEventListener("resize", function () { clearTimeout(boot.t); boot.t = setTimeout(function () { var M = document.getElementById("main"); if (M && MQ.matches) { tabs(M); var l = $(".nd-ls", M); if (l) mark(l, "", $("button.on", l)); } }, 80); });
+  addEventListener("resize", function () { clearTimeout(boot.t); boot.t = setTimeout(function () { var M = document.getElementById("main"); if (M && MQ.matches) { tabs(M); } }, 80); });
   var ch = function () { boot(); if (window.chbRR) chbRR(); }; MQ.addEventListener ? MQ.addEventListener("change", ch) : MQ.addListener(ch);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { dispatchEvent(new Event("resize")); });
   window.CHB_ND = { play: play };
@@ -280,7 +271,7 @@
 #main#main#main .nd-seg.nd-seg.nd-seg>:is(a,button):hover{color:var(--ink)!important}#main#main#main .nd-seg.nd-seg.nd-seg>.on{color:var(--nd-on)!important}#main#main#main .nd-seg.nd-seg.nd-seg>*:after{display:none!important}#main#main#main .nd-seg.sec-tabs b{font:inherit!important}#main#main#main .nd-seg.sec-tabs>a{flex-direction:row!important;align-items:center!important}#main#main#main .nd-seg:is(.sec-tabs,.x-tabs2){vertical-align:top}#main#main#main .x-tabs2+.sec-tabs.nd-seg.nd-seg.nd-seg{margin-left:12px!important}#main#main#main .nd-p .ph-dl dd{min-width:0;overflow-wrap:anywhere}#main#main#main .nd-p .ab-cond{flex-wrap:wrap;min-width:0}#main#main#main .nd-p .ab-cond>*{min-width:0;max-width:100%}#main#main#main .nd-p .ab-cond{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}#main#main#main .nd-seg.sec-tabs small{display:none!important}
 .nd-b,.nd-go,.nd-more{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border:0;border-radius:12px;background:var(--nd-t);color:var(--ink);font:600 16px/1.2 var(--f-read);text-decoration:none;cursor:pointer;transition:transform .12s,background-color .2s,filter .2s}.nd-more:hover{background:var(--nd-t2)}.nd-go:active{transform:scale(.97)}
 #main#main#main a.nd-go{background:var(--pa);color:var(--nd-on)}#main#main#main a.nd-go:hover{filter:brightness(1.1)}:is(.nd-go,.nd-bk,.nd-b) svg{flex:none}:is(.nd-go,.nd-bk,.nd-b) svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-:is(.nd-go,.nd-b,.nd-more,.nd-bk,.nd-seg>*,.nd-ls button,.nd-toc button,.nd-sec .gl-li,.nd-sub .cs-c):focus-visible{outline:3px solid var(--pa);outline-offset:3px}
+:is(.nd-go,.nd-b,.nd-more,.nd-bk,.nd-seg>*,.nd-lk,.nd-toc button,.nd-sec .gl-li,.nd-sub .cs-c):focus-visible{outline:3px solid var(--pa);outline-offset:3px}
 @keyframes nd-up{from{opacity:0;transform:translateY(18px)}}
 /* ортақ: тақырып сол жақта, қойындылар оның астында */
 html.nd:is([data-rt=chem],[data-rt=lec],[data-rt=ac],.nd-les) #main#main#main,html.nd #main#main#main:has(>.nd-sec){max-width:1200px!important;width:100%;padding-top:20px;position:relative}
@@ -314,8 +305,8 @@ html.look-calm .nh-sc *{animation:none!important}
 #main#main#main .nd-sub .nd-pic{flex:none;height:calc(100% - 78px);filter:none!important;opacity:1!important;width:100%;max-width:none;object-fit:contain;margin:0 0 10px;border-radius:0;transition:transform .5s var(--nd-e)}#main#main#main .nd-sub .cs-c:is(:hover,:focus-visible) .nd-pic{transform:scale(1.06)}
 #main#main#main .nd-sub :is(.cs-i,.cs-go,em.soon,.cs-c>p){display:none}#main#main#main .nd-sub .cs-c>b{margin:0;font-size:19px;line-height:1.25;color:var(--ink)}#main#main#main .nd-sub .cs-c>.cs-m{margin:3px 0 0;padding:0;border:0;display:block}#main#main#main .nd-sub .cs-mm em{font:400 15px/1.3 var(--f-read);color:var(--ink2);background:none;padding:0;border:0;margin-right:12px}
 /* лекциялар */
-.nd-lec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:40px;align-items:start}.nd-pv{position:sticky;top:20px}.nd-im{position:relative;aspect-ratio:1280/715;border-radius:16px;overflow:hidden;background:var(--nd-t)}.nd-im img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover}.nd-pd{display:flex;align-items:center;gap:18px;margin-top:16px}.nd-pd p{flex:1;margin:0;color:var(--ink2);font-size:17px}
-.nd-ls{position:relative}:is(.nd-ls,.nd-toc) .nd-mk{background:var(--nd-t2);border-radius:12px}#main#main#main .nd-ls button{position:relative;z-index:1;width:100%;display:grid;grid-template-columns:44px 1fr;align-items:center;min-height:46px;padding:7px 14px 7px 4px;border:0;background:none;color:var(--ink2);font:400 17px/1.3 var(--f-read);text-align:left;cursor:pointer;transition:color .2s}#main#main#main .nd-ls button b{color:var(--pa);text-align:center;font-variant-numeric:tabular-nums}#main#main#main .nd-ls button:is(:hover,.on){color:var(--ink)}#main#main#main .nd-ls button.on{font-weight:600}.nd-ls h3{margin:0;padding:18px 0 6px 14px;font-size:16px}.nd-more{margin:34px 0 20px}.lc-top{margin:0!important;padding:0!important;border:0!important;background:none!important}
+.nd-lg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}#main#main#main .nd-lec h2{margin:36px 0 16px;padding:0;border:0;font:600 24px/1.25 var(--f-read)}#main#main#main a.nd-lk{display:grid;grid-template-rows:auto 1fr auto;border-radius:16px;overflow:hidden;background:var(--nd-t);color:var(--ink);text-decoration:none;transition:background .2s,transform .3s var(--nd-e);animation:nd-up .45s calc(var(--i)*35ms) var(--nd-e) backwards}#main#main#main a.nd-lk:hover{background:var(--nd-t2);transform:translateY(-3px)}#main#main#main a.nd-lk:active{transform:scale(.985)}#main#main#main .nd-lk img{display:block;width:100%;height:auto;max-width:none;aspect-ratio:1280/715;object-fit:cover;border-radius:0;background:var(--nd-t2)}.lk-t{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:14px 18px 4px;font:600 17px/1.35 var(--f-read)}.lk-t i{font-style:normal;color:var(--pa);font-variant-numeric:tabular-nums}.lk-t b{font-weight:600}.lk-t b:first-child{grid-column:1/-1}.nd-lk small{padding:0 18px 16px;font:400 15px/1.35 var(--f-read);color:var(--ink2)}
+.nd-more{margin:34px 0 20px}.lc-top{margin:0!important;padding:0!important;border:0!important;background:none!important}
 /* бөлім беті */
 #main#main#main>.nd-hp{position:absolute;right:28px;top:10px;width:96px;height:96px;max-width:none;object-fit:contain;opacity:1!important;filter:none!important;margin:0;animation:nd-up .5s var(--nd-e);pointer-events:none}html.nd #main#main#main:has(>.nd-sec) .gl-prog{max-width:520px;margin:4px 0 18px}html.nd #main#main#main:has(>.nd-sec) .mh{max-width:calc(100% - 180px)}
 .nd-sec{margin:0 0 34px}.nd-gr{margin:0 0 22px}#main#main#main>.nd-hp~.nd-sec .nd-lp{opacity:1!important;filter:none!important}
