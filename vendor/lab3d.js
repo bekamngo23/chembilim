@@ -48,7 +48,8 @@
   }
   /* кең арал-үстел: заттар аймағы x ±4.5, z ±1.75; артында реактив сөресі, оң ұшы қиғаш — раковина */
   var BX0 = -5.2, BX1 = 5.2, BZF = 2.1, BZB = -2.9;
-  function bench(g, m) {
+  function bench(g, m, hood) {
+    if (hood) return hoodBench(g, m);
     var B = grp(0, 0, 0, 0, g); B.name = "bench";
     var top = slab([[BX0, BZB], [BX1, BZB], [BX1 + 1.3, BZB + 1.0], [BX1 + 1.3, BZF - 1.0], [BX1, BZF], [BX0, BZF]], .1, m.solid, -.1, B); top.userData.top = 1;
     var L = BX1 - BX0, cx = (BX0 + BX1) / 2, D = BZF - BZB, cz = (BZF + BZB) / 2;
@@ -65,7 +66,7 @@
     var fau = grp(.6, 0, -.85, -Math.PI / 2, sk); cyl(.05, .06, .9, m.chrome, 0, .45, 0, fau, 16); var arc = new T.Mesh(new T.TorusGeometry(.3, .045, 12, 28, Math.PI), m.chrome); arc.position.set(-.3, .9, 0); fau.add(arc); cyl(.04, .04, .12, m.chrome, -.6, .84, 0, fau, 12);
     [-.16, .16].forEach(function (dz) { cyl(.04, .04, .14, M({ color: 0x2e9d57, roughness: .4 }), 0, .55, dz, fau, 12).rotation.x = Math.PI / 2; });
     /* реактив сөресі — үстелдің артқы жиегінде (жұмыс аймағын жаппайды) */
-    var R = grp(0, 0, BZB + .38, 0, B), W = BX1 - BX0 - .3, ups = [BX0 + .2, cx - W / 6, cx + W / 6, BX1 - .2];
+    var R = grp(0, 0, BZB + .38, 0, g), W = BX1 - BX0 - .3, ups = [BX0 + .2, cx - W / 6, cx + W / 6, BX1 - .2];
     ups.forEach(function (x) {
       box(.1, 3.0, .56, m.white, x, 1.5, 0, R);
       [.55, 1.05].forEach(function (y, j) { var sm = M({ color: j ? 0xd23b2b : 0xf4f4f4, roughness: .35 }); box(.02, .24, .18, sm, x + .06, y, .14, R); box(.02, .24, .18, sm, x - .06, y, .14, R); });
@@ -115,6 +116,33 @@
     box(XW * 2, .2, .05, sk, 0, FL + .1, ZB + .03, g); box(.05, .2, ZF - ZB, sk, -XW + .03, FL + .1, (ZB + ZF) / 2, g); box(.05, .2, ZF - ZB, sk, XW - .03, FL + .1, (ZB + ZF) / 2, g);
   }
 
+  /* V344: тартпа шкаф ішіндегі жұмыс орны. Терезе (sash) мен төбесі бөлек топ — қозғалады, жоғарыдан қарағанда жасырылады */
+  function hoodBench(g, m) {
+    var B = grp(0, 0, 0, 0, g); B.name = "bench";
+    var X = 5.25, ZF2 = 2.25, ZB2 = -2.55, D = ZF2 - ZB2, cz = (ZF2 + ZB2) / 2, pan = M({ color: 0xc9d1d5, roughness: .55 }), pan2 = M({ color: 0xb4bec4, roughness: .5 }), slot = M({ color: 0x3a444c, roughness: .8 });
+    var top = box(2 * X, .1, D, m.solid, 0, -.05, cz, B); top.userData.top = 1;
+    box(2 * X, .05, .12, m.alu, 0, .005, ZF2 - .06, B);
+    box(2 * X - .1, 2.86, D - .25, m.white2, 0, -1.6, cz, B); box(2 * X - .3, .22, D - .45, m.dark, 0, -3.09, cz, B);
+    cabinetRun(B, -X + .05, X - .05, ZF2 - .08, 2.7, -2.95, m, ["l", "d", "r", "l", "d", "r", "l", "d", "r"]);
+    /* қабырғалары мен артқы тосқауыл: төменгі, ортаңғы, жоғарғы саңылау арқылы ауа сорылады */
+    [-1, 1].forEach(function (s) { box(.16, 5.0, D - .1, pan, s * (X + .06), 2.5, cz, B); box(.34, 5.6, .34, m.white, s * (X + .1), 2.7, ZF2 - .05, B); });
+    box(2 * X, 5.0, .1, slot, 0, 2.5, ZB2, B); [[.16, 1.5], [1.78, 1.5], [3.4, 1.35]].forEach(function (q) { box(2 * X - .1, q[1], .06, pan, 0, q[0] + q[1] / 2, ZB2 + .18, B); });
+    for (var i = -2; i <= 2; i++) box(.03, 4.6, .02, pan2, i * 2.05, 2.4, ZB2 + .215, B);
+    /* бүйірдегі крандар: газ, су, вакуум */
+    [[0xe3b62a, 1.0], [0x2f9d57, 1.45], [0x8b959c, 1.9]].forEach(function (q) { var c = cyl(.07, .07, .14, M({ color: q[0], roughness: .4 }), X - .1, q[1], 1.55, B, 16); c.rotation.z = Math.PI / 2; var t = cyl(.022, .03, .3, m.chrome, X - .28, q[1] - .02, 1.55, B, 12); t.rotation.z = Math.PI / 2 - .35; });
+    [-1, 1].forEach(function (s) { box(.2, .34, .03, m.white2, s * (X + .1), 1.2, ZF2 + .13, B); [.1, -.02].forEach(function (y) { box(.07, .07, .02, slot, s * (X + .1), 1.2 + y, ZF2 + .15, B); }); });
+    /* төбесі, шамы, алдыңғы тақтасы */
+    var U = grp(0, 0, 0, 0, g); U.name = "hoodtop"; U.userData.keep = 1;
+    box(2 * X + .3, .14, D, m.white, 0, 5.05, cz, U); box(6, .05, .5, m.led, 0, 4.96, -.4, U).castShadow = false; box(2 * X + .55, 1.15, .3, m.white, 0, 5.1, ZF2 - .02, U); cyl(.62, .62, 2.4, m.alu, 0, 6.3, -1.2, U, 30);
+    plane(1.9, .42, label(1.9, .42, "Тартпа шкаф", "#e7edf0", "#24404f"), 0, 5.1, ZF2 + .14, 0, 0, U);
+    U.children.forEach(function (o) { o.castShadow = false; });
+    /* көтерілмелі терезе */
+    var S = grp(0, 0, ZF2 - .2, 0, g); S.name = "sash"; S.userData.keep = 1;
+    var gl = plane(2 * X - .1, 3.1, m.glass, 0, 1.6, 0, 0, 0, S); gl.renderOrder = 7; gl.castShadow = gl.receiveShadow = false; gl.userData.noPick = 1;
+    box(2 * X - .1, .11, .12, m.alu, 0, .03, 0, S).castShadow = false; box(1.5, .05, .1, m.dark, 0, .03, .09, S).castShadow = false;
+    [-1, 1].forEach(function (s) { box(.07, 3.1, .08, m.alu, s * (X - .08), 1.6, 0, S).castShadow = false; });
+    S.position.y = 1.6; window.L3LOC && (window.L3LOC.sash = S);
+  }
   var LOC = {
     lab: { n: "Заманауи зертхана", d: "Арал-үстелдер, жарық сөрелер, раковина", bg: 0x252c33, hemi: [0xdfe8f2, 0x3a4048, .26], key: [0xfff3e2, 1.05], spot: 0xfff1dc, env: .35, exp: .92, mats: { top: "#262b31", cab: 0xd3d9dd, cab2: 0xbfc7cc },
       build: function (g, m) {
@@ -156,7 +184,8 @@
         door(g, 9.2, ZB + .06, 0, "Химия кабинеті");
       } }
   };
-  var ORDER = ["lab", "school"];
+  LOC.hood = { n: "Тартпа шкаф", d: "Улы, ұшқыш заттармен жұмыс", hood: 1, bg: LOC.lab.bg, hemi: LOC.lab.hemi, key: LOC.lab.key, spot: LOC.lab.spot, env: LOC.lab.env, exp: LOC.lab.exp, mats: LOC.lab.mats, build: LOC.lab.build };
+  var ORDER = ["lab", "hood", "school"];
   window.L3LOC = { list: ORDER.map(function (k) { return [k, LOC[k].n]; }), cur: null, set: null };
   function curLoc() { var k = null; try { k = localStorage.getItem("l3loc"); } catch (e) {} return LOC[k] ? k : "lab"; }
 
@@ -167,7 +196,7 @@
     var holder = new T.Group(); holder.name = "l3loc"; sc.add(holder); var lastK = "";
     function apply(k) {
       while (holder.children.length) { var o = holder.children.pop(); o.traverse(function (x) { if (x.geometry) x.geometry.dispose(); if (x.material) (Array.isArray(x.material) ? x.material : [x.material]).forEach(function (mm) { if (mm.map && mm.map !== LOUV) mm.map.dispose(); mm.dispose(); }); }); }
-      var L = LOC[k], m = mats(L.mats); bench(holder, m); L.build(holder, m);
+      var L = LOC[k], m = mats(L.mats); window.L3LOC.sash = null; bench(holder, m, L.hood); L.build(holder, m);
       sc.background = C(L.bg); sc.fog = new T.Fog(C(L.bg), 20, 52); sc.environmentIntensity = L.env; EXP = L.exp;
       /* үстелге түсетін жарық шоғы — айналасы күңгірттеу, реакция анық көрінеді (процесс сахналарындағыдай) */
       var sp = new T.SpotLight(C(L.spot), 1.0, 28, .55, .85, 1); sp.position.set(.4, 9, 3.5); sp.target.position.set(.4, 0, -.2); holder.add(sp); holder.add(sp.target);
@@ -292,7 +321,7 @@
     return '<svg viewBox="0 0 44 40" aria-hidden="true"><circle cx="22" cy="20" r="14" fill="' + c + '"/><circle cx="22" cy="20" r="14" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="2"/><text x="22" y="25" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">' + E(it.n.slice(0, 2)) + '</text></svg>';
   }
   function E(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  var HOT = null, HSEL = 0, ALLB = '<button type="button" class="l3h-all" aria-expanded="false" title="Барлық заттар"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Толық көру</span></button>';
+  var HOT = null, HSEL = 0, ALLB = '<button type="button" class="l3h-all" aria-expanded="false" title="Барлық заттар"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Зат қосу</span></button>';
   function loadHot() { if (HOT) return HOT; try { HOT = JSON.parse(localStorage.getItem("l3hot") || "null"); } catch (e) {} if (!Array.isArray(HOT) || HOT.length !== 9) HOT = [null, null, null, null, null, null, null, null, null]; return HOT; }
   function saveHot() { try { localStorage.setItem("l3hot", JSON.stringify(HOT)); } catch (e) {} }
   /* жаңа зат кадрдан тыс түссе, камераны соған бұру (үлкен құралдарды L3KIT өзі көрсетеді) */
@@ -315,7 +344,7 @@
   }
   function drawHot(bar) {
     loadHot();
-    bar.innerHTML = ALLB + HOT.map(function (s, i) { var it = s && findItem(s.k, s.id); return '<div class="l3h-s' + (i === HSEL ? " on" : "") + '" data-i="' + i + '"><button type="button" class="l3h-b" data-i="' + i + '" aria-label="' + (i + 1) + '-ұяшық: ' + (it ? E(it.n) + ' — қолдану' : 'бос, зат таңдау') + '" title="' + (it ? E(it.n) + (it.s ? " — " + E(it.s) : "") : "Бос ұяшық — «Толық көру»-ден зат қосыңыз") + '"><span class="l3h-n">' + (i + 1) + '</span>' + (it ? ico(it) + '<span class="l3h-t">' + E(it.n) + '</span>' : '<span class="l3h-plus" aria-hidden="true">+</span>') + '</button>' + (it ? '<button type="button" class="l3h-x" data-x="' + i + '" aria-label="' + (i + 1) + '-ұяшықты босату" title="Босату">×</button>' : '') + '</div>'; }).join("") +
+    bar.innerHTML = ALLB + HOT.map(function (s, i) { var it = s && findItem(s.k, s.id); return '<div class="l3h-s' + (i === HSEL ? " on" : "") + '" data-i="' + i + '"><button type="button" class="l3h-b" data-i="' + i + '" aria-label="' + (i + 1) + '-ұяшық: ' + (it ? E(it.n) + ' — қолдану' : 'бос, зат таңдау') + '" title="' + (it ? E(it.n) + (it.s ? " — " + E(it.s) : "") : "Бос ұяшық — «Зат қосу» батырмасын басыңыз") + '"><span class="l3h-n">' + (i + 1) + '</span>' + (it ? ico(it) + '<span class="l3h-t">' + E(it.n) + '</span>' : '<span class="l3h-plus" aria-hidden="true">+</span>') + '</button>' + (it ? '<button type="button" class="l3h-x" data-x="' + i + '" aria-label="' + (i + 1) + '-ұяшықты босату" title="Босату">×</button>' : '') + '</div>'; }).join("") +
       '';
   }
   function drawInvPanel(pan, q) {
@@ -352,6 +381,7 @@
 
   /* локация ауыстыру: «Локация» батырмасы → суретті карталар */
   var ICON = {
+    hood: '<svg viewBox="0 0 120 72" aria-hidden="true"><rect width="120" height="72" fill="#dfe6e9"/><rect x="52" width="16" height="10" fill="#aab6bd"/><rect x="18" y="8" width="84" height="42" rx="2" fill="#fff" stroke="#9fb0b8" stroke-width="2"/><rect x="24" y="17" width="72" height="31" fill="#c3ccd1"/><path d="M24 27h72M24 37h72" stroke="#77868f"/><rect x="24" y="15" width="72" height="17" fill="#a9d4e8" opacity=".6"/><rect x="24" y="31" width="72" height="2.5" fill="#5d6c75"/><rect x="18" y="48" width="84" height="4" fill="#3b464e"/><rect x="20" y="52" width="80" height="18" fill="#eef1f2" stroke="#c5ced3"/><path d="M50 48v-8h8v8M66 48l4-9h2l4 9z" fill="#5aa7d6"/></svg>',
     lab: '<svg viewBox="0 0 120 72" aria-hidden="true"><rect width="120" height="72" fill="#e6ede9"/><rect y="52" width="120" height="20" fill="#c3c8cb"/><g fill="#fff" stroke="#c9cfd2"><rect x="8" y="6" width="20" height="10"/><rect x="50" y="6" width="20" height="10"/><rect x="92" y="6" width="20" height="10"/></g><rect x="4" y="22" width="16" height="22" fill="#cfe7f6" stroke="#fff" stroke-width="2"/><rect x="28" y="38" width="64" height="5" fill="#eceeef"/><rect x="30" y="43" width="60" height="14" fill="#e4e8ea"/><rect x="34" y="24" width="2" height="14" fill="#fff"/><rect x="84" y="24" width="2" height="14" fill="#fff"/><rect x="34" y="28" width="52" height="2" fill="#fff"/><rect x="38" y="20" width="4" height="8" fill="#7a4a1c"/><rect x="60" y="20" width="4" height="8" fill="#d9e8ee"/><rect y="18" width="120" height="1.5" fill="#f2c230"/><rect x="98" y="26" width="16" height="30" fill="#f4f5f5" stroke="#d6dadc"/></svg>',
     school: '<svg viewBox="0 0 120 72" aria-hidden="true"><rect width="120" height="72" fill="#efe7d6"/><rect y="44" width="120" height="10" fill="#8fb3a0"/><rect y="54" width="120" height="18" fill="#9c6f4a"/><rect x="28" y="10" width="64" height="24" fill="#23493a" stroke="#8a5a34" stroke-width="2"/><g stroke="#fff" stroke-width="1.2" opacity=".85"><path d="M34 17h30M34 23h40M34 29h22"/></g><rect x="4" y="12" width="14" height="22" fill="#cfe7f6" stroke="#fff" stroke-width="2"/><rect x="2" y="10" width="4" height="28" fill="#c98b5b"/><rect x="16" y="10" width="4" height="28" fill="#c98b5b"/><rect x="36" y="44" width="48" height="5" fill="#dcd4c4"/><rect x="38" y="49" width="44" height="12" fill="#e6dfd0"/><rect x="98" y="16" width="14" height="10" fill="#fbfbf8" stroke="#ccc"/></svg>'
   };
