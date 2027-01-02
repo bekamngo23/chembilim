@@ -8,7 +8,7 @@
   function C(h) { return l3c(h); }
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function ss(a, b, x) { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }
-  var WATER = "#d3e7ef", KW = .2, KC = 2.6;
+  var WATER = "#b9dcee", KW = .75, KC = 2.6;
   var calm = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   var weak = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3;
   var NX = { lite: weak ? 1 : 0 };
@@ -203,42 +203,43 @@
     });
   }
   function glide(X, A, to, rz, sec, lift, done) { var g = A.g, p0 = g.position.clone(), r0 = g.rotation.z; X.tw(sec, function (k) { g.position.lerpVectors(p0, to, k); g.position.y += Math.sin(k * PI) * lift; g.rotation.z = r0 + (rz - r0) * k; }, done); }
-  function canAdd(V, reg, mode) { var e = mode === "drop" ? 2 : L3VES[V.type].pour; if (V.tit) return reg.t === "ind"; return V.vol + e <= L3VES[V.type].cap + .01; }
+  function doseOf(S, V) { return S.dose != null ? S.dose : S.mode === "drop" ? 2 : L3VES[V.type].pour; }
+  function canAdd(V, reg, e) { if (V.tit) return reg.t === "ind"; return V.vol + e <= L3VES[V.type].cap + .01; }
   NX.col = function (reg) { return reg.col === "#eef5d6" ? "#dfeee0" : reg.col; };
 
   NX.pour = function (X, A, t) {
     if (A.kind === "sol") return NX.solid(X, A, t);
     var S = X.S, V = t.V, drop = S.mode === "drop", reg = A.reg, home = A.back || { x: A.g.position.x, z: A.g.position.z };
-    if (!canAdd(V, reg, S.mode)) { X.rA(t, reg, l3add(V, reg, S.mode)); if (A.back) X.placeFree(A); X.refresh(); return; }
-    A.nxo = home; A.busy = t.busy = true; var glb = wash(A, t), loc = glb ? glb.tip : [-.075, .86], ang = glb ? .42 : drop ? 1.62 : 1.9, e = drop ? 2 : L3VES[V.type].pour;
+    var e = doseOf(S, V), md = S.dose != null ? S.dose : S.mode; if (!canAdd(V, reg, e)) { X.rA(t, reg, l3add(V, reg, md)); if (A.back) X.placeFree(A); X.refresh(); return; }
+    A.nxo = home; A.busy = t.busy = true; var glb = wash(A, t), loc = glb ? glb.tip : [-.075, .86], ang = glb ? .42 : drop ? 1.62 : 1.9, pt = Math.max(.35, Math.min(2.4, .35 + .08 * e));
     if (V.tit) e = .1;
     var am = aim(A, t, loc, V.vol, glb), p1 = new T.Vector3(), g = A.g, w = isWater(NX.col(reg)), col = C(w ? "#dfeef4" : NX.col(reg)), k = w ? .34 : .85;
     if (glb) { am.v.set(-.05 * am.d, -.7, 0); am.p.x = t.g.position.x + am.d * Math.min(.1, t.vm.P.rad * .3); am.p.z -= glb.z; } var dd = am.d;
     (function () { var q = g.position.clone(), r = g.rotation.z; place(g, am.p, loc, glb ? ang : .9); p1.copy(g.position); g.position.copy(q); g.rotation.z = r; })();
-    if (!glb) capOff(X, A, false);
+    if (!glb) { capOff(X, A, false); try { sfx("cap"); } catch (x) {} }
     var go = function () {
       var r0 = g.rotation.z * dd;
       X.tw(glb ? .12 : .34, function (q) { if (!glb) place(g, am.p, loc, r0 + (ang - r0) * q); }, function () {
         var done = false, apply = function (lx, lz) {
-          if (done) return; done = true; var s = st(t); s.e = new T.Vector3(lx || 0, Math.max(t.vm.P.yb + .02, s.lv), lz || 0); s.dur = drop ? 2.6 : 2; t.rr = drop ? 2.2 : 1.9;
-          var r = l3add(V, reg, S.mode); X.rA(t, reg, r); X.refresh();
+          if (done) return; done = true; var s = st(t); s.e = new T.Vector3(lx || 0, Math.max(t.vm.P.yb + .02, s.lv), lz || 0); s.dur = drop ? 2.6 : .85 + pt; t.rr = drop ? 2.2 : 1.9;
+          var r = l3add(V, reg, md); X.rA(t, reg, r); X.refresh(); if (r.ok && window.LABKIT) LABKIT.poured(t, e, reg);
         };
         if (drop) {
           try { sfx("drop"); } catch (x) {}
-          var n = 3, i = 0; (function one() {
+          var n = S.dose != null ? Math.max(1, Math.min(12, Math.round(e * 20))) : 3, gp = n > 4 ? .15 : .3, i = 0; (function one() {
             var r = .021; newDrop(X.scene, am.p, new T.Vector3(am.v.x * .35, 0, 0), r, col, Math.min(.95, k + .1), t); var d = DR[DR.length - 1]; d.hang = .16; d.m.position.y -= .012; if (!i) d.hit = function (p) { apply(p.x - t.g.position.x, p.z - t.g.position.z); };
-            if (++i < n) X.tw(.3, function () {}, one); else X.tw(.55, function () {}, back);
+            if (i % 2) try { sfx("drop"); } catch (x) {} if (++i < n) X.tw(gp, function () {}, one); else X.tw(.55, function () {}, back);
           })();
         } else {
-          try { sfx("pour"); } catch (x) {}
+          if (window.LABKIT) LABKIT.pourT = pt + .15; try { sfx("pour"); } catch (x) {}
           var s = { it: t, p: glb ? am.p.clone().setZ(t.g.position.z) : am.p.clone(), v: am.v.clone(), r: glb ? .012 : V.type === "tube" ? .021 : .03, col: col, t: 0, end: null, m: null }; s.m = streamMesh(X.scene, col, k);
           s.onHit = function () { at(s, s.tl, _p); apply(_p.x - t.g.position.x, _p.z - t.g.position.z); }; ST.push(s);
-          X.tw(1.15, function () {}, function () { s.end = s.t; if (!s.hit) { s.onHit(); s.hit = 1; } X.tw(.12, function () {}, function () { if (!glb) newDrop(X.scene, am.p, new T.Vector3(am.v.x * .3, 0, 0), .017, col, k, t); }); back(); });
+          X.tw(pt, function () {}, function () { s.end = s.t; if (!s.hit) { s.onHit(); s.hit = 1; } X.tw(.12, function () {}, function () { if (!glb) newDrop(X.scene, am.p, new T.Vector3(am.v.x * .3, 0, 0), .017, col, k, t); }); back(); });
         }
       });
     };
     function back() {
-      if (A.g.userData.bl) A.g.userData.bl.frac = Math.max(.35, A.g.userData.bl.frac - (drop ? .008 : .05));
+      if (A.g.userData.bl) A.g.userData.bl.frac = Math.max(.35, A.g.userData.bl.frac - .005 * e);
       t.rr = 0; t.busy = false; X.refresh(); if (t.on && t.on.id === "titr" && t.V && t.V.tit && window.L3APP && L3APP.select) L3APP.select(t.on); /* келесі қадам — титрант ағызу */ var r1 = g.rotation.z * dd;
       X.tw(.26, function (q) { if (!glb) place(g, am.p, loc, r1 + (.7 - r1) * q); }, function () { glide(X, A, new T.Vector3(home.x, 0, home.z), 0, .5, .12, function () { if (!glb) capOff(X, A, true); A.busy = false; A.back = null; X.refresh(); }); });
     }
@@ -483,7 +484,7 @@
     if (it.drain) { it.drain.t += dt; it.vis.dv = it.drain.v * Math.max(0, 1 - it.drain.t / it.drain.d); if (it.vis.dv < .03) it.vis.dv = 0; }
     var lv = it.vis.dv > .02 ? l3level(it.id, it.vis.dv) : P.yb; s.lv = it.vis.dv > .02 ? lv : P.yb; s.lit = X.S.burnerLit; V.maxT = Math.max(V.maxT || 22, V.temp);
     /* түс: ескі → жаңа, құйылған нүктеден тарайды */
-    var col = v && v.col || WATER, w = !v || !v.col || (isWater(v.col) && !V.iod), kc = w ? (v && v.col ? .5 : KW) : KC / (1 + .1 * Math.min(6, V.dil || 0)), key = col + "|" + kc.toFixed(2);
+    var col = v && v.col || WATER, w = !v || !v.col || (isWater(v.col) && !V.iod), kc = w ? (v && v.col ? .8 : KW) : KC / (1 + .1 * Math.min(6, V.dil || 0)), key = col + "|" + kc.toFixed(2);
     if (key !== s.key) { if (s.key === null || it.vis.dv < .3 || V.vol <= 0) { u.uA.value.copy(C(col)); u.uKa.value = kc; s.m = 1; } else { var f = ss(0, 1, s.m); u.uA.value.lerp(u.uB.value, f); u.uKa.value += (u.uKb.value - u.uKa.value) * f; s.m = 0; } u.uB.value.copy(C(col)); u.uKb.value = kc; s.key = key; u.uUni.value = s.e ? 0 : 1; }
     if (s.m < 1) { s.m = Math.min(1, s.m + dt / (V.stir ? Math.min(.8, s.dur) : s.dur)); if (s.m >= 1) { s.e = null; s.dur = 1.8; } } if (s.e) u.uE.value.copy(s.e); u.uMix.value = s.m >= 1 ? 1 : s.m * (2 - s.m);
     u.uT.value = now; u.uN.value = NX.lite ? 6 : 10;

@@ -101,42 +101,27 @@
     H.children.slice().forEach(function (o) { if (o.isGroup) { var any = false; o.traverse(function (x) { if (x.isMesh || x.isSprite || x.isLight) any = true; }); if (!any) H.remove(o); } });
   }
 
+  /* V345: үстелдің артындағы бір түсті тақта. Фон бұлдырлатылмайды: ыдыстар одан түс арқылы ажырайды.
+     Орташа қанықтықтағы көк-сұр түсте шынының ақ жылтыры да, күңгірт шеті де, ерітіндінің түсі де көрінеді. */
+  function panel(H, k) {
+    if (k === "school") return; var hood = k === "hood", w = hood ? 10.4 : 13, h = hood ? 4.86 : 5.2, z = hood ? -2.31 : -2.9, g = new T.Group(); g.name = "panel"; g.userData.keep = 1;
+    var t = tex("panel", 64, 256, function (c, W, Hh) { var q = c.createLinearGradient(0, 0, 0, Hh); q.addColorStop(0, "#486a83"); q.addColorStop(.55, "#55778f"); q.addColorStop(1, "#5f8299"); c.fillStyle = q; c.fillRect(0, 0, W, Hh); });
+    var m = std(new T.MeshStandardMaterial({ map: t, roughness: .95, metalness: 0, envMapIntensity: .75 })), a = std(new T.MeshStandardMaterial({ color: C(0xaeb8bf), metalness: .8, roughness: .4 })), o = new T.Mesh(new T.BoxGeometry(w, h, .08), m);
+    o.position.set(0, h / 2 + .005, z); o.receiveShadow = true; g.add(o);
+    if (!hood) { var r = new T.Mesh(new T.BoxGeometry(w + .12, .09, .16), a); r.position.set(0, h + .04, z); g.add(r); [-1, 1].forEach(function (s) { var p = new T.Mesh(new T.BoxGeometry(.1, h + 3.2, .16), a); p.position.set(s * (w / 2 + .02), (h - 3.2) / 2, z); g.add(p); }); var b = new T.Mesh(new T.BoxGeometry(w, 3.2, .06), m); b.position.set(0, -1.6, z); g.add(b); }
+    H.add(g);
+  }
+
   function upgrade(sc) {
     var H = sc.getObjectByName("l3loc"), k = window.L3LOC.cur || "lab", L = LOOK[k] || LOOK.lab; if (!H || H.userData.pro === k + H.children.length) return;
-    dress(H); try { floorAO(H); merge(H); } catch (e) { console.warn("l3pro", e); }
-    H.userData.pro = k + H.children.length; if (Q.ren && Q.ren.userSoft) layers(sc);
+    dress(H); panel(H, k); try { floorAO(H); merge(H); } catch (e) { console.warn("l3pro", e); }
+    H.userData.pro = k + H.children.length;
     var e = null; try { e = env(k, sc); } catch (x) {} if (e) { if (sc.userData.proEnv) sc.userData.proEnv.dispose(); sc.environment = sc.userData.proEnv = e; }
     sc.environmentIntensity = L.env; sc.background = Q.bg = C(L.bg); sc.fog = new T.Fog(C(L.bg), L.fog[0], L.fog[1]); Q.exp = L.exp;
     H.traverse(function (o) { if (o.isSpotLight) { o.color = C(L.spot[0]); o.intensity = L.spot[1] / 9; o.angle = .72; o.penumbra = 1; } });
     sc.traverse(function (o) { if (o.isHemisphereLight) { o.color = C(L.hemi[0]); o.groundColor = C(L.hemi[1]); o.intensity = L.hemi[2]; } else if (o.isDirectionalLight && o.castShadow) { o.color = C(L.key[0]); o.intensity = L.key[1]; o.shadow.radius = 5; o.position.set(-4.6, 7, -3.4); } else if (o.isDirectionalLight) { o.color = C(0xf4f7fb); o.intensity = .62; o.position.set(3, 4.5, 7); } });
   }
   Q.upgrade = upgrade;
-
-  /* ---------- V344: бөлме (артқы фон) бөлек қабатта салынып, бұлдыратылады: алдыңғы ыдыстар фонға сіңіп кетпейді ---------- */
-  var FS = null;
-  function layers(sc) {
-    var H = sc.getObjectByName("l3loc"); if (!H) return;
-    H.children.forEach(function (c) { if (c.name === "bench" || c.userData.keep) return; c.traverse(function (o) { if (o.isLight) o.layers.enable(1); else o.layers.set(1); }); });
-    sc.traverse(function (o) { if (o.isLight) o.layers.enable(1); });
-  }
-  function soft(r, sc) {
-    if (r.userSoft) return; r.userSoft = 1; var r0 = r.render, A, B, sz = new T.Vector2(), q = new T.Scene(), qc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), m = new T.ShaderMaterial({ uniforms: { t: { value: null }, d: { value: new T.Vector2() }, k: { value: 1 } }, depthTest: false, depthWrite: false, toneMapped: false,
-      vertexShader: "varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}", fragmentShader: "varying vec2 v;uniform sampler2D t;uniform vec2 d;uniform float k;void main(){vec3 c=min(texture2D(t,v).rgb,vec3(4.))*.196;c+=(min(texture2D(t,v+d*1.41).rgb,vec3(4.))+min(texture2D(t,v-d*1.41).rgb,vec3(4.)))*.297;c+=(min(texture2D(t,v+d*3.29).rgb,vec3(4.))+min(texture2D(t,v-d*3.29).rgb,vec3(4.)))*.105;float g=dot(c,vec3(.3,.59,.11));gl_FragColor=vec4(mix(c,vec3(g),.18*(1.-step(1.,k)))*k,1.);}" });
-    var mesh = new T.Mesh(new T.PlaneGeometry(2, 2), m); mesh.frustumCulled = false; q.add(mesh);
-    function pass(a, b, x, y, k) { m.uniforms.t.value = a.texture; m.uniforms.d.value.set(x / a.width, y / a.height); m.uniforms.k.value = k || 1; r.setRenderTarget(b); r0.call(r, q, qc); }
-    r.render = function (s, cam) {
-      if (s !== sc || Q.sharp || r.getRenderTarget()) return r0.call(r, s, cam);
-      r.getDrawingBufferSize(sz); var w = Math.max(64, Math.round(sz.x / 2.6)), h = Math.max(64, Math.round(sz.y / 2.6));
-      if (!A) { A = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, samples: 4 }); B = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, depthBuffer: false }); FS = [A, B]; } else if (A.width !== w || A.height !== h) { A.setSize(w, h); B.setSize(w, h); }
-      var sm = r.shadowMap, nu = sm.needsUpdate, au = sm.autoUpdate, bg = s.background; sm.needsUpdate = sm.autoUpdate = false;
-      try {
-        cam.layers.set(1); r.setRenderTarget(A); r.clear(); r0.call(r, s, cam);
-        var f = h / 300; pass(A, B, 1.1 * f, 0); pass(B, A, 0, 1.1 * f); pass(A, B, 1.9 * f, 0); pass(B, A, 0, 1.9 * f, .8);
-      } finally { cam.layers.set(0); r.setRenderTarget(null); sm.needsUpdate = nu; sm.autoUpdate = au; }
-      s.background = A.texture; r0.call(r, s, cam); if (s.background === A.texture) s.background = bg;
-    };
-    layers(sc);
-  }
 
   /* ---------- 4) сұйық арқылы өткен жарық ---------- */
   var CG = null, wh = new T.Color(1, 1, 1);
@@ -159,7 +144,7 @@
     window.L3LOC.set = function (k) { set0(k); try { upgrade(sc); } catch (e) { console.warn("l3pro", e); } fr = 0; };
     var p = new T.Mesh(new T.BoxGeometry(.001, .001, .001), new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); p.frustumCulled = false; p.userData.noPick = 1; p.renderOrder = 99; sc.add(p);
     p.onBeforeRender = function (r) {
-      if (!r.userSoft && !Q.sharp) soft(r, sc);
+      
       var tp = sc.getObjectByName("hoodtop"), cm = window.L3APP && L3APP.X && L3APP.X.cam; if (tp && cm) tp.visible = cm.position.y < 9;
       if (Q.exp) r.toneMappingExposure = Q.exp; if (Q.bg && sc.background !== Q.bg && sc.background && sc.background.isColor && same(sc.background, BG0)) sc.background = Q.bg; var A = window.L3APP; if (!A || !A.S || A.X.scene !== sc) return;
       try { causTick(A); } catch (e) {}
